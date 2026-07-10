@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project status
+
+No application code exists yet. This repository currently contains only the design spec and GitHub project-management scaffolding (issues, milestones, labels, project board). The first implementation issue is #1 ("Scaffold React + TypeScript + Vite app shell") in the "Foundation & Core Loop" milestone.
+
+**Once that lands, update this file** with real build/lint/test commands and adjust the architecture section below to match the actual code layout.
+
+## What this project is
+
+A browser-based game (React + TypeScript + Vite) that teaches git concepts and commands. Every concept/command is taught through a four-beat "Concept Lesson": metaphor + explainer -> guided walkthrough -> open-ended goal-state challenge -> validation. Targets a wide skill range, from complete beginners to experienced devs uneasy with less-common git commands.
+
+Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Read it before starting implementation work — it defines the four-beat lesson structure, MVP scope (3 worlds / ~12 commands: init/add/commit/status/log/diff, branch/checkout/merge, remote/clone/push/pull/fetch), the architecture split below, and explicit non-goals for this phase (no rebase/reflog/cherry-pick/bisect/stash, no narrative/RPG framing or scoring systems, no accounts/backend, no desktop packaging or Steam/itch.io distribution yet).
+
+## Architecture (per the design spec)
+
+- **git-engine** — a UI-agnostic TypeScript module simulating git's object model (commits, branches, HEAD, working tree/staging area, a simulated remote as a second repo instance) as pure `(repoState, command) -> repoState` functions. Conceptually faithful to real git (correct fast-forward vs. 3-way merge detection, correct conflict detection) but not byte-for-byte compatible (no real SHA-1 object storage). This is the highest-risk, highest-value code since it's hand-rolled rather than wrapping real git — it should carry the heaviest test investment.
+- **Command input layer** — a terminal-style UI component parsing a constrained subset of real git syntax (only commands/flags relevant to unlocked lessons) and dispatching to the engine.
+- **Visualization layer** — a single commit-graph component (SVG/Canvas: nodes = commits, edges = parent links, colored branch/HEAD/remote-ref labels) reused across all lessons, re-rendered reactively from engine state. Per-concept metaphor illustrations are separate, smaller UI pieces shown alongside it, not replacing it.
+- **Validation layer** — two checkers: a step-by-step comparator for guided walkthroughs (with a whitelist of accepted equivalent commands per step), and a structural, order-independent goal-state diff for open challenges (compares branch->commit mappings, HEAD position, file contents against a target descriptor).
+- **Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are structured data (JSON/TS objects), not hardcoded per component, so new worlds/concepts are additive content rather than new engine/UI code.
+- **Persistence** — browser `localStorage` only for MVP (completed lessons, current world). No accounts or backend.
+
+## Work tracking
+
+Work is tracked entirely in GitHub Issues/Projects, not in local TODO files:
+
+- **Milestones = Worlds**: `Foundation & Core Loop`, `World 1: Saving Your Work`, `World 2: Branching Out`, `World 3: Working With Others`.
+- **Labels = layer**: `type:engine`, `type:ui`, `type:content`, `type:validation`, `type:infra`.
+- **Project board**: https://github.com/users/R-Raposo/projects/1 (Todo / In Progress / Done).
+- Issue bodies note dependencies on other issues (e.g. every World 1 lesson issue depends on #3 and #6) — check these before starting an issue to confirm prerequisites are actually done, not just filed.
+
+When picking up an issue to implement, use the writing-plans skill against it rather than working ad hoc.
