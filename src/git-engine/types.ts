@@ -30,14 +30,9 @@ export type Head =
 export type FileStatus = 'untracked' | 'modified' | 'staged' | 'committed'
 
 /** A simulated remote is a second, bare repo instance: it has commits and branches, but no HEAD, working directory, or staging area of its own. */
-export interface RemoteRepoState {
+export interface Remote {
   commits: CommitMap
   branches: BranchMap
-}
-
-export interface Remote {
-  name: string
-  repo: RemoteRepoState
 }
 
 export interface RepoState {

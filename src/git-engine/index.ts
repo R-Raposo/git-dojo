@@ -9,7 +9,6 @@ export type {
   BranchMap,
   Head,
   FileStatus,
-  RemoteRepoState,
   Remote,
   RepoState,
 } from './types'
