@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Superpowers subagent-driven-development scratch (ledgers, task briefs, review diffs)
+.superpowers/
