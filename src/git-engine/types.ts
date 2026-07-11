@@ -1,0 +1,52 @@
+export type CommitId = string
+export type BranchName = string
+export type FilePath = string
+export type FileContent = string
+
+/** A snapshot of file contents, keyed by path. Used for commit trees, the working directory, and the staging area. */
+export type FileTree = Record<FilePath, FileContent>
+
+export interface Commit {
+  id: CommitId
+  /** Zero parents for a root commit, one for a normal commit, two or more for a merge commit. */
+  parents: CommitId[]
+  message: string
+  timestamp: number
+  tree: FileTree
+}
+
+/** Every commit a repo (local or remote) knows about, keyed by id. */
+export type CommitMap = Record<CommitId, Commit>
+
+/** Every branch a repo (local or remote) knows about, mapping its name to the commit it points at. */
+export type BranchMap = Record<BranchName, CommitId>
+
+/** HEAD points either at a branch (which may not have a commit yet — an "unborn" branch) or, when detached, directly at a commit. */
+export type Head =
+  | { type: 'branch'; branchName: BranchName }
+  | { type: 'detached'; commitId: CommitId }
+
+/** Per-file working-tree/staging status. Computing this from a RepoState is out of scope for this issue. */
+export type FileStatus = 'untracked' | 'modified' | 'staged' | 'committed'
+
+/** A simulated remote is a second, bare repo instance: it has commits and branches, but no HEAD, working directory, or staging area of its own. */
+export interface RemoteRepoState {
+  commits: CommitMap
+  branches: BranchMap
+}
+
+export interface Remote {
+  name: string
+  repo: RemoteRepoState
+}
+
+export interface RepoState {
+  commits: CommitMap
+  branches: BranchMap
+  head: Head
+  workingDirectory: FileTree
+  stagingArea: FileTree
+  remotes: Record<string, Remote>
+  /** Remote-tracking refs, keyed like `"origin/main"`, updated by fetch/pull/clone/push without touching local branches. */
+  remoteTrackingBranches: Record<string, CommitId>
+}
