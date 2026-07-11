@@ -15,3 +15,4 @@ export type {
 
 export { createEmptyRepo } from './createEmptyRepo'
 export { init } from './init'
+export { add } from './add'
