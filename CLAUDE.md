@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-No application code exists yet. This repository currently contains only the design spec and GitHub project-management scaffolding (issues, milestones, labels, project board). The first implementation issue is #1 ("Scaffold React + TypeScript + Vite app shell") in the "Foundation & Core Loop" milestone.
+The app shell (issue #1) has landed: a Vite + React + TypeScript (strict mode) project at the repo root, managed with pnpm, with ESLint, Prettier, and Vitest + React Testing Library wired up, and a `react-router-dom` route shell (`WorldListPage` at `/`, `LessonPage` at `/world/:worldId/lesson/:lessonId`) with placeholder content only. No git-engine, lesson content, or validation logic exists yet.
 
-**Once that lands, update this file** with real build/lint/test commands and adjust the architecture section below to match the actual code layout.
+See `README.md` for setup and the full command list.
 
 ## What this project is
 
