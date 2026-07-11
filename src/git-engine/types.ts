@@ -26,7 +26,7 @@ export type Head =
   | { type: 'branch'; branchName: BranchName }
   | { type: 'detached'; commitId: CommitId }
 
-/** Per-file working-tree/staging status. Computing this from a RepoState is out of scope for this issue. */
+/** Per-file working-tree/staging status. */
 export type FileStatus = 'untracked' | 'modified' | 'staged' | 'committed'
 
 /** Per-file status for every path known to a repo (working directory, staging area, or last commit). */
