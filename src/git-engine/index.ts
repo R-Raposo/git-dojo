@@ -14,3 +14,4 @@ export type {
 } from './types'
 
 export { createEmptyRepo } from './createEmptyRepo'
+export { init } from './init'
