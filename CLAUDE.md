@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The app shell (issue #1) has landed: a Vite + React + TypeScript (strict mode) project at the repo root, managed with pnpm, with ESLint, Prettier, and Vitest + React Testing Library wired up, and a `react-router-dom` route shell (`WorldListPage` at `/`, `LessonPage` at `/world/:worldId/lesson/:lessonId`) with placeholder content only.
 
-The git-engine repo-state data model (issue #2) has also landed: `src/git-engine/types.ts` defines the object model (`Commit`, `Head`, `RepoState`, `Remote`, etc.), and `createEmptyRepo()` plus a barrel export (`src/git-engine/index.ts`) provide the construction helper and single import path for later issues. This is pure data modeling only — no engine operations (`init`, `add`, `commit`, etc.), lesson content, or validation logic exist yet; those are issue #3 onward.
+The git-engine repo-state data model (issue #2) has also landed: `src/git-engine/types.ts` defines the object model (`Commit`, `Head`, `RepoState`, `Remote`, etc.), and `createEmptyRepo()` provides the construction helper. Both live at the top level of `src/git-engine/`.
+
+World 1's core operations (issue #3) have also landed: `init`, `add`, `commit`, `status`, `log`, `diff` are implemented as pure functions in `src/git-engine/operations/`, each exported from the barrel (`src/git-engine/index.ts`). An internal `resolveHead.ts` helper in that same folder (HEAD-commit/tree resolution shared by `commit`/`status`/`log`) is deliberately *not* exported from the barrel. `init`/`add`/`commit` return a new `RepoState`; `status`/`log`/`diff` are read-only computed views; invalid input is a no-op rather than an exception; immutability (fresh top-level object, shallow-copied nested containers, structural sharing for untouched fields) is enforced throughout. This split — model at the top level of `src/git-engine/`, operations in `src/git-engine/operations/` — is the convention for the remaining World 2/3 operations (`branch`/`checkout`/`merge`, `remote`/`clone`/`push`/`pull`/`fetch`). No command-input layer, visualization, lesson content, or validation logic exists yet; those are issue #4 onward.
 
 See `README.md` for setup and the full command list.
 
@@ -34,4 +36,4 @@ Work is tracked entirely in GitHub Issues/Projects, not in local TODO files:
 - **Project board**: https://github.com/users/R-Raposo/projects/1 (Todo / In Progress / Done).
 - Issue bodies note dependencies on other issues (e.g. every World 1 lesson issue depends on #3 and #6) — check these before starting an issue to confirm prerequisites are actually done, not just filed.
 
-When picking up an issue to implement, use the writing-plans skill against it rather than working ad hoc.
+When picking up an issue to implement, use the writing-plans skill against it rather than working ad hoc. Commit the resulting plan to `docs/superpowers/plans/` (tracked alongside the design spec in `docs/superpowers/specs/`) rather than leaving it as a local scratch file.
