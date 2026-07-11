@@ -1,4 +1,4 @@
-import type { DiffStatus, FileDiff, RepoState } from './types'
+import type { DiffStatus, FileDiff, RepoState } from '../types'
 
 export function diff(repoState: RepoState): FileDiff[] {
   const { workingDirectory, stagingArea } = repoState

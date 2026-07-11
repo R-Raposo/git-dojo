@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { init } from './init'
-import { createEmptyRepo } from './createEmptyRepo'
-import type { RepoState } from './types'
+import { createEmptyRepo } from '../createEmptyRepo'
+import type { RepoState } from '../types'
 
 describe('init', () => {
   it('preserves the existing working directory', () => {

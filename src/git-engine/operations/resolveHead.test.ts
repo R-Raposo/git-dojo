@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resolveHeadCommitId, resolveHeadTree } from './resolveHead'
-import { createEmptyRepo } from './createEmptyRepo'
-import type { RepoState } from './types'
+import { createEmptyRepo } from '../createEmptyRepo'
+import type { RepoState } from '../types'
 
 describe('resolveHeadCommitId', () => {
   it('returns undefined for an unborn branch', () => {

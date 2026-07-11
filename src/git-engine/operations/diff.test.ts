@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { diff } from './diff'
-import { createEmptyRepo } from './createEmptyRepo'
-import type { RepoState } from './types'
+import { createEmptyRepo } from '../createEmptyRepo'
+import type { RepoState } from '../types'
 
 describe('diff', () => {
   it('returns an empty array when nothing has changed', () => {

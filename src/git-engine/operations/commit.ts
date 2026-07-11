@@ -1,5 +1,5 @@
 import { resolveHeadCommitId, resolveHeadTree } from './resolveHead'
-import type { Commit, FileTree, RepoState } from './types'
+import type { Commit, FileTree, RepoState } from '../types'
 
 function fileTreesEqual(a: FileTree, b: FileTree): boolean {
   const aKeys = Object.keys(a)
@@ -27,9 +27,16 @@ export function commit(repoState: RepoState, message: string): RepoState {
   const commits = { ...repoState.commits, [newCommit.id]: newCommit }
 
   if (repoState.head.type === 'detached') {
-    return { ...repoState, commits, head: { type: 'detached', commitId: newCommit.id } }
+    return {
+      ...repoState,
+      commits,
+      head: { type: 'detached', commitId: newCommit.id },
+    }
   }
 
-  const branches = { ...repoState.branches, [repoState.head.branchName]: newCommit.id }
+  const branches = {
+    ...repoState.branches,
+    [repoState.head.branchName]: newCommit.id,
+  }
   return { ...repoState, commits, branches }
 }

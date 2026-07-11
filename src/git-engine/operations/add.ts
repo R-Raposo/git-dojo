@@ -1,4 +1,4 @@
-import type { FilePath, RepoState } from './types'
+import type { FilePath, RepoState } from '../types'
 
 export function add(repoState: RepoState, filePaths: FilePath[]): RepoState {
   const stagingArea = { ...repoState.stagingArea }

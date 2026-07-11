@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { add } from './add'
-import { createEmptyRepo } from './createEmptyRepo'
-import type { RepoState } from './types'
+import { createEmptyRepo } from '../createEmptyRepo'
+import type { RepoState } from '../types'
 
 describe('add', () => {
   it('stages an untracked file', () => {
-    const repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'hello' } }
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'hello' },
+    }
     const result = add(repo, ['a.txt'])
     expect(result.stagingArea).toEqual({ 'a.txt': 'hello' })
   })
@@ -30,19 +33,28 @@ describe('add', () => {
   })
 
   it('ignores a path that does not exist in the working directory', () => {
-    const repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'hello' } }
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'hello' },
+    }
     const result = add(repo, ['missing.txt'])
     expect(result.stagingArea).toEqual({})
   })
 
   it('leaves the working directory unchanged', () => {
-    const repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'hello' } }
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'hello' },
+    }
     const result = add(repo, ['a.txt'])
     expect(result.workingDirectory).toEqual({ 'a.txt': 'hello' })
   })
 
   it('does not mutate the input repoState', () => {
-    const repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'hello' } }
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'hello' },
+    }
     const before = structuredClone(repo)
     add(repo, ['a.txt'])
     expect(repo).toEqual(before)

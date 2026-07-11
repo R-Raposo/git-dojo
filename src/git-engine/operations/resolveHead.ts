@@ -1,6 +1,8 @@
-import type { CommitId, FileTree, RepoState } from './types'
+import type { CommitId, FileTree, RepoState } from '../types'
 
-export function resolveHeadCommitId(repoState: RepoState): CommitId | undefined {
+export function resolveHeadCommitId(
+  repoState: RepoState,
+): CommitId | undefined {
   if (repoState.head.type === 'detached') {
     return repoState.head.commitId
   }

@@ -1,5 +1,5 @@
 import { resolveHeadTree } from './resolveHead'
-import type { FileStatus, RepoState, StatusMap } from './types'
+import type { FileStatus, RepoState, StatusMap } from '../types'
 
 export function status(repoState: RepoState): StatusMap {
   const committedTree = resolveHeadTree(repoState)
@@ -19,7 +19,9 @@ export function status(repoState: RepoState): StatusMap {
     let fileStatus: FileStatus
     if (workingContent !== stagedContent) {
       fileStatus =
-        stagedContent === undefined && committedContent === undefined ? 'untracked' : 'modified'
+        stagedContent === undefined && committedContent === undefined
+          ? 'untracked'
+          : 'modified'
     } else if (stagedContent !== committedContent) {
       fileStatus = 'staged'
     } else {

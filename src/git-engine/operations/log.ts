@@ -1,5 +1,5 @@
 import { resolveHeadCommitId } from './resolveHead'
-import type { Commit, RepoState } from './types'
+import type { Commit, RepoState } from '../types'
 
 export function log(repoState: RepoState): Commit[] {
   const result: Commit[] = []

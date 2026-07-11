@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { log } from './log'
 import { add } from './add'
 import { commit } from './commit'
-import { createEmptyRepo } from './createEmptyRepo'
-import type { RepoState } from './types'
+import { createEmptyRepo } from '../createEmptyRepo'
+import type { RepoState } from '../types'
 
 describe('log', () => {
   it('returns an empty array for a repo with no commits', () => {
@@ -11,7 +11,10 @@ describe('log', () => {
   })
 
   it('returns a single commit for a repo with one commit', () => {
-    let repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'v1' } }
+    let repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'v1' },
+    }
     repo = add(repo, ['a.txt'])
     repo = commit(repo, 'first')
 
@@ -21,7 +24,10 @@ describe('log', () => {
   })
 
   it('returns commits newest-first for a repo with multiple commits', () => {
-    let repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'v1' } }
+    let repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'v1' },
+    }
     repo = add(repo, ['a.txt'])
     repo = commit(repo, 'first')
     repo = { ...repo, workingDirectory: { 'a.txt': 'v2' } }
@@ -33,7 +39,10 @@ describe('log', () => {
   })
 
   it('walks from the detached commit when HEAD is detached', () => {
-    let repo: RepoState = { ...createEmptyRepo(), workingDirectory: { 'a.txt': 'v1' } }
+    let repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'v1' },
+    }
     repo = add(repo, ['a.txt'])
     repo = commit(repo, 'first')
     const firstCommitId = repo.branches['main']
