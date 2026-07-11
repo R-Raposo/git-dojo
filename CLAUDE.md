@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-The app shell (issue #1) has landed: a Vite + React + TypeScript (strict mode) project at the repo root, managed with pnpm, with ESLint, Prettier, and Vitest + React Testing Library wired up, and a `react-router-dom` route shell (`WorldListPage` at `/`, `LessonPage` at `/world/:worldId/lesson/:lessonId`) with placeholder content only. No git-engine, lesson content, or validation logic exists yet.
+The app shell (issue #1) has landed: a Vite + React + TypeScript (strict mode) project at the repo root, managed with pnpm, with ESLint, Prettier, and Vitest + React Testing Library wired up, and a `react-router-dom` route shell (`WorldListPage` at `/`, `LessonPage` at `/world/:worldId/lesson/:lessonId`) with placeholder content only.
+
+The git-engine repo-state data model (issue #2) has also landed: `src/git-engine/types.ts` defines the object model (`Commit`, `Head`, `RepoState`, `Remote`, etc.), and `createEmptyRepo()` plus a barrel export (`src/git-engine/index.ts`) provide the construction helper and single import path for later issues. This is pure data modeling only — no engine operations (`init`, `add`, `commit`, etc.), lesson content, or validation logic exist yet; those are issue #3 onward.
 
 See `README.md` for setup and the full command list.
 
