@@ -10,6 +10,8 @@ export type {
   Head,
   FileStatus,
   StatusMap,
+  DiffStatus,
+  FileDiff,
   Remote,
   RepoState,
 } from './types'
@@ -20,3 +22,4 @@ export { add } from './add'
 export { commit } from './commit'
 export { status } from './status'
 export { log } from './log'
+export { diff } from './diff'

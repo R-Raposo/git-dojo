@@ -48,3 +48,12 @@ export interface RepoState {
   /** Remote-tracking refs, keyed like `"origin/main"`, updated by fetch/pull/clone/push without touching local branches. */
   remoteTrackingBranches: Record<string, CommitId>
 }
+
+export type DiffStatus = 'modified' | 'removed'
+
+export interface FileDiff {
+  path: FilePath
+  status: DiffStatus
+  workingContent: FileContent | undefined
+  stagedContent: FileContent
+}
