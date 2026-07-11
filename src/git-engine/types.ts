@@ -29,6 +29,9 @@ export type Head =
 /** Per-file working-tree/staging status. Computing this from a RepoState is out of scope for this issue. */
 export type FileStatus = 'untracked' | 'modified' | 'staged' | 'committed'
 
+/** Per-file status for every path known to a repo (working directory, staging area, or last commit). */
+export type StatusMap = Record<FilePath, FileStatus>
+
 /** A simulated remote is a second, bare repo instance: it has commits and branches, but no HEAD, working directory, or staging area of its own. */
 export interface Remote {
   commits: CommitMap

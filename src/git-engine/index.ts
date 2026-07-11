@@ -9,6 +9,7 @@ export type {
   BranchMap,
   Head,
   FileStatus,
+  StatusMap,
   Remote,
   RepoState,
 } from './types'
@@ -17,3 +18,4 @@ export { createEmptyRepo } from './createEmptyRepo'
 export { init } from './init'
 export { add } from './add'
 export { commit } from './commit'
+export { status } from './status'
