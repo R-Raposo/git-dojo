@@ -12,7 +12,9 @@ function resolveBranchLabel(repoState: RepoState): string {
 }
 
 function formatStatus(statusMap: StatusMap): string[] {
-  const entries = Object.entries(statusMap)
+  const entries = Object.entries(statusMap).filter(
+    ([, fileStatus]) => fileStatus !== 'committed',
+  )
   if (entries.length === 0) return ['nothing to commit, working tree clean']
   return entries.map(([path, fileStatus]) => `${fileStatus}: ${path}`)
 }

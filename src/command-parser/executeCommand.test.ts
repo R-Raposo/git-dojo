@@ -76,6 +76,21 @@ describe('executeCommand — status', () => {
     const result = executeCommand(repo, { type: 'status' })
     expect(result.output).toEqual(['untracked: a.txt'])
   })
+
+  it('reports a clean tree when everything is committed and unchanged', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'hello' },
+      stagingArea: { 'a.txt': 'hello' },
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'hello' } },
+      },
+      branches: { main: 'c1' },
+      head: { type: 'branch', branchName: 'main' },
+    }
+    const result = executeCommand(repo, { type: 'status' })
+    expect(result.output).toEqual(['nothing to commit, working tree clean'])
+  })
 })
 
 describe('executeCommand — log', () => {
