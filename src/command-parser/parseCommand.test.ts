@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest'
+import { parseCommand } from './parseCommand'
+
+describe('parseCommand — valid input', () => {
+  it('parses "git init" with no args', () => {
+    expect(parseCommand('git init')).toEqual({
+      ok: true,
+      command: { type: 'init' },
+    })
+  })
+
+  it('parses "git init -b <branch>"', () => {
+    expect(parseCommand('git init -b trunk')).toEqual({
+      ok: true,
+      command: { type: 'init', initialBranchName: 'trunk' },
+    })
+  })
+
+  it('parses "git add <file>"', () => {
+    expect(parseCommand('git add a.txt')).toEqual({
+      ok: true,
+      command: { type: 'add', filePaths: ['a.txt'] },
+    })
+  })
+
+  it('parses "git add" with multiple files', () => {
+    expect(parseCommand('git add a.txt b.txt')).toEqual({
+      ok: true,
+      command: { type: 'add', filePaths: ['a.txt', 'b.txt'] },
+    })
+  })
+
+  it('parses "git add ."', () => {
+    expect(parseCommand('git add .')).toEqual({
+      ok: true,
+      command: { type: 'add', filePaths: ['.'] },
+    })
+  })
+
+  it('parses "git commit -m "<message>""', () => {
+    expect(parseCommand('git commit -m "first commit"')).toEqual({
+      ok: true,
+      command: { type: 'commit', message: 'first commit' },
+    })
+  })
+
+  it('parses "git status" with no args', () => {
+    expect(parseCommand('git status')).toEqual({
+      ok: true,
+      command: { type: 'status' },
+    })
+  })
+
+  it('parses "git log" with no args', () => {
+    expect(parseCommand('git log')).toEqual({ ok: true, command: { type: 'log' } })
+  })
+
+  it('parses "git diff" with no args', () => {
+    expect(parseCommand('git diff')).toEqual({ ok: true, command: { type: 'diff' } })
+  })
+})
+
+describe('parseCommand — invalid input', () => {
+  it('rejects blank input', () => {
+    const result = parseCommand('')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects input not starting with "git"', () => {
+    const result = parseCommand('status')
+    expect(result).toEqual({
+      ok: false,
+      error: 'Unknown command "status". Commands must start with "git".',
+    })
+  })
+
+  it('rejects "git" with no subcommand', () => {
+    const result = parseCommand('git')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects an unrecognized git subcommand', () => {
+    const result = parseCommand('git rebase')
+    expect(result).toEqual({
+      ok: false,
+      error: 'Unknown git command "rebase".',
+    })
+  })
+
+  it('rejects a recognized subcommand outside the supplied allow-list', () => {
+    const result = parseCommand('git diff', new Set(['init', 'add', 'commit', 'status']))
+    expect(result).toEqual({
+      ok: false,
+      error: '"git diff" isn\'t unlocked yet.',
+    })
+  })
+
+  it('rejects "git add" with no file arguments', () => {
+    const result = parseCommand('git add')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git commit" with no -m flag', () => {
+    const result = parseCommand('git commit')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git commit -m" with no message', () => {
+    const result = parseCommand('git commit -m')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git status" with unexpected arguments', () => {
+    const result = parseCommand('git status --foo')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git init" with an unrecognized flag', () => {
+    const result = parseCommand('git init --bogus')
+    expect(result.ok).toBe(false)
+  })
+})

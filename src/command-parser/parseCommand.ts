@@ -1,0 +1,93 @@
+import { tokenize } from './tokenize'
+import type { ParseResult, SupportedCommandName } from './types'
+import { SUPPORTED_COMMAND_NAMES } from './types'
+
+const ALL_SUPPORTED_COMMANDS = new Set<SupportedCommandName>(SUPPORTED_COMMAND_NAMES)
+
+function isKnownCommandName(name: string): name is SupportedCommandName {
+  return (SUPPORTED_COMMAND_NAMES as readonly string[]).includes(name)
+}
+
+function parseInit(args: string[]): ParseResult {
+  if (args.length === 0) {
+    return { ok: true, command: { type: 'init' } }
+  }
+  if ((args[0] === '-b' || args[0] === '--initial-branch') && args[1] !== undefined) {
+    return { ok: true, command: { type: 'init', initialBranchName: args[1] } }
+  }
+  return { ok: false, error: 'Usage: git init [-b <branch-name>]' }
+}
+
+function parseAdd(args: string[]): ParseResult {
+  if (args.length === 0) {
+    return { ok: false, error: 'Usage: git add <file>... (or "git add .")' }
+  }
+  return { ok: true, command: { type: 'add', filePaths: args } }
+}
+
+function parseCommit(args: string[]): ParseResult {
+  const flagIndex = args.indexOf('-m')
+  if (flagIndex === -1) {
+    return { ok: false, error: 'Usage: git commit -m "<message>"' }
+  }
+  const message = args[flagIndex + 1]
+  if (message === undefined || message.length === 0) {
+    return {
+      ok: false,
+      error: 'Commit message cannot be empty. Usage: git commit -m "<message>"',
+    }
+  }
+  return { ok: true, command: { type: 'commit', message } }
+}
+
+function parseNoArgCommand(
+  subcommand: 'status' | 'log' | 'diff',
+  args: string[],
+): ParseResult {
+  if (args.length > 0) {
+    return { ok: false, error: `"git ${subcommand}" doesn't take any arguments yet.` }
+  }
+  return { ok: true, command: { type: subcommand } }
+}
+
+export function parseCommand(
+  input: string,
+  supportedCommands: ReadonlySet<SupportedCommandName> = ALL_SUPPORTED_COMMANDS,
+): ParseResult {
+  const tokens = tokenize(input.trim())
+
+  if (tokens.length === 0) {
+    return { ok: false, error: 'Type a git command, e.g. "git status".' }
+  }
+  if (tokens[0] !== 'git') {
+    return {
+      ok: false,
+      error: `Unknown command "${tokens[0]}". Commands must start with "git".`,
+    }
+  }
+
+  const subcommand = tokens[1]
+  if (subcommand === undefined) {
+    return { ok: false, error: 'Missing a git subcommand, e.g. "git status".' }
+  }
+  if (!isKnownCommandName(subcommand)) {
+    return { ok: false, error: `Unknown git command "${subcommand}".` }
+  }
+  if (!supportedCommands.has(subcommand)) {
+    return { ok: false, error: `"git ${subcommand}" isn't unlocked yet.` }
+  }
+
+  const args = tokens.slice(2)
+  switch (subcommand) {
+    case 'init':
+      return parseInit(args)
+    case 'add':
+      return parseAdd(args)
+    case 'commit':
+      return parseCommit(args)
+    case 'status':
+    case 'log':
+    case 'diff':
+      return parseNoArgCommand(subcommand, args)
+  }
+}
