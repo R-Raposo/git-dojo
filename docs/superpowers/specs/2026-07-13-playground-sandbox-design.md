@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved by user on 2026-07-13. Not yet filed as a GitHub issue. Next step: file the issue (title suggestion: "Add a Playground sandbox route for manually exercising the Terminal"), then run the writing-plans skill against it to produce an implementation plan under `docs/superpowers/plans/`.
+Approved by user on 2026-07-13. Filed as [issue #28](https://github.com/R-Raposo/git-game/issues/28) and implemented — the `/playground` route, including the working-directory editor follow-up, has landed on `main`.
 
 ## Problem
 
