@@ -12,6 +12,8 @@ World 1's core operations (issue #3) have also landed: `init`, `add`, `commit`, 
 
 The terminal command-input layer (issue #4) has also landed: `src/command-parser/` holds three pure, UI-agnostic pieces — `tokenize` (quote-aware string splitting), `parseCommand` (raw string -> typed `ParsedCommand` or a helpful error, given an optional allow-list of command names for future lesson-unlock restrictions), and `executeCommand` (dispatches a `ParsedCommand` to the matching `git-engine` operation and formats its result into terminal output lines) — all re-exported from `src/command-parser/index.ts`. `src/components/Terminal/Terminal.tsx` is the React component: a controlled `repoState`/`onRepoStateChange` pair, an input, and a scrolling history of echoed commands and their output. It is not yet embedded in any route — that's for a future lesson-content issue to wire up, same as the git-engine operations from issue #3 aren't wired to any route yet either.
 
+**In progress:** Issue #5 (commit graph visualization component) has a written implementation plan at `docs/superpowers/plans/2026-07-16-commit-graph-visualization.md`, on branch `feature/commit-graph-visualization`, not yet executed. The plan splits the work into a pure `computeGraphLayout` function (`src/components/CommitGraph/computeGraphLayout.ts`, lane/depth assignment from a `RepoState`) and a `CommitGraph` SVG component that renders it, following the same pure-logic/dumb-component split as `command-parser`/`Terminal`. Pick up by resuming that plan (via `superpowers:subagent-driven-development` or `superpowers:executing-plans`) rather than re-planning from scratch.
+
 See `README.md` for setup and the full command list.
 
 ## What this project is
