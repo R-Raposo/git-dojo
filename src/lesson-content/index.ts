@@ -7,3 +7,5 @@ export type {
   TargetBranchDescriptor,
   TargetHeadDescriptor,
 } from './types'
+
+export { gitInitLesson } from './lessons/gitInitLesson'
