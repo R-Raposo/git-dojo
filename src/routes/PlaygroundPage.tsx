@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CommitGraph from '../components/CommitGraph/CommitGraph'
 import Terminal from '../components/Terminal/Terminal'
 import WorkingDirectoryEditor from '../components/WorkingDirectoryEditor/WorkingDirectoryEditor'
 import { createEmptyRepo } from '../git-engine'
@@ -39,6 +40,7 @@ function PlaygroundPage() {
         repoState={repoState}
         onRepoStateChange={setRepoState}
       />
+      <CommitGraph repoState={repoState} />
       <pre data-testid="repo-state-panel">
         {JSON.stringify(repoState, null, 2)}
       </pre>

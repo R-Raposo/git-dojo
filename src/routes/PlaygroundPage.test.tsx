@@ -14,6 +14,31 @@ describe('PlaygroundPage', () => {
     expect(parsed.commits).toEqual({})
   })
 
+  it('shows the commit graph empty state before any commit exists', () => {
+    render(<PlaygroundPage />)
+
+    expect(screen.getByText('No commits yet.')).toBeInTheDocument()
+  })
+
+  it('renders a commit graph node after a commit is made', async () => {
+    const user = userEvent.setup()
+    render(<PlaygroundPage />)
+
+    await user.type(screen.getByLabelText(/file path/i), 'readme.md')
+    await user.type(screen.getByLabelText(/file content/i), 'hello world')
+    await user.click(screen.getByRole('button', { name: /write file/i }))
+
+    const commandInput = screen.getByLabelText(/git command input/i)
+    await user.type(commandInput, 'git init{Enter}')
+    await user.type(commandInput, 'git add readme.md{Enter}')
+    await user.type(commandInput, 'git commit -m "add readme"{Enter}')
+
+    expect(
+      screen.getByRole('img', { name: 'Commit graph' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('add readme')).toBeInTheDocument()
+  })
+
   it('updates the state-inspector panel when a command changes the repo state', async () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
