@@ -69,4 +69,125 @@ describe('computeGraphLayout', () => {
       { text: 'HEAD', commitId: 'a', kind: 'head', lane: 0 },
     ])
   })
+
+  it('assigns separate lanes to diverging branches and reunites at the shared ancestor', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'main work', timestamp: 2, tree: {} },
+        c: { id: 'c', parents: ['a'], message: 'feature work', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'b', feature: 'c' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const layout = computeGraphLayout(repo)
+    const byId = Object.fromEntries(layout.nodes.map((n) => [n.commitId, n]))
+
+    expect(layout.laneCount).toBe(2)
+    expect(byId.c.lane).toBe(0) // 'feature' sorts before 'main', processed first
+    expect(byId.a.lane).toBe(0) // claimed by 'feature''s walk before 'main' reaches it
+    expect(byId.b.lane).toBe(1)
+  })
+
+  it('gives a merge commit one edge per parent', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'main work', timestamp: 2, tree: {} },
+        c: { id: 'c', parents: ['a'], message: 'feature work', timestamp: 2, tree: {} },
+        m: {
+          id: 'm',
+          parents: ['b', 'c'],
+          message: 'merge feature',
+          timestamp: 3,
+          tree: {},
+        },
+      },
+      branches: { main: 'm' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const layout = computeGraphLayout(repo)
+
+    expect(layout.edges).toHaveLength(4)
+    expect(layout.edges).toEqual(
+      expect.arrayContaining([
+        { childId: 'm', parentId: 'b' },
+        { childId: 'm', parentId: 'c' },
+      ]),
+    )
+    expect(layout.laneCount).toBe(2)
+  })
+
+  it('gives the second parent of a merge its own lane when its branch has been deleted', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'main work', timestamp: 2, tree: {} },
+        d: { id: 'd', parents: ['a'], message: 'feature work 1', timestamp: 2, tree: {} },
+        e: { id: 'e', parents: ['d'], message: 'feature work 2', timestamp: 3, tree: {} },
+        m: {
+          id: 'm',
+          parents: ['b', 'e'],
+          message: 'merge feature',
+          timestamp: 4,
+          tree: {},
+        },
+      },
+      // 'feature' branch has already been deleted after merging.
+      branches: { main: 'm' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const layout = computeGraphLayout(repo)
+    const byId = Object.fromEntries(layout.nodes.map((n) => [n.commitId, n]))
+
+    expect(byId.m.lane).toBe(byId.b.lane)
+    expect(byId.e.lane).not.toBe(byId.m.lane)
+    expect(byId.e.lane).toBe(byId.d.lane)
+    expect(layout.laneCount).toBe(2)
+  })
+
+  it('labels a detached HEAD on its own commit, separate from any branch label', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'b' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+
+    const layout = computeGraphLayout(repo)
+
+    expect(layout.labels).toEqual(
+      expect.arrayContaining([
+        { text: 'main', commitId: 'b', kind: 'branch', lane: 0 },
+        { text: 'HEAD', commitId: 'a', kind: 'head', lane: 0 },
+      ]),
+    )
+    expect(layout.laneCount).toBe(1)
+  })
+
+  it('labels remote-tracking branches distinctly from local branches', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'branch', branchName: 'main' },
+      remoteTrackingBranches: { 'origin/main': 'b' },
+    })
+
+    const layout = computeGraphLayout(repo)
+
+    expect(layout.labels).toEqual(
+      expect.arrayContaining([
+        { text: 'origin/main', commitId: 'b', kind: 'remote-tracking', lane: 1 },
+      ]),
+    )
+    expect(layout.nodes).toHaveLength(2)
+  })
 })
