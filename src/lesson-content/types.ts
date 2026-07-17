@@ -1,0 +1,41 @@
+import type { ParsedCommand, SupportedCommandName } from '../command-parser'
+import type { RepoState } from '../git-engine'
+
+export interface ConceptLesson {
+  id: string
+  worldId: string
+  title: string
+  commandName: SupportedCommandName
+  explainer: LessonExplainer
+  walkthrough: WalkthroughStep[]
+  challenge: GoalStateChallenge
+}
+
+export interface LessonExplainer {
+  explainerText: string
+  metaphorText: string
+  illustrationKey?: string
+}
+
+export interface WalkthroughStep {
+  narration: string
+  accepted: ParsedCommand[]
+}
+
+export interface GoalStateChallenge {
+  startingState: RepoState
+  target: TargetStateDescriptor
+}
+
+export interface TargetStateDescriptor {
+  branches: Record<string, TargetBranchDescriptor>
+  head: TargetHeadDescriptor
+}
+
+export interface TargetBranchDescriptor {
+  tree: Record<string, string>
+}
+
+export type TargetHeadDescriptor =
+  | { type: 'branch'; branchName: string }
+  | { type: 'detached' }
