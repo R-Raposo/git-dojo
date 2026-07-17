@@ -56,4 +56,54 @@ describe('CommitGraph', () => {
     expect(container.querySelectorAll('circle')).toHaveLength(2)
     expect(container.querySelectorAll('line')).toHaveLength(1)
   })
+
+  it('shows the branch name and HEAD next to the branch tip', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    render(<CommitGraph repoState={repo} />)
+
+    expect(screen.getByText('main')).toBeInTheDocument()
+    expect(screen.getByText('HEAD')).toBeInTheDocument()
+  })
+
+  it('gives diverging branches distinct lane colors', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'main work', timestamp: 2, tree: {} },
+        c: { id: 'c', parents: ['a'], message: 'feature work', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'b', feature: 'c' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const circles = Array.from(container.querySelectorAll('circle'))
+    const fills = new Set(circles.map((circle) => circle.getAttribute('fill')))
+    expect(fills.size).toBeGreaterThan(1)
+  })
+
+  it('marks a remote-tracking label distinctly from a local branch label', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      remoteTrackingBranches: { 'origin/main': 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    expect(
+      container.querySelector('.commit-graph-label-remote-tracking'),
+    ).not.toBeNull()
+    expect(container.querySelector('.commit-graph-label-branch')).not.toBeNull()
+  })
 })
