@@ -26,9 +26,14 @@ const ROW_HEIGHT = 56
 const MARGIN = 32
 const LABEL_GAP = 16
 const LABEL_WIDTH_BUDGET = 220
+// Ref labels (branch/HEAD/remote-tracking names) render to the LEFT of each
+// node, right-aligned via textAnchor="end". Lane 0 sits at x = LABEL_MARGIN,
+// so labels need their own reserved margin on the left — reusing the plain
+// node MARGIN would clip labels off the left edge of the viewBox (x < 0).
+const LABEL_MARGIN = 120
 
 function nodeX(lane: number): number {
-  return MARGIN + lane * LANE_WIDTH
+  return LABEL_MARGIN + lane * LANE_WIDTH
 }
 
 function nodeY(depth: number, maxDepth: number): number {
@@ -42,7 +47,8 @@ function CommitGraph({ repoState }: CommitGraphProps) {
     return <p className="commit-graph-empty">No commits yet.</p>
   }
 
-  const width = MARGIN * 2 + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET
+  const width =
+    LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN
   const height = MARGIN * 2 + (layout.maxDepth + 1) * ROW_HEIGHT
 
   const labelsByCommit = new Map<string, GraphLabel[]>()
