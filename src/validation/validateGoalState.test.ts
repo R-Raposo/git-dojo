@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest'
+import { validateGoalState } from './validateGoalState'
+import { add, commit, createEmptyRepo, init } from '../git-engine'
+import type { RepoState } from '../git-engine'
+import type { TargetStateDescriptor } from '../lesson-content'
+
+describe('validateGoalState', () => {
+  describe('World-1-shaped: single branch, real engine output', () => {
+    function buildInitializedRepo(): RepoState {
+      let repo = init(createEmptyRepo())
+      repo = { ...repo, workingDirectory: { 'readme.md': 'hello' } }
+      repo = add(repo, ['readme.md'])
+      repo = commit(repo, 'add readme')
+      return repo
+    }
+
+    it('passes when the branch tip tree and HEAD match the target exactly', () => {
+      const repo = buildInitializedRepo()
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'readme.md': 'hello' } } },
+        head: { type: 'branch', branchName: 'main' },
+      }
+      expect(validateGoalState(repo, target)).toBe(true)
+    })
+
+    it('fails when the branch tip tree has different file content', () => {
+      const repo = buildInitializedRepo()
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'readme.md': 'goodbye' } } },
+        head: { type: 'branch', branchName: 'main' },
+      }
+      expect(validateGoalState(repo, target)).toBe(false)
+    })
+
+    it('fails when HEAD is on the wrong branch', () => {
+      const repo = buildInitializedRepo()
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'readme.md': 'hello' } } },
+        head: { type: 'branch', branchName: 'other' },
+      }
+      expect(validateGoalState(repo, target)).toBe(false)
+    })
+  })
+
+  describe('structural, sequence-independent pass', () => {
+    it('passes for two different command sequences that reach the same final tree', () => {
+      let repoA = init(createEmptyRepo('main'))
+      repoA = { ...repoA, workingDirectory: { 'a.txt': '1', 'b.txt': '2' } }
+      repoA = add(repoA, ['a.txt', 'b.txt'])
+      repoA = commit(repoA, 'first commit')
+
+      let repoB = init(createEmptyRepo('main'))
+      repoB = { ...repoB, workingDirectory: { 'b.txt': '2' } }
+      repoB = add(repoB, ['b.txt'])
+      repoB = commit(repoB, 'add b')
+      repoB = { ...repoB, workingDirectory: { ...repoB.workingDirectory, 'a.txt': '1' } }
+      repoB = add(repoB, ['a.txt'])
+      repoB = commit(repoB, 'add a')
+
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'a.txt': '1', 'b.txt': '2' } } },
+        head: { type: 'branch', branchName: 'main' },
+      }
+
+      expect(validateGoalState(repoA, target)).toBe(true)
+      expect(validateGoalState(repoB, target)).toBe(true)
+    })
+  })
+
+  describe('World-2-shaped: hand-built multi-branch fixtures', () => {
+    function twoBranchRepo(): RepoState {
+      const base = createEmptyRepo('main')
+      return {
+        ...base,
+        commits: {
+          'commit-main': {
+            id: 'commit-main',
+            parents: [],
+            message: 'on main',
+            timestamp: 0,
+            tree: { 'shared.txt': 'from main' },
+          },
+          'commit-feature': {
+            id: 'commit-feature',
+            parents: [],
+            message: 'on feature',
+            timestamp: 0,
+            tree: { 'shared.txt': 'from feature' },
+          },
+        },
+        branches: { main: 'commit-main', feature: 'commit-feature' },
+        head: { type: 'branch', branchName: 'feature' },
+      }
+    }
+
+    it('passes when target names only one of the two branches', () => {
+      const repo = twoBranchRepo()
+      const target: TargetStateDescriptor = {
+        branches: { feature: { tree: { 'shared.txt': 'from feature' } } },
+        head: { type: 'branch', branchName: 'feature' },
+      }
+      expect(validateGoalState(repo, target)).toBe(true)
+    })
+
+    it('passes when target names both branches with correct trees', () => {
+      const repo = twoBranchRepo()
+      const target: TargetStateDescriptor = {
+        branches: {
+          main: { tree: { 'shared.txt': 'from main' } },
+          feature: { tree: { 'shared.txt': 'from feature' } },
+        },
+        head: { type: 'branch', branchName: 'feature' },
+      }
+      expect(validateGoalState(repo, target)).toBe(true)
+    })
+
+    it('passes when an extra, unlisted branch is present', () => {
+      const repo: RepoState = {
+        ...twoBranchRepo(),
+        branches: { main: 'commit-main', feature: 'commit-feature', scratch: 'commit-main' },
+      }
+      const target: TargetStateDescriptor = {
+        branches: { feature: { tree: { 'shared.txt': 'from feature' } } },
+        head: { type: 'branch', branchName: 'feature' },
+      }
+      expect(validateGoalState(repo, target)).toBe(true)
+    })
+  })
+
+  describe('failure cases', () => {
+    it('fails when the branch tip tree has an extra file not in the target', () => {
+      const repo = init(createEmptyRepo('main'))
+      const withCommit = commit(
+        add({ ...repo, workingDirectory: { 'a.txt': '1', 'extra.txt': 'x' } }, ['a.txt', 'extra.txt']),
+        'commit',
+      )
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'a.txt': '1' } } },
+        head: { type: 'branch', branchName: 'main' },
+      }
+      expect(validateGoalState(withCommit, target)).toBe(false)
+    })
+
+    it('fails when the target names a branch that does not exist', () => {
+      const repo = init(createEmptyRepo('main'))
+      const target: TargetStateDescriptor = {
+        branches: { 'never-created': { tree: {} } },
+        head: { type: 'branch', branchName: 'main' },
+      }
+      expect(validateGoalState(repo, target)).toBe(false)
+    })
+
+    it('fails when HEAD is detached but target wants a branch', () => {
+      const repo = init(createEmptyRepo('main'))
+      const withCommit = commit(
+        add({ ...repo, workingDirectory: { 'a.txt': '1' } }, ['a.txt']),
+        'commit',
+      )
+      const detached: RepoState = {
+        ...withCommit,
+        head: { type: 'detached', commitId: withCommit.branches['main'] },
+      }
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'a.txt': '1' } } },
+        head: { type: 'branch', branchName: 'main' },
+      }
+      expect(validateGoalState(detached, target)).toBe(false)
+    })
+
+    it('fails when HEAD is on a branch but target wants detached', () => {
+      const repo = init(createEmptyRepo('main'))
+      const withCommit = commit(
+        add({ ...repo, workingDirectory: { 'a.txt': '1' } }, ['a.txt']),
+        'commit',
+      )
+      const target: TargetStateDescriptor = {
+        branches: { main: { tree: { 'a.txt': '1' } } },
+        head: { type: 'detached' },
+      }
+      expect(validateGoalState(withCommit, target)).toBe(false)
+    })
+  })
+})

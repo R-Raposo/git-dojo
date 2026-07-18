@@ -1,0 +1,28 @@
+import type { FileTree } from '../git-engine'
+import type { ValidateGoalState } from './types'
+
+function treesEqual(actual: FileTree, expected: FileTree): boolean {
+  const actualKeys = Object.keys(actual)
+  const expectedKeys = Object.keys(expected)
+  if (actualKeys.length !== expectedKeys.length) return false
+  return expectedKeys.every((path) => actual[path] === expected[path])
+}
+
+export const validateGoalState: ValidateGoalState = (repoState, target) => {
+  for (const [branchName, descriptor] of Object.entries(target.branches)) {
+    const commitId = repoState.branches[branchName]
+    if (commitId === undefined) return false
+    const commit = repoState.commits[commitId]
+    if (commit === undefined) return false
+    if (!treesEqual(commit.tree, descriptor.tree)) return false
+  }
+
+  if (target.head.type === 'detached') {
+    if (repoState.head.type !== 'detached') return false
+  } else {
+    if (repoState.head.type !== 'branch') return false
+    if (repoState.head.branchName !== target.head.branchName) return false
+  }
+
+  return true
+}
