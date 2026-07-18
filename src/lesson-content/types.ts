@@ -7,6 +7,7 @@ export interface ConceptLesson {
   title: string
   commandName: SupportedCommandName
   explainer: LessonExplainer
+  walkthroughStartingState: RepoState
   walkthrough: WalkthroughStep[]
   challenge: GoalStateChallenge
 }
@@ -23,6 +24,7 @@ export interface WalkthroughStep {
 }
 
 export interface GoalStateChallenge {
+  promptText: string
   startingState: RepoState
   target: TargetStateDescriptor
 }

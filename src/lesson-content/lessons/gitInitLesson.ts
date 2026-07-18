@@ -12,6 +12,7 @@ export const gitInitLesson: ConceptLesson = {
     metaphorText:
       "Think of it like adding a save slot to a game that didn't have one before: nothing you've built gets erased, but now there's a place to actually save your progress.",
   },
+  walkthroughStartingState: createEmptyRepo('not-yet-initialized'),
   walkthrough: [
     {
       narration: 'Turn this folder into a Git repository.',
@@ -19,6 +20,8 @@ export const gitInitLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    promptText:
+      "Starting fresh, turn this folder into a real Git repository on your own this time.",
     startingState: createEmptyRepo('not-yet-initialized'),
     target: {
       branches: {},

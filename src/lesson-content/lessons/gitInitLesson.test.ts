@@ -29,4 +29,14 @@ describe('gitInitLesson', () => {
       startingState.head.branchName === 'main'
     expect(alreadySatisfied).toBe(false)
   })
+
+  it('has a non-empty challenge prompt', () => {
+    expect(gitInitLesson.challenge.promptText.length).toBeGreaterThan(0)
+  })
+
+  it('has a walkthrough starting state that is not already initialized', () => {
+    const { walkthroughStartingState } = gitInitLesson
+    expect(walkthroughStartingState.head.type).toBe('branch')
+    expect(walkthroughStartingState.branches).toEqual({})
+  })
 })
