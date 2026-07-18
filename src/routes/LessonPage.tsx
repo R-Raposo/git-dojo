@@ -1,18 +1,84 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import CommitGraph from '../components/CommitGraph/CommitGraph'
+import Terminal from '../components/Terminal/Terminal'
+import { createEmptyRepo } from '../git-engine'
+import type { RepoState } from '../git-engine'
+import { gitInitLesson } from '../lesson-content'
+import type { ConceptLesson } from '../lesson-content'
+import { markLessonComplete } from '../progress'
+import { advanceWalkthrough, validateGoalState } from '../validation'
+import type { ExecuteResult, ParsedCommand } from '../command-parser'
+
+type LessonPhase = 'walkthrough' | 'challenge' | 'complete'
+
+const LESSONS: Record<string, ConceptLesson> = {
+  'git-init': gitInitLesson,
+}
 
 function LessonPage() {
-  const { worldId, lessonId } = useParams<{
-    worldId: string
-    lessonId: string
-  }>()
+  const { lessonId } = useParams<{ worldId: string; lessonId: string }>()
+  const maybeLesson = lessonId ? LESSONS[lessonId] : undefined
+
+  const [repoState, setRepoState] = useState<RepoState>(
+    () => maybeLesson?.walkthroughStartingState ?? createEmptyRepo(),
+  )
+  const [phase, setPhase] = useState<LessonPhase>('walkthrough')
+  const [walkthroughStepIndex, setWalkthroughStepIndex] = useState(0)
+  const [terminalResetKey, setTerminalResetKey] = useState(0)
+
+  if (!maybeLesson) {
+    return (
+      <section>
+        <h1>Lesson not found</h1>
+        <p>There is no lesson with id "{lessonId}".</p>
+        <Link to="/">Back to worlds</Link>
+      </section>
+    )
+  }
+
+  const lesson: ConceptLesson = maybeLesson
+
+  function handleCommandExecuted(command: ParsedCommand, result: ExecuteResult) {
+    if (phase === 'walkthrough') {
+      const advance = advanceWalkthrough(
+        lesson.walkthrough,
+        walkthroughStepIndex,
+        command,
+      )
+      if (advance.outcome === 'matched') {
+        setWalkthroughStepIndex(advance.nextStepIndex)
+        if (advance.complete) {
+          setPhase('challenge')
+          setRepoState(lesson.challenge.startingState)
+          setTerminalResetKey((key) => key + 1)
+        }
+      }
+    } else if (phase === 'challenge') {
+      if (validateGoalState(result.repoState, lesson.challenge.target)) {
+        setPhase('complete')
+        markLessonComplete(lesson.id)
+      }
+    }
+  }
 
   return (
     <section>
-      <h1>Lesson placeholder</h1>
-      <p>
-        World {worldId}, lesson {lessonId}. Lesson content is not implemented
-        yet.
-      </p>
+      <h1>{lesson.title}</h1>
+      <p>{lesson.explainer.explainerText}</p>
+      <p>{lesson.explainer.metaphorText}</p>
+      {phase === 'walkthrough' && (
+        <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
+      )}
+      {phase === 'challenge' && <p>{lesson.challenge.promptText}</p>}
+      {phase === 'complete' && <p>Lesson complete!</p>}
+      <Terminal
+        key={terminalResetKey}
+        repoState={repoState}
+        onRepoStateChange={setRepoState}
+        onCommandExecuted={handleCommandExecuted}
+      />
+      <CommitGraph repoState={repoState} />
       <Link to="/">Back to worlds</Link>
     </section>
   )
