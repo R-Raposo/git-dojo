@@ -4,7 +4,7 @@ import {
   parseCommand,
   SUPPORTED_COMMAND_NAMES,
 } from '../../command-parser'
-import type { SupportedCommandName } from '../../command-parser'
+import type { ExecuteResult, ParsedCommand, SupportedCommandName } from '../../command-parser'
 import type { RepoState } from '../../git-engine'
 import './Terminal.css'
 
@@ -12,6 +12,7 @@ interface TerminalProps {
   repoState: RepoState
   onRepoStateChange: (next: RepoState) => void
   supportedCommands?: ReadonlySet<SupportedCommandName>
+  onCommandExecuted?: (command: ParsedCommand, result: ExecuteResult) => void
 }
 
 interface HistoryEntry {
@@ -29,6 +30,7 @@ function Terminal({
   repoState,
   onRepoStateChange,
   supportedCommands = DEFAULT_SUPPORTED_COMMANDS,
+  onCommandExecuted,
 }: TerminalProps) {
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [inputValue, setInputValue] = useState('')
@@ -61,6 +63,7 @@ function Terminal({
     if (nextRepoState !== repoState) {
       onRepoStateChange(nextRepoState)
     }
+    onCommandExecuted?.(parseResult.command, { repoState: nextRepoState, output })
     setHistory((previous) => [
       ...previous,
       { id: crypto.randomUUID(), input: trimmed, output, isError: false },

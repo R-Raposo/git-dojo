@@ -107,4 +107,61 @@ describe('Terminal', () => {
       screen.getByText('"git status" isn\'t unlocked yet.'),
     ).toBeInTheDocument()
   })
+
+  it('calls onCommandExecuted with the parsed command and result after a successful command', async () => {
+    const user = userEvent.setup()
+    const handleCommandExecuted = vi.fn()
+    render(
+      <Terminal
+        repoState={createEmptyRepo()}
+        onRepoStateChange={() => {}}
+        onCommandExecuted={handleCommandExecuted}
+      />,
+    )
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+
+    expect(handleCommandExecuted).toHaveBeenCalledTimes(1)
+    expect(handleCommandExecuted.mock.calls[0][0]).toEqual({ type: 'init' })
+    expect(handleCommandExecuted.mock.calls[0][1].repoState.head).toEqual({
+      type: 'branch',
+      branchName: 'main',
+    })
+  })
+
+  it('calls onCommandExecuted even for a read-only command that does not change repoState', async () => {
+    const user = userEvent.setup()
+    const handleCommandExecuted = vi.fn()
+    render(
+      <Terminal
+        repoState={createEmptyRepo()}
+        onRepoStateChange={() => {}}
+        onCommandExecuted={handleCommandExecuted}
+      />,
+    )
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git status{Enter}')
+
+    expect(handleCommandExecuted).toHaveBeenCalledTimes(1)
+    expect(handleCommandExecuted.mock.calls[0][0]).toEqual({ type: 'status' })
+  })
+
+  it('does not call onCommandExecuted for invalid input', async () => {
+    const user = userEvent.setup()
+    const handleCommandExecuted = vi.fn()
+    render(
+      <Terminal
+        repoState={createEmptyRepo()}
+        onRepoStateChange={() => {}}
+        onCommandExecuted={handleCommandExecuted}
+      />,
+    )
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git rebase{Enter}')
+
+    expect(handleCommandExecuted).not.toHaveBeenCalled()
+  })
 })
