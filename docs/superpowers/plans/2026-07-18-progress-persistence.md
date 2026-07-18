@@ -136,16 +136,10 @@ describe('createProgressStore', () => {
     const primitiveShapeStore = createProgressStore(createStorageReturning('"just a string"'))
     expect(primitiveShapeStore.getProgress()).toEqual({ completedLessonIds: [], currentWorldId: null })
   })
-
-  it('works against the real window.localStorage implementation', () => {
-    window.localStorage.clear()
-    const store = createProgressStore(window.localStorage)
-    store.markLessonComplete('git-init')
-    expect(store.getProgress().completedLessonIds).toEqual(['git-init'])
-    window.localStorage.clear()
-  })
 })
 ```
+
+> **Post-implementation note (2026-07-18):** a 6th test, "works against the real window.localStorage implementation," was originally planned here but removed during task review. This project's actual Node/Vitest/jsdom environment has a broken `window.localStorage` (no working `getItem`/`setItem`/`removeItem`/`clear`), so the test was silently falling through to the in-memory fallback path and passing without exercising real storage I/O at all — providing no genuine coverage beyond what the fallback tests above already give. Removed rather than patched around (the initial patch attempt required an out-of-scope `vite.config.ts` edit and a global `Storage.prototype`/`vi.stubGlobal` polyfill that didn't fix the underlying issue). The 5 tests above are the actual, shipped test suite.
 
 - [ ] **Step 2: Run tests to verify they fail**
 
@@ -262,7 +256,7 @@ export const setCurrentWorld = defaultStore.setCurrentWorld
 - [ ] **Step 6: Run tests to verify they pass**
 
 Run: `pnpm exec vitest run src/progress/createProgressStore.test.ts`
-Expected: PASS (6 tests)
+Expected: PASS (5 tests — see the post-implementation note above)
 
 - [ ] **Step 7: Run the full test suite, lint, and typecheck**
 
@@ -292,6 +286,6 @@ git commit -m "feat: implement localStorage progress persistence"
 
 ## Verification
 
-1. `pnpm exec vitest run` — all tests pass, including the 6 new `createProgressStore` tests.
+1. `pnpm exec vitest run` — all tests pass, including the 5 new `createProgressStore` tests.
 2. `pnpm exec tsc -b` — no type errors (strict mode).
 3. `pnpm exec eslint .` — no lint errors.
