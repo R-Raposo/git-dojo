@@ -9,7 +9,7 @@ export interface ConceptLesson {
   explainer: LessonExplainer
   walkthroughStartingState: RepoState
   walkthrough: WalkthroughStep[]
-  challenge: GoalStateChallenge
+  challenge?: GoalStateChallenge
 }
 
 export interface LessonExplainer {

@@ -19,13 +19,4 @@ export const gitInitLesson: ConceptLesson = {
       accepted: [{ type: 'init' }],
     },
   ],
-  challenge: {
-    promptText:
-      "Starting fresh, turn this folder into a real Git repository on your own this time.",
-    startingState: createEmptyRepo('not-yet-initialized'),
-    target: {
-      branches: {},
-      head: { type: 'branch', branchName: 'main' },
-    },
-  },
 }
