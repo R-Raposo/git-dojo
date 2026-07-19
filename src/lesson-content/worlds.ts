@@ -2,6 +2,7 @@ import { gitInitLesson } from './lessons/gitInitLesson'
 import { gitAddLesson } from './lessons/gitAddLesson'
 import { gitCommitLesson } from './lessons/gitCommitLesson'
 import { gitStatusLesson } from './lessons/gitStatusLesson'
+import { gitLogLesson } from './lessons/gitLogLesson'
 import type { ConceptLesson } from './types'
 
 export interface World {
@@ -17,7 +18,13 @@ export const WORLDS: World[] = [
     title: 'Saving Your Work',
     tagline:
       'Turn a folder into a repository and record your first save points.',
-    lessons: [gitInitLesson, gitAddLesson, gitCommitLesson, gitStatusLesson],
+    lessons: [
+      gitInitLesson,
+      gitAddLesson,
+      gitCommitLesson,
+      gitStatusLesson,
+      gitLogLesson,
+    ],
   },
   {
     id: 'world-2',
