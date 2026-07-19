@@ -164,4 +164,11 @@ describe('Terminal', () => {
 
     expect(handleCommandExecuted).not.toHaveBeenCalled()
   })
+
+  it('focuses the command input automatically on mount', () => {
+    render(
+      <Terminal repoState={createEmptyRepo()} onRepoStateChange={() => {}} />,
+    )
+    expect(screen.getByLabelText(/git command input/i)).toHaveFocus()
+  })
 })

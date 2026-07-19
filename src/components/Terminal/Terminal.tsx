@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   executeCommand,
   parseCommand,
@@ -35,6 +35,11 @@ function Terminal({
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [inputValue, setInputValue] = useState('')
   const inputId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -101,6 +106,7 @@ function Terminal({
           git command input
         </label>
         <input
+          ref={inputRef}
           id={inputId}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
