@@ -4,11 +4,11 @@ import CommitGraph from '../components/CommitGraph/CommitGraph'
 import Terminal from '../components/Terminal/Terminal'
 import { createEmptyRepo } from '../git-engine'
 import type { RepoState } from '../git-engine'
+import { LESSONS } from '../lesson-content'
 import type { ConceptLesson } from '../lesson-content'
 import { markLessonComplete } from '../progress'
 import { advanceWalkthrough, validateGoalState } from '../validation'
 import type { ExecuteResult, ParsedCommand } from '../command-parser'
-import { LESSONS } from './lessons'
 
 type LessonPhase = 'walkthrough' | 'challenge' | 'complete'
 
