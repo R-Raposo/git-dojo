@@ -4,17 +4,13 @@ import CommitGraph from '../components/CommitGraph/CommitGraph'
 import Terminal from '../components/Terminal/Terminal'
 import { createEmptyRepo } from '../git-engine'
 import type { RepoState } from '../git-engine'
-import { gitInitLesson } from '../lesson-content'
 import type { ConceptLesson } from '../lesson-content'
 import { markLessonComplete } from '../progress'
 import { advanceWalkthrough, validateGoalState } from '../validation'
 import type { ExecuteResult, ParsedCommand } from '../command-parser'
+import { LESSONS } from './lessons'
 
 type LessonPhase = 'walkthrough' | 'challenge' | 'complete'
-
-const LESSONS: Record<string, ConceptLesson> = {
-  'git-init': gitInitLesson,
-}
 
 function LessonPage() {
   const { lessonId } = useParams<{ worldId: string; lessonId: string }>()
@@ -49,12 +45,17 @@ function LessonPage() {
       if (advance.outcome === 'matched') {
         setWalkthroughStepIndex(advance.nextStepIndex)
         if (advance.complete) {
-          setPhase('challenge')
-          setRepoState(lesson.challenge.startingState)
-          setTerminalResetKey((key) => key + 1)
+          if (lesson.challenge) {
+            setPhase('challenge')
+            setRepoState(lesson.challenge.startingState)
+            setTerminalResetKey((key) => key + 1)
+          } else {
+            setPhase('complete')
+            markLessonComplete(lesson.id)
+          }
         }
       }
-    } else if (phase === 'challenge') {
+    } else if (phase === 'challenge' && lesson.challenge) {
       if (validateGoalState(result.repoState, lesson.challenge.target)) {
         setPhase('complete')
         markLessonComplete(lesson.id)
@@ -68,10 +69,18 @@ function LessonPage() {
       <p>{lesson.explainer.explainerText}</p>
       <p>{lesson.explainer.metaphorText}</p>
       {phase === 'walkthrough' && (
-        <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
+        <div>
+          <h2>Walkthrough</h2>
+          <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
+        </div>
       )}
-      {phase === 'challenge' && <p>{lesson.challenge.promptText}</p>}
-      {phase === 'complete' && <p>Lesson complete!</p>}
+      {phase === 'challenge' && lesson.challenge && (
+        <div>
+          <h2>Your Challenge</h2>
+          <p>{lesson.challenge.promptText}</p>
+        </div>
+      )}
+      {phase === 'complete' && <h2>Lesson Complete!</h2>}
       <Terminal
         key={terminalResetKey}
         repoState={repoState}

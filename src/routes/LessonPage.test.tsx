@@ -3,8 +3,41 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import LessonPage from './LessonPage'
+import { LESSONS } from './lessons'
 import { gitInitLesson } from '../lesson-content'
+import type { ConceptLesson, GoalStateChallenge } from '../lesson-content'
 import { getProgress } from '../progress'
+import { createEmptyRepo } from '../git-engine'
+
+const challengeLessonChallenge: GoalStateChallenge = {
+  promptText: 'Now initialize it again, on your own.',
+  startingState: createEmptyRepo('challenge-start'),
+  target: {
+    branches: {},
+    head: { type: 'branch', branchName: 'main' },
+  },
+}
+
+const challengeLesson: ConceptLesson = {
+  id: 'test-lesson-with-challenge',
+  worldId: 'world-1',
+  title: 'Test Lesson With Challenge',
+  commandName: 'init',
+  explainer: {
+    explainerText: 'Explainer text.',
+    metaphorText: 'Metaphor text.',
+  },
+  walkthroughStartingState: createEmptyRepo('walkthrough-start'),
+  walkthrough: [
+    {
+      narration: 'Run init to begin.',
+      accepted: [{ type: 'init' }],
+    },
+  ],
+  challenge: challengeLessonChallenge,
+}
+
+LESSONS[challengeLesson.id] = challengeLesson
 
 function renderLessonPage(lessonId: string) {
   const router = createMemoryRouter(
@@ -24,10 +57,13 @@ describe('LessonPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('walks through the full lesson flow: walkthrough -> challenge -> complete', async () => {
+  it('completes a lesson with no challenge right after its walkthrough', async () => {
     const user = userEvent.setup()
     renderLessonPage(gitInitLesson.id)
 
+    expect(
+      screen.getByRole('heading', { name: /walkthrough/i }),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(gitInitLesson.walkthrough[0].narration),
     ).toBeInTheDocument()
@@ -36,17 +72,37 @@ describe('LessonPage', () => {
     await user.type(input, 'git init{Enter}')
 
     expect(
-      screen.queryByText(gitInitLesson.walkthrough[0].narration),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.getByText(gitInitLesson.challenge.promptText),
+      screen.getByRole('heading', { name: /lesson complete/i }),
     ).toBeInTheDocument()
+    expect(getProgress().completedLessonIds).toContain(gitInitLesson.id)
+  })
+
+  it('walks through a lesson that has a challenge: walkthrough -> challenge -> complete, resetting the Terminal on the transition', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(challengeLesson.id)
+
+    expect(
+      screen.getByText(challengeLesson.walkthrough[0].narration),
+    ).toBeInTheDocument()
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+
+    expect(
+      screen.getByRole('heading', { name: /your challenge/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(challengeLessonChallenge.promptText),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('git init')).not.toBeInTheDocument()
 
     const challengeInput = screen.getByLabelText(/git command input/i)
     await user.type(challengeInput, 'git init{Enter}')
 
-    expect(screen.getByText(/lesson complete/i)).toBeInTheDocument()
-    expect(getProgress().completedLessonIds).toContain(gitInitLesson.id)
+    expect(
+      screen.getByRole('heading', { name: /lesson complete/i }),
+    ).toBeInTheDocument()
+    expect(getProgress().completedLessonIds).toContain(challengeLesson.id)
   })
 
   it('stays on the same walkthrough step after a non-matching command, but still runs it against the engine', async () => {
@@ -56,6 +112,9 @@ describe('LessonPage', () => {
     const input = screen.getByLabelText(/git command input/i)
     await user.type(input, 'git status{Enter}')
 
+    expect(
+      screen.getByRole('heading', { name: /walkthrough/i }),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(gitInitLesson.walkthrough[0].narration),
     ).toBeInTheDocument()
