@@ -181,3 +181,54 @@ describe('validateGoalState', () => {
     })
   })
 })
+
+describe('validateGoalState: stagingArea', () => {
+  const baseTarget: TargetStateDescriptor = {
+    branches: {},
+    head: { type: 'branch', branchName: 'main' },
+  }
+
+  function repoWithStaging(stagingArea: Record<string, string>): RepoState {
+    return { ...createEmptyRepo(), stagingArea }
+  }
+
+  it('passes when the staging area matches exactly', () => {
+    expect(
+      validateGoalState(repoWithStaging({ 'a.txt': 'a' }), {
+        ...baseTarget,
+        stagingArea: { 'a.txt': 'a' },
+      }),
+    ).toBe(true)
+  })
+
+  it('fails when a required file is missing from staging', () => {
+    expect(
+      validateGoalState(repoWithStaging({}), {
+        ...baseTarget,
+        stagingArea: { 'a.txt': 'a' },
+      }),
+    ).toBe(false)
+  })
+
+  it('fails when an extra file is staged', () => {
+    expect(
+      validateGoalState(repoWithStaging({ 'a.txt': 'a', 'extra.txt': 'x' }), {
+        ...baseTarget,
+        stagingArea: { 'a.txt': 'a' },
+      }),
+    ).toBe(false)
+  })
+
+  it('fails when a staged file has the wrong content', () => {
+    expect(
+      validateGoalState(repoWithStaging({ 'a.txt': 'wrong' }), {
+        ...baseTarget,
+        stagingArea: { 'a.txt': 'a' },
+      }),
+    ).toBe(false)
+  })
+
+  it('ignores the staging area when the target omits it', () => {
+    expect(validateGoalState(repoWithStaging({ 'x.txt': 'y' }), baseTarget)).toBe(true)
+  })
+})

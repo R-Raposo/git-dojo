@@ -32,6 +32,7 @@ export interface GoalStateChallenge {
 export interface TargetStateDescriptor {
   branches: Record<string, TargetBranchDescriptor>
   head: TargetHeadDescriptor
+  stagingArea?: Record<string, string>
 }
 
 export interface TargetBranchDescriptor {

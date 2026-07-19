@@ -24,5 +24,12 @@ export const validateGoalState: ValidateGoalState = (repoState, target) => {
     if (repoState.head.branchName !== target.head.branchName) return false
   }
 
+  if (
+    target.stagingArea !== undefined &&
+    !treesEqual(repoState.stagingArea, target.stagingArea)
+  ) {
+    return false
+  }
+
   return true
 }
