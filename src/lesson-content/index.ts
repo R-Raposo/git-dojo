@@ -10,5 +10,6 @@ export type {
 
 export { gitInitLesson } from './lessons/gitInitLesson'
 export { gitAddLesson } from './lessons/gitAddLesson'
+export { gitCommitLesson } from './lessons/gitCommitLesson'
 export type { World } from './worlds'
 export { WORLDS, LESSONS } from './worlds'
