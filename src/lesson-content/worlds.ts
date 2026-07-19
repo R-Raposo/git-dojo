@@ -1,0 +1,54 @@
+import { gitInitLesson } from './lessons/gitInitLesson'
+import type { ConceptLesson } from './types'
+
+export interface World {
+  id: string
+  title: string
+  tagline: string
+  lessons: ConceptLesson[]
+}
+
+export const WORLDS: World[] = [
+  {
+    id: 'world-1',
+    title: 'Saving Your Work',
+    tagline:
+      'Turn a folder into a repository and record your first save points.',
+    lessons: [gitInitLesson],
+  },
+  {
+    id: 'world-2',
+    title: 'Branching Out',
+    tagline:
+      'Work on parallel lines of history and weave them back together.',
+    lessons: [],
+  },
+  {
+    id: 'world-3',
+    title: 'Working With Others',
+    tagline: 'Share history through remotes: clone, push, pull, and fetch.',
+    lessons: [],
+  },
+]
+
+export function deriveLessons(
+  worlds: World[],
+): Record<string, ConceptLesson> {
+  const lessons: Record<string, ConceptLesson> = {}
+  for (const world of worlds) {
+    for (const lesson of world.lessons) {
+      if (lesson.worldId !== world.id) {
+        throw new Error(
+          `Lesson "${lesson.id}" declares worldId "${lesson.worldId}" but is listed under world "${world.id}"`,
+        )
+      }
+      if (lesson.id in lessons) {
+        throw new Error(`Duplicate lesson id "${lesson.id}"`)
+      }
+      lessons[lesson.id] = lesson
+    }
+  }
+  return lessons
+}
+
+export const LESSONS: Record<string, ConceptLesson> = deriveLessons(WORLDS)

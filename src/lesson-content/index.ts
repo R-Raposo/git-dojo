@@ -9,3 +9,5 @@ export type {
 } from './types'
 
 export { gitInitLesson } from './lessons/gitInitLesson'
+export type { World } from './worlds'
+export { WORLDS, LESSONS } from './worlds'
