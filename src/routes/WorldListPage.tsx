@@ -1,11 +1,38 @@
 import { Link } from 'react-router-dom'
+import { WORLDS } from '../lesson-content'
+import { getProgress } from '../progress'
 
 function WorldListPage() {
+  const completedLessonIds = getProgress().completedLessonIds
+
   return (
     <section>
       <h1>Worlds</h1>
-      <p>World content is not implemented yet.</p>
-      <Link to="/world/1/lesson/1">Open a placeholder lesson</Link>
+      {WORLDS.map((world) => (
+        <section key={world.id}>
+          <h2>{world.title}</h2>
+          <p>{world.tagline}</p>
+          {world.lessons.length === 0 ? (
+            <p>No lessons yet.</p>
+          ) : (
+            <ul>
+              {world.lessons.map((lesson) => (
+                <li key={lesson.id}>
+                  <Link to={`/world/${world.id}/lesson/${lesson.id}`}>
+                    {lesson.title}
+                  </Link>
+                  {completedLessonIds.includes(lesson.id) && (
+                    <span>
+                      {' ✓'}
+                      <span className="sr-only">completed</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
       <p>
         <Link to="/playground">Playground (dev)</Link>
       </p>
