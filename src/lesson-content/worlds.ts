@@ -3,6 +3,7 @@ import { gitAddLesson } from './lessons/gitAddLesson'
 import { gitCommitLesson } from './lessons/gitCommitLesson'
 import { gitStatusLesson } from './lessons/gitStatusLesson'
 import { gitLogLesson } from './lessons/gitLogLesson'
+import { gitDiffLesson } from './lessons/gitDiffLesson'
 import type { ConceptLesson } from './types'
 
 export interface World {
@@ -24,6 +25,7 @@ export const WORLDS: World[] = [
       gitCommitLesson,
       gitStatusLesson,
       gitLogLesson,
+      gitDiffLesson,
     ],
   },
   {
