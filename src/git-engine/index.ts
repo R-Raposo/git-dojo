@@ -19,6 +19,7 @@ export type {
 export { createEmptyRepo } from './createEmptyRepo'
 export { init } from './operations/init'
 export { add } from './operations/add'
+export { restore } from './operations/restore'
 export { commit } from './operations/commit'
 export { status } from './operations/status'
 export { log } from './operations/log'
