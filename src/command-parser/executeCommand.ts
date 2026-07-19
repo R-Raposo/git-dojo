@@ -1,4 +1,4 @@
-import { add, commit, diff, init, log, status } from '../git-engine'
+import { add, commit, diff, init, log, restore, status } from '../git-engine'
 import type { Commit, FileDiff, RepoState, StatusMap } from '../git-engine'
 import type { ParsedCommand } from './types'
 
@@ -45,6 +45,12 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         ? Object.keys(repoState.workingDirectory)
         : command.filePaths
       return { repoState: add(repoState, filePaths), output: [] }
+    }
+    case 'restore': {
+      const filePaths = command.filePaths.includes('.')
+        ? Object.keys(repoState.stagingArea)
+        : command.filePaths
+      return { repoState: restore(repoState, filePaths), output: [] }
     }
     case 'commit': {
       const nextRepoState = commit(repoState, command.message)

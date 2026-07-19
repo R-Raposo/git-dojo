@@ -1,6 +1,7 @@
 export type ParsedCommand =
   | { type: 'init'; initialBranchName?: string }
   | { type: 'add'; filePaths: string[] }
+  | { type: 'restore'; filePaths: string[] }
   | { type: 'commit'; message: string }
   | { type: 'status' }
   | { type: 'log' }
@@ -13,6 +14,7 @@ export type ParseResult =
 export const SUPPORTED_COMMAND_NAMES = [
   'init',
   'add',
+  'restore',
   'commit',
   'status',
   'log',

@@ -120,3 +120,49 @@ describe('parseCommand — invalid input', () => {
     expect(result.ok).toBe(false)
   })
 })
+
+describe('parseCommand: restore', () => {
+  it('parses git restore --staged with a single file', () => {
+    expect(parseCommand('git restore --staged menu.txt')).toEqual({
+      ok: true,
+      command: { type: 'restore', filePaths: ['menu.txt'] },
+    })
+  })
+
+  it('parses git restore --staged with multiple files', () => {
+    expect(parseCommand('git restore --staged a.txt b.txt')).toEqual({
+      ok: true,
+      command: { type: 'restore', filePaths: ['a.txt', 'b.txt'] },
+    })
+  })
+
+  it('parses git restore --staged .', () => {
+    expect(parseCommand('git restore --staged .')).toEqual({
+      ok: true,
+      command: { type: 'restore', filePaths: ['.'] },
+    })
+  })
+
+  it('rejects the plain working-tree form and explains why', () => {
+    const result = parseCommand('git restore menu.txt')
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.error).toContain('discards your uncommitted file changes')
+      expect(result.error).toContain('git restore --staged <file>')
+    }
+  })
+
+  it('rejects bare git restore with a usage error', () => {
+    expect(parseCommand('git restore')).toEqual({
+      ok: false,
+      error: 'Usage: git restore --staged <file>...',
+    })
+  })
+
+  it('rejects git restore --staged without files with a usage error', () => {
+    expect(parseCommand('git restore --staged')).toEqual({
+      ok: false,
+      error: 'Usage: git restore --staged <file>...',
+    })
+  })
+})

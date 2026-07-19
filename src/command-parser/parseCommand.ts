@@ -25,6 +25,20 @@ function parseAdd(args: string[]): ParseResult {
   return { ok: true, command: { type: 'add', filePaths: args } }
 }
 
+function parseRestore(args: string[]): ParseResult {
+  if (args.length === 0 || (args[0] === '--staged' && args.length === 1)) {
+    return { ok: false, error: 'Usage: git restore --staged <file>...' }
+  }
+  if (args[0] !== '--staged') {
+    return {
+      ok: false,
+      error:
+        "git restore without --staged discards your uncommitted file changes and can't be undone — this game doesn't support it. To unstage a file, use: git restore --staged <file>",
+    }
+  }
+  return { ok: true, command: { type: 'restore', filePaths: args.slice(1) } }
+}
+
 function parseCommit(args: string[]): ParseResult {
   const flagIndex = args.indexOf('-m')
   if (flagIndex === -1) {
@@ -83,6 +97,8 @@ export function parseCommand(
       return parseInit(args)
     case 'add':
       return parseAdd(args)
+    case 'restore':
+      return parseRestore(args)
     case 'commit':
       return parseCommit(args)
     case 'status':

@@ -42,3 +42,28 @@ describe('validateWalkthroughStep', () => {
     ).toBe(false)
   })
 })
+
+describe('validateWalkthroughStep: restore', () => {
+  const step: WalkthroughStep = {
+    narration: 'Unstage recipes.txt.',
+    accepted: [{ type: 'restore', filePaths: ['recipes.txt'] }],
+  }
+
+  it('accepts a matching restore command', () => {
+    expect(
+      validateWalkthroughStep(step, { type: 'restore', filePaths: ['recipes.txt'] }),
+    ).toBe(true)
+  })
+
+  it('rejects a restore naming different files', () => {
+    expect(
+      validateWalkthroughStep(step, { type: 'restore', filePaths: ['menu.txt'] }),
+    ).toBe(false)
+  })
+
+  it('rejects an add with the same file paths', () => {
+    expect(
+      validateWalkthroughStep(step, { type: 'add', filePaths: ['recipes.txt'] }),
+    ).toBe(false)
+  })
+})

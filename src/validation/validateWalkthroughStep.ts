@@ -11,6 +11,7 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
     case 'init':
       return a.initialBranchName === (b as typeof a).initialBranchName
     case 'add':
+    case 'restore':
       return arraysEqual(a.filePaths, (b as typeof a).filePaths)
     case 'commit':
       return a.message === (b as typeof a).message

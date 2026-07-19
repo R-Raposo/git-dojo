@@ -130,3 +130,30 @@ describe('executeCommand — diff', () => {
     expect(result.output).toEqual(['modified: a.txt', 'removed: b.txt'])
   })
 })
+
+describe('executeCommand: restore', () => {
+  function repoWithStagedFiles(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'a', 'b.txt': 'b' },
+      stagingArea: { 'a.txt': 'a', 'b.txt': 'b' },
+    }
+  }
+
+  it('unstages the named file and produces no output', () => {
+    const result = executeCommand(repoWithStagedFiles(), {
+      type: 'restore',
+      filePaths: ['a.txt'],
+    })
+    expect(result.repoState.stagingArea).toEqual({ 'b.txt': 'b' })
+    expect(result.output).toEqual([])
+  })
+
+  it('expands "." to every currently staged path', () => {
+    const result = executeCommand(repoWithStagedFiles(), {
+      type: 'restore',
+      filePaths: ['.'],
+    })
+    expect(result.repoState.stagingArea).toEqual({})
+  })
+})
