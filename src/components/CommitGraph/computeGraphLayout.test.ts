@@ -24,6 +24,7 @@ describe('computeGraphLayout', () => {
       labels: [],
       laneCount: 0,
       maxDepth: 0,
+      rowCount: 0,
     })
   })
 
@@ -42,15 +43,60 @@ describe('computeGraphLayout', () => {
 
     expect(layout.laneCount).toBe(1)
     expect(layout.maxDepth).toBe(2)
+    expect(layout.rowCount).toBe(3)
     expect(layout.nodes).toEqual([
-      { commitId: 'c', message: 'third', parents: ['b'], lane: 0, depth: 2 },
-      { commitId: 'b', message: 'second', parents: ['a'], lane: 0, depth: 1 },
-      { commitId: 'a', message: 'root', parents: [], lane: 0, depth: 0 },
+      { commitId: 'c', message: 'third', parents: ['b'], lane: 0, depth: 2, row: 0 },
+      { commitId: 'b', message: 'second', parents: ['a'], lane: 0, depth: 1, row: 1 },
+      { commitId: 'a', message: 'root', parents: [], lane: 0, depth: 0, row: 2 },
     ])
     expect(layout.edges).toEqual([
       { childId: 'c', parentId: 'b' },
       { childId: 'b', parentId: 'a' },
     ])
+  })
+
+  it('gives same-depth diverging branches distinct, non-overlapping rows', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: {
+          id: 'b',
+          parents: ['a'],
+          message: 'Update the weekend specials board copy',
+          timestamp: 2,
+          tree: {},
+        },
+        c: {
+          id: 'c',
+          parents: ['a'],
+          message: 'Dial in the espresso timing',
+          timestamp: 2,
+          tree: {},
+        },
+        d: {
+          id: 'd',
+          parents: ['a'],
+          message: 'Bump the price of the seasonal latte',
+          timestamp: 2,
+          tree: {},
+        },
+      },
+      branches: { 'weekend-menu': 'b', 'recipes-update': 'c', 'price-hike': 'd' },
+      head: { type: 'branch', branchName: 'weekend-menu' },
+    })
+
+    const layout = computeGraphLayout(repo)
+    const byId = Object.fromEntries(layout.nodes.map((n) => [n.commitId, n]))
+
+    // b, c, d all sit at the same depth (1) — each must still get its own row.
+    expect(byId.b.depth).toBe(byId.c.depth)
+    expect(byId.c.depth).toBe(byId.d.depth)
+    const rows = [byId.b.row, byId.c.row, byId.d.row]
+    expect(new Set(rows).size).toBe(3)
+
+    // root 'a' is the oldest commit, so it must own the very last row.
+    expect(byId.a.row).toBe(3)
+    expect(layout.rowCount).toBe(4)
   })
 
   it('labels the branch tip and HEAD when HEAD points at that branch', () => {

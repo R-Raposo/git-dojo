@@ -8,6 +8,7 @@ export interface GraphNode {
   parents: CommitId[]
   lane: number
   depth: number
+  row: number
 }
 
 export interface GraphEdge {
@@ -28,6 +29,7 @@ export interface GraphLayout {
   labels: GraphLabel[]
   laneCount: number
   maxDepth: number
+  rowCount: number
 }
 
 export function computeGraphLayout(repoState: RepoState): GraphLayout {
@@ -97,6 +99,17 @@ export function computeGraphLayout(repoState: RepoState): GraphLayout {
     claimLane(id)
   }
 
+  // Row assignment: each node's vertical position. Nodes sharing a depth
+  // (e.g. branches that have diverged but not yet merged) each get their
+  // own consecutive row, ordered by lane, instead of sharing a row — two
+  // nodes on the same row had their unbounded-width message/label text
+  // collide horizontally regardless of lane spacing (issue #35).
+  const rowOrder = [...reachable].sort(
+    (a, b) => depthOf(b) - depthOf(a) || lanes.get(a)! - lanes.get(b)!,
+  )
+  const rows = new Map<CommitId, number>()
+  rowOrder.forEach((id, index) => rows.set(id, index))
+
   const nodes: GraphNode[] = orderedByDepthDesc(reachable).map((id) => {
     const commit = commits[id]
     return {
@@ -105,6 +118,7 @@ export function computeGraphLayout(repoState: RepoState): GraphLayout {
       parents: commit.parents,
       lane: lanes.get(id)!,
       depth: depthOf(id),
+      row: rows.get(id)!,
     }
   })
 
@@ -146,5 +160,6 @@ export function computeGraphLayout(repoState: RepoState): GraphLayout {
     labels,
     laneCount: nextLane,
     maxDepth: nodes.reduce((max, node) => Math.max(max, node.depth), 0),
+    rowCount: nodes.length,
   }
 }
