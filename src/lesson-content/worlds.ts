@@ -7,6 +7,7 @@ import { gitDiffLesson } from './lessons/gitDiffLesson'
 import { gitBranchLesson } from './lessons/gitBranchLesson'
 import { gitCheckoutLesson } from './lessons/gitCheckoutLesson'
 import { gitMergeLesson } from './lessons/gitMergeLesson'
+import { gitRemoteLesson } from './lessons/gitRemoteLesson'
 import type { ConceptLesson } from './types'
 
 export interface World {
@@ -42,7 +43,7 @@ export const WORLDS: World[] = [
     id: 'world-3',
     title: 'Working With Others',
     tagline: 'Share history through remotes: clone, push, pull, and fetch.',
-    lessons: [],
+    lessons: [gitRemoteLesson],
   },
 ]
 
