@@ -29,5 +29,15 @@ export function status(repoState: RepoState): StatusMap {
     }
     result[path] = fileStatus
   }
+
+  const conflict = repoState.mergeConflict
+  if (conflict !== undefined) {
+    for (const path of conflict.conflictedPaths) {
+      if (stagingArea[path] === undefined) {
+        result[path] = 'conflicted'
+      }
+    }
+  }
+
   return result
 }

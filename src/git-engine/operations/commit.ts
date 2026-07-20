@@ -8,8 +8,48 @@ function fileTreesEqual(a: FileTree, b: FileTree): boolean {
   return aKeys.every((key) => a[key] === b[key])
 }
 
+function containsConflictMarkers(tree: FileTree): boolean {
+  return Object.values(tree).some((content) =>
+    content.split('\n').some((line) => line.startsWith('<<<<<<<')),
+  )
+}
+
 export function commit(repoState: RepoState, message: string): RepoState {
   const parentId = resolveHeadCommitId(repoState)
+  const conflict = repoState.mergeConflict
+
+  if (conflict !== undefined) {
+    if (repoState.head.type !== 'branch' || parentId === undefined) return repoState
+    const allResolved = conflict.conflictedPaths.every(
+      (path) => repoState.stagingArea[path] !== undefined,
+    )
+    if (!allResolved || containsConflictMarkers(repoState.stagingArea)) {
+      return repoState
+    }
+    const mergeCommit: Commit = {
+      id: crypto.randomUUID(),
+      parents: [parentId, conflict.theirCommitId],
+      message,
+      timestamp: Date.now(),
+      tree: { ...repoState.stagingArea },
+    }
+    const workingDirectory = { ...repoState.workingDirectory }
+    for (const path of conflict.conflictedPaths) {
+      workingDirectory[path] = repoState.stagingArea[path]
+    }
+    const next: RepoState = {
+      ...repoState,
+      commits: { ...repoState.commits, [mergeCommit.id]: mergeCommit },
+      branches: {
+        ...repoState.branches,
+        [repoState.head.branchName]: mergeCommit.id,
+      },
+      workingDirectory,
+    }
+    delete next.mergeConflict
+    return next
+  }
+
   const parentTree = resolveHeadTree(repoState)
 
   if (fileTreesEqual(repoState.stagingArea, parentTree)) {
