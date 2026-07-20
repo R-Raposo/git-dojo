@@ -69,7 +69,7 @@ describe('WorldListPage', () => {
   it('shows an empty state for worlds with no lessons', () => {
     renderWorldList()
 
-    expect(screen.getAllByText('No lessons yet.')).toHaveLength(2)
+    expect(screen.getAllByText('No lessons yet.')).toHaveLength(1)
   })
 
   it('marks a completed lesson with a checkmark and leaves others unmarked', () => {

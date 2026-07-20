@@ -4,6 +4,7 @@ import { gitCommitLesson } from './lessons/gitCommitLesson'
 import { gitStatusLesson } from './lessons/gitStatusLesson'
 import { gitLogLesson } from './lessons/gitLogLesson'
 import { gitDiffLesson } from './lessons/gitDiffLesson'
+import { gitBranchLesson } from './lessons/gitBranchLesson'
 import type { ConceptLesson } from './types'
 
 export interface World {
@@ -33,7 +34,7 @@ export const WORLDS: World[] = [
     title: 'Branching Out',
     tagline:
       'Work on parallel lines of history and weave them back together.',
-    lessons: [],
+    lessons: [gitBranchLesson],
   },
   {
     id: 'world-3',
