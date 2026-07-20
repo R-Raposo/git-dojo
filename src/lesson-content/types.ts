@@ -33,6 +33,8 @@ export interface TargetStateDescriptor {
   branches: Record<string, TargetBranchDescriptor>
   head: TargetHeadDescriptor
   stagingArea?: Record<string, string>
+  /** Keyed "origin/<branch>": asserts the remote's own branch tip tree. */
+  remoteBranches?: Record<string, TargetBranchDescriptor>
 }
 
 export interface TargetBranchDescriptor {

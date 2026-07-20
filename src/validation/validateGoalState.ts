@@ -31,5 +31,19 @@ export const validateGoalState: ValidateGoalState = (repoState, target) => {
     return false
   }
 
+  if (target.remoteBranches !== undefined) {
+    for (const [key, descriptor] of Object.entries(target.remoteBranches)) {
+      const slashIndex = key.indexOf('/')
+      if (slashIndex === -1) return false
+      const remote = repoState.remotes[key.slice(0, slashIndex)]
+      if (remote === undefined) return false
+      const commitId = remote.branches[key.slice(slashIndex + 1)]
+      if (commitId === undefined) return false
+      const remoteCommit = remote.commits[commitId]
+      if (remoteCommit === undefined) return false
+      if (!treesEqual(remoteCommit.tree, descriptor.tree)) return false
+    }
+  }
+
   return true
 }

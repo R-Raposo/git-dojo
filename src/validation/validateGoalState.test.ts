@@ -232,3 +232,45 @@ describe('validateGoalState: stagingArea', () => {
     expect(validateGoalState(repoWithStaging({ 'x.txt': 'y' }), baseTarget)).toBe(true)
   })
 })
+
+describe('validateGoalState: remoteBranches', () => {
+  function repoWithOrigin(remoteTipTree: Record<string, string>): RepoState {
+    return {
+      ...createEmptyRepo(),
+      remotes: {
+        origin: {
+          commits: {
+            r1: { id: 'r1', parents: [], message: 'remote', timestamp: 1, tree: remoteTipTree },
+          },
+          branches: { main: 'r1' },
+        },
+      },
+    }
+  }
+
+  const target: TargetStateDescriptor = {
+    branches: {},
+    head: { type: 'branch', branchName: 'main' },
+    remoteBranches: { 'origin/main': { tree: { 'a.txt': 'a' } } },
+  }
+
+  it('passes when the remote branch tip tree matches', () => {
+    expect(validateGoalState(repoWithOrigin({ 'a.txt': 'a' }), target)).toBe(true)
+  })
+
+  it('fails on wrong tree, missing branch, or missing remote', () => {
+    expect(validateGoalState(repoWithOrigin({ 'a.txt': 'wrong' }), target)).toBe(false)
+    expect(
+      validateGoalState(createEmptyRepo(), target),
+    ).toBe(false)
+  })
+
+  it('ignores remotes when the target omits the field', () => {
+    expect(
+      validateGoalState(repoWithOrigin({ 'x.txt': 'y' }), {
+        branches: {},
+        head: { type: 'branch', branchName: 'main' },
+      }),
+    ).toBe(true)
+  })
+})
