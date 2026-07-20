@@ -19,6 +19,20 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
     case 'log':
     case 'diff':
       return true
+    case 'branch':
+      return a.branchName === (b as typeof a).branchName
+    case 'checkout': {
+      const other = b as typeof a
+      return a.target === other.target && a.createBranch === other.createBranch
+    }
+    case 'checkout-side': {
+      const other = b as typeof a
+      return a.side === other.side && arraysEqual(a.filePaths, other.filePaths)
+    }
+    case 'merge':
+      return a.branchName === (b as typeof a).branchName
+    case 'merge-abort':
+      return true
   }
 }
 

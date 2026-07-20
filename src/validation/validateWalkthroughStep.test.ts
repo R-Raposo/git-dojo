@@ -67,3 +67,50 @@ describe('validateWalkthroughStep: restore', () => {
     ).toBe(false)
   })
 })
+
+describe('validateWalkthroughStep: world-2 commands', () => {
+  it('matches branch/checkout/merge commands on their fields', () => {
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'branch', branchName: 'x' }] },
+        { type: 'branch', branchName: 'x' },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'branch' }] },
+        { type: 'branch', branchName: 'x' },
+      ),
+    ).toBe(false)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'checkout', target: 'x', createBranch: true }] },
+        { type: 'checkout', target: 'x', createBranch: true },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'checkout', target: 'x', createBranch: false }] },
+        { type: 'checkout', target: 'x', createBranch: true },
+      ),
+    ).toBe(false)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'checkout-side', side: 'ours', filePaths: ['a'] }] },
+        { type: 'checkout-side', side: 'ours', filePaths: ['a'] },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'merge', branchName: 'x' }] },
+        { type: 'merge', branchName: 'x' },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'merge-abort' }] },
+        { type: 'merge-abort' },
+      ),
+    ).toBe(true)
+  })
+})

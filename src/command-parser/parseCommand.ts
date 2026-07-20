@@ -54,6 +54,58 @@ function parseCommit(args: string[]): ParseResult {
   return { ok: true, command: { type: 'commit', message } }
 }
 
+function parseBranch(args: string[]): ParseResult {
+  if (args.length === 0) return { ok: true, command: { type: 'branch' } }
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'branch', branchName: args[0] } }
+  }
+  return { ok: false, error: 'Usage: git branch [<branch-name>]' }
+}
+
+function parseCheckout(args: string[]): ParseResult {
+  if (args[0] === '-b' && args.length === 2) {
+    return { ok: true, command: { type: 'checkout', target: args[1], createBranch: true } }
+  }
+  if ((args[0] === '--ours' || args[0] === '--theirs') && args.length >= 2) {
+    return {
+      ok: true,
+      command: {
+        type: 'checkout-side',
+        side: args[0] === '--ours' ? 'ours' : 'theirs',
+        filePaths: args.slice(1),
+      },
+    }
+  }
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'checkout', target: args[0], createBranch: false } }
+  }
+  return {
+    ok: false,
+    error:
+      'Usage: git checkout <branch-or-commit> | git checkout -b <new-branch> | git checkout --ours|--theirs <file>...',
+  }
+}
+
+function parseSwitch(args: string[]): ParseResult {
+  if (args[0] === '-c' && args.length === 2) {
+    return { ok: true, command: { type: 'checkout', target: args[1], createBranch: true } }
+  }
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'checkout', target: args[0], createBranch: false } }
+  }
+  return { ok: false, error: 'Usage: git switch <branch> | git switch -c <new-branch>' }
+}
+
+function parseMerge(args: string[]): ParseResult {
+  if (args.length === 1 && args[0] === '--abort') {
+    return { ok: true, command: { type: 'merge-abort' } }
+  }
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'merge', branchName: args[0] } }
+  }
+  return { ok: false, error: 'Usage: git merge <branch> (or git merge --abort)' }
+}
+
 function parseNoArgCommand(
   subcommand: 'status' | 'log' | 'diff',
   args: string[],
@@ -105,5 +157,13 @@ export function parseCommand(
     case 'log':
     case 'diff':
       return parseNoArgCommand(subcommand, args)
+    case 'branch':
+      return parseBranch(args)
+    case 'checkout':
+      return parseCheckout(args)
+    case 'switch':
+      return parseSwitch(args)
+    case 'merge':
+      return parseMerge(args)
   }
 }

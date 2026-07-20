@@ -166,3 +166,69 @@ describe('parseCommand: restore', () => {
     })
   })
 })
+
+describe('parseCommand: branch/checkout/switch/merge', () => {
+  it('parses git branch (list) and git branch <name> (create)', () => {
+    expect(parseCommand('git branch')).toEqual({
+      ok: true,
+      command: { type: 'branch' },
+    })
+    expect(parseCommand('git branch feature')).toEqual({
+      ok: true,
+      command: { type: 'branch', branchName: 'feature' },
+    })
+  })
+
+  it('parses git checkout <target> and git checkout -b <name>', () => {
+    expect(parseCommand('git checkout feature')).toEqual({
+      ok: true,
+      command: { type: 'checkout', target: 'feature', createBranch: false },
+    })
+    expect(parseCommand('git checkout -b feature')).toEqual({
+      ok: true,
+      command: { type: 'checkout', target: 'feature', createBranch: true },
+    })
+  })
+
+  it('parses git checkout --ours/--theirs <file>...', () => {
+    expect(parseCommand('git checkout --ours a.txt')).toEqual({
+      ok: true,
+      command: { type: 'checkout-side', side: 'ours', filePaths: ['a.txt'] },
+    })
+    expect(parseCommand('git checkout --theirs a.txt b.txt')).toEqual({
+      ok: true,
+      command: { type: 'checkout-side', side: 'theirs', filePaths: ['a.txt', 'b.txt'] },
+    })
+  })
+
+  it('parses git switch as a checkout alias', () => {
+    expect(parseCommand('git switch feature')).toEqual({
+      ok: true,
+      command: { type: 'checkout', target: 'feature', createBranch: false },
+    })
+    expect(parseCommand('git switch -c feature')).toEqual({
+      ok: true,
+      command: { type: 'checkout', target: 'feature', createBranch: true },
+    })
+  })
+
+  it('parses git merge <branch> and git merge --abort', () => {
+    expect(parseCommand('git merge feature')).toEqual({
+      ok: true,
+      command: { type: 'merge', branchName: 'feature' },
+    })
+    expect(parseCommand('git merge --abort')).toEqual({
+      ok: true,
+      command: { type: 'merge-abort' },
+    })
+  })
+
+  it('rejects malformed forms with usage errors', () => {
+    expect(parseCommand('git branch a b').ok).toBe(false)
+    expect(parseCommand('git checkout').ok).toBe(false)
+    expect(parseCommand('git checkout --ours').ok).toBe(false)
+    expect(parseCommand('git switch').ok).toBe(false)
+    expect(parseCommand('git switch --ours a.txt').ok).toBe(false)
+    expect(parseCommand('git merge').ok).toBe(false)
+  })
+})
