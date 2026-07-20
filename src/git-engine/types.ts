@@ -26,8 +26,15 @@ export type Head =
   | { type: 'branch'; branchName: BranchName }
   | { type: 'detached'; commitId: CommitId }
 
+/** Present only while a conflicted merge is in progress. */
+export interface MergeConflict {
+  theirBranchName: BranchName
+  theirCommitId: CommitId
+  conflictedPaths: FilePath[]
+}
+
 /** Per-file working-tree/staging status. */
-export type FileStatus = 'untracked' | 'modified' | 'staged' | 'committed'
+export type FileStatus = 'untracked' | 'modified' | 'staged' | 'committed' | 'conflicted'
 
 /** Per-file status for every path known to a repo (working directory, staging area, or last commit). */
 export type StatusMap = Record<FilePath, FileStatus>
@@ -47,6 +54,8 @@ export interface RepoState {
   remotes: Record<string, Remote>
   /** Remote-tracking refs, keyed like `"origin/main"`, updated by fetch/pull/clone/push without touching local branches. */
   remoteTrackingBranches: Record<string, CommitId>
+  /** Set by a conflicted merge; cleared by the concluding commit or merge --abort. */
+  mergeConflict?: MergeConflict
 }
 
 export type DiffStatus = 'modified' | 'removed'

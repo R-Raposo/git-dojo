@@ -14,6 +14,7 @@ export type {
   FileDiff,
   Remote,
   RepoState,
+  MergeConflict,
 } from './types'
 
 export { createEmptyRepo } from './createEmptyRepo'
@@ -24,3 +25,6 @@ export { commit } from './operations/commit'
 export { status } from './operations/status'
 export { log } from './operations/log'
 export { diff } from './operations/diff'
+export { branch } from './operations/branch'
+export { listBranches } from './operations/listBranches'
+export type { BranchListEntry } from './operations/listBranches'
