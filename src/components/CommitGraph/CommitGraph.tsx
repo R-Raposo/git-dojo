@@ -36,8 +36,8 @@ function nodeX(lane: number): number {
   return LABEL_MARGIN + lane * LANE_WIDTH
 }
 
-function nodeY(depth: number, maxDepth: number): number {
-  return MARGIN + (maxDepth - depth) * ROW_HEIGHT
+function nodeY(row: number): number {
+  return MARGIN + row * ROW_HEIGHT
 }
 
 function CommitGraph({ repoState }: CommitGraphProps) {
@@ -49,7 +49,7 @@ function CommitGraph({ repoState }: CommitGraphProps) {
 
   const width =
     LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN
-  const height = MARGIN * 2 + (layout.maxDepth + 1) * ROW_HEIGHT
+  const height = MARGIN * 2 + layout.rowCount * ROW_HEIGHT
 
   const labelsByCommit = new Map<string, GraphLabel[]>()
   for (const label of layout.labels) {
@@ -80,16 +80,16 @@ function CommitGraph({ repoState }: CommitGraphProps) {
             key={`${edge.childId}-${edge.parentId}`}
             className="commit-graph-edge"
             x1={nodeX(child.lane)}
-            y1={nodeY(child.depth, layout.maxDepth)}
+            y1={nodeY(child.row)}
             x2={nodeX(parent.lane)}
-            y2={nodeY(parent.depth, layout.maxDepth)}
+            y2={nodeY(parent.row)}
             stroke={laneColor(parent.lane)}
           />
         )
       })}
       {layout.nodes.map((node) => {
         const x = nodeX(node.lane)
-        const y = nodeY(node.depth, layout.maxDepth)
+        const y = nodeY(node.row)
         const labels = labelsByCommit.get(node.commitId) ?? []
         return (
           <g key={node.commitId}>

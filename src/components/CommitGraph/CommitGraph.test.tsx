@@ -106,4 +106,43 @@ describe('CommitGraph', () => {
     ).not.toBeNull()
     expect(container.querySelector('.commit-graph-label-branch')).not.toBeNull()
   })
+
+  it('places same-depth diverging branches on visually distinct rows', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: {
+          id: 'b',
+          parents: ['a'],
+          message: 'Update the weekend specials board copy',
+          timestamp: 2,
+          tree: {},
+        },
+        c: {
+          id: 'c',
+          parents: ['a'],
+          message: 'Dial in the espresso timing',
+          timestamp: 2,
+          tree: {},
+        },
+        d: {
+          id: 'd',
+          parents: ['a'],
+          message: 'Bump the price of the seasonal latte',
+          timestamp: 2,
+          tree: {},
+        },
+      },
+      branches: { 'weekend-menu': 'b', 'recipes-update': 'c', 'price-hike': 'd' },
+      head: { type: 'branch', branchName: 'weekend-menu' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const circles = Array.from(container.querySelectorAll('circle'))
+    expect(circles).toHaveLength(4)
+    const centerYs = circles.map((circle) => Number(circle.getAttribute('cy')))
+    // Every node gets its own row now, so all four y-coordinates are unique.
+    expect(new Set(centerYs).size).toBe(4)
+  })
 })
