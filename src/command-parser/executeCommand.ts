@@ -3,14 +3,20 @@ import {
   branch,
   checkout,
   checkoutSide,
+  clone,
   commit,
   diff,
+  fetch as fetchOp,
   init,
   isAncestor,
   listBranches,
+  listRemotes,
   log,
   merge,
   mergeAbort,
+  pull,
+  push,
+  remoteAdd,
   restore,
   status,
 } from '../git-engine'
@@ -238,6 +244,119 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         return { repoState, output: ['error: no merge to abort'] }
       }
       return { repoState: mergeAbort(repoState), output: ['Merge aborted'] }
+    }
+    case 'remote': {
+      if (command.addName === undefined) {
+        return { repoState, output: listRemotes(repoState) }
+      }
+      if (command.addName in repoState.remotes) {
+        return { repoState, output: [`a remote named '${command.addName}' already exists`] }
+      }
+      return { repoState: remoteAdd(repoState, command.addName), output: [] }
+    }
+    case 'clone': {
+      if (!('origin' in repoState.remotes)) {
+        return { repoState, output: ['error: no remote named origin'] }
+      }
+      const next = clone(repoState)
+      if (next === repoState) {
+        if (
+          Object.keys(repoState.commits).length > 0 ||
+          Object.keys(repoState.branches).length > 0
+        ) {
+          return {
+            repoState,
+            output: ['error: this repository already has history — clone into an empty one'],
+          }
+        }
+        return { repoState, output: ['error: origin has nothing to clone'] }
+      }
+      const label = next.head.type === 'branch' ? next.head.branchName : 'main'
+      return { repoState: next, output: ['Cloned from origin', `Switched to branch '${label}'`] }
+    }
+    case 'fetch': {
+      if (!('origin' in repoState.remotes)) {
+        return { repoState, output: ['error: no remote named origin'] }
+      }
+      return {
+        repoState: fetchOp(repoState),
+        output: ['Fetched from origin — remote-tracking branches updated'],
+      }
+    }
+    case 'push': {
+      if (!('origin' in repoState.remotes)) {
+        return { repoState, output: ['error: no remote named origin'] }
+      }
+      const pushBranch =
+        command.branchName ??
+        (repoState.head.type === 'branch' ? repoState.head.branchName : undefined)
+      if (pushBranch === undefined || repoState.branches[pushBranch] === undefined) {
+        return { repoState, output: ['error: nothing to push — make a commit first'] }
+      }
+      const next = push(repoState, pushBranch)
+      if (next === repoState) {
+        if (repoState.remotes['origin'].branches[pushBranch] === repoState.branches[pushBranch]) {
+          return { repoState, output: ['Everything up-to-date'] }
+        }
+        return {
+          repoState,
+          output: ["error: rejected — origin has commits you don't have. Fetch (or pull) first"],
+        }
+      }
+      return { repoState: next, output: [`Pushed ${pushBranch} to origin`] }
+    }
+    case 'pull': {
+      if (!('origin' in repoState.remotes)) {
+        return { repoState, output: ['error: no remote named origin'] }
+      }
+      if (repoState.head.type !== 'branch') {
+        return { repoState, output: ['error: cannot pull with a detached HEAD'] }
+      }
+      if (repoState.mergeConflict !== undefined) {
+        return {
+          repoState,
+          output: ['error: finish the merge first (git commit or git merge --abort)'],
+        }
+      }
+      const pullBranch = repoState.head.branchName
+      const next = pull(repoState)
+      if (!(pullBranch in repoState.remotes['origin'].branches)) {
+        return {
+          repoState: next,
+          output: [`error: origin doesn't know branch '${pullBranch}' yet — push it first`],
+        }
+      }
+      if (next.mergeConflict !== undefined) {
+        return {
+          repoState: next,
+          output: [
+            `CONFLICT: both sides changed ${next.mergeConflict.conflictedPaths.join(', ')}`,
+            'fix the files, git add them, then git commit to finish the merge (or git merge --abort)',
+          ],
+        }
+      }
+      const prevTip = repoState.branches[pullBranch]
+      const newTip = next.branches[pullBranch]
+      if (newTip === prevTip) {
+        const trackingId = next.remoteTrackingBranches[`origin/${pullBranch}`]
+        if (
+          trackingId !== undefined &&
+          prevTip !== undefined &&
+          isAncestor(next.commits, trackingId, prevTip)
+        ) {
+          return { repoState: next, output: ['Already up to date'] }
+        }
+        return {
+          repoState: next,
+          output: [
+            'error: your local changes would be overwritten — commit them or take them off the dock first',
+          ],
+        }
+      }
+      if (next.commits[newTip].parents.length === 2) {
+        return { repoState: next, output: [`Merge branch 'origin/${pullBranch}'`] }
+      }
+      return { repoState: next, output: ['Fast-forward'] }
     }
   }
 }

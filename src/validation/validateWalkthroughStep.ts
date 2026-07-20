@@ -33,6 +33,14 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
       return a.branchName === (b as typeof a).branchName
     case 'merge-abort':
       return true
+    case 'remote':
+      return a.addName === (b as typeof a).addName
+    case 'push':
+      return a.branchName === (b as typeof a).branchName
+    case 'clone':
+    case 'fetch':
+    case 'pull':
+      return true
   }
 }
 

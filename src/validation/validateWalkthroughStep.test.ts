@@ -114,3 +114,38 @@ describe('validateWalkthroughStep: world-2 commands', () => {
     ).toBe(true)
   })
 })
+
+describe('validateWalkthroughStep: remote commands', () => {
+  it('matches remote/push on fields and clone/fetch/pull as singletons', () => {
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'remote', addName: 'origin' }] },
+        { type: 'remote', addName: 'origin' },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'remote' }] },
+        { type: 'remote', addName: 'origin' },
+      ),
+    ).toBe(false)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'push' }] },
+        { type: 'push' },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'clone' }] },
+        { type: 'clone' },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'fetch' }] },
+        { type: 'pull' },
+      ),
+    ).toBe(false)
+  })
+})

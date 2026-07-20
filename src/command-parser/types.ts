@@ -11,6 +11,11 @@ export type ParsedCommand =
   | { type: 'checkout-side'; side: 'ours' | 'theirs'; filePaths: string[] }
   | { type: 'merge'; branchName: string }
   | { type: 'merge-abort' }
+  | { type: 'remote'; addName?: string }
+  | { type: 'clone' }
+  | { type: 'fetch' }
+  | { type: 'push'; branchName?: string }
+  | { type: 'pull' }
 
 export type ParseResult =
   | { ok: true; command: ParsedCommand }
@@ -28,6 +33,11 @@ export const SUPPORTED_COMMAND_NAMES = [
   'checkout',
   'switch',
   'merge',
+  'remote',
+  'clone',
+  'fetch',
+  'push',
+  'pull',
 ] as const
 
 export type SupportedCommandName = (typeof SUPPORTED_COMMAND_NAMES)[number]

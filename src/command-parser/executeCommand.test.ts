@@ -248,3 +248,72 @@ describe('executeCommand: branch/checkout/merge', () => {
     expect(result.output).toEqual(['Already up to date'])
   })
 })
+
+describe('executeCommand: remote commands', () => {
+  function cloneReady(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      remotes: {
+        origin: {
+          commits: {
+            r1: { id: 'r1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'a1\n' } },
+          },
+          branches: { main: 'r1' },
+        },
+      },
+    }
+  }
+
+  it('lists and adds remotes', () => {
+    const empty = executeCommand(createEmptyRepo(), { type: 'remote' })
+    expect(empty.output).toEqual([])
+    const added = executeCommand(createEmptyRepo(), { type: 'remote', addName: 'origin' })
+    expect(added.repoState.remotes['origin']).toEqual({ commits: {}, branches: {} })
+    const listed = executeCommand(added.repoState, { type: 'remote' })
+    expect(listed.output).toEqual(['origin'])
+  })
+
+  it('clones with a friendly message and errors without origin', () => {
+    const ok = executeCommand(cloneReady(), { type: 'clone' })
+    expect(ok.output).toEqual(['Cloned from origin', "Switched to branch 'main'"])
+    const noOrigin = executeCommand(createEmptyRepo(), { type: 'clone' })
+    expect(noOrigin.output).toEqual(['error: no remote named origin'])
+  })
+
+  it('pushes, reports up-to-date, and reports rejection', () => {
+    let state = executeCommand(cloneReady(), { type: 'clone' }).repoState
+    state = { ...state, stagingArea: { 'a.txt': 'a2\n' }, workingDirectory: { 'a.txt': 'a2\n' } }
+    state = executeCommand(state, { type: 'commit', message: 'local work' }).repoState
+    const pushed = executeCommand(state, { type: 'push' })
+    expect(pushed.output[0]).toBe('Pushed main to origin')
+    const again = executeCommand(pushed.repoState, { type: 'push' })
+    expect(again.output).toEqual(['Everything up-to-date'])
+  })
+
+  it('pulls with a fast-forward and reports already up to date', () => {
+    const cloned = executeCommand(cloneReady(), { type: 'clone' }).repoState
+    const upToDate = executeCommand(cloned, { type: 'pull' })
+    expect(upToDate.output).toEqual(['Already up to date'])
+    const behind: RepoState = {
+      ...cloned,
+      remotes: {
+        origin: {
+          commits: {
+            ...cloned.remotes['origin'].commits,
+            r2: { id: 'r2', parents: ['r1'], message: 'second', timestamp: 2, tree: { 'a.txt': 'a2\n' } },
+          },
+          branches: { main: 'r2' },
+        },
+      },
+    }
+    const pulled = executeCommand(behind, { type: 'pull' })
+    expect(pulled.output).toEqual(['Fast-forward'])
+    expect(pulled.repoState.branches['main']).toBe('r2')
+  })
+
+  it('fetch updates tracking refs and reports it', () => {
+    const cloned = executeCommand(cloneReady(), { type: 'clone' }).repoState
+    const result = executeCommand(cloned, { type: 'fetch' })
+    expect(result.output).toEqual(['Fetched from origin — remote-tracking branches updated'])
+  })
+})

@@ -232,3 +232,36 @@ describe('parseCommand: branch/checkout/switch/merge', () => {
     expect(parseCommand('git merge').ok).toBe(false)
   })
 })
+
+describe('parseCommand: remote commands', () => {
+  it('parses remote list/add, clone, fetch, push, pull', () => {
+    expect(parseCommand('git remote')).toEqual({ ok: true, command: { type: 'remote' } })
+    expect(parseCommand('git remote add origin https://example.test/cafe.git')).toEqual({
+      ok: true,
+      command: { type: 'remote', addName: 'origin' },
+    })
+    expect(parseCommand('git clone')).toEqual({ ok: true, command: { type: 'clone' } })
+    expect(parseCommand('git clone https://example.test/cafe.git')).toEqual({
+      ok: true,
+      command: { type: 'clone' },
+    })
+    expect(parseCommand('git fetch')).toEqual({ ok: true, command: { type: 'fetch' } })
+    expect(parseCommand('git fetch origin')).toEqual({ ok: true, command: { type: 'fetch' } })
+    expect(parseCommand('git push')).toEqual({ ok: true, command: { type: 'push' } })
+    expect(parseCommand('git push origin')).toEqual({ ok: true, command: { type: 'push' } })
+    expect(parseCommand('git push origin main')).toEqual({
+      ok: true,
+      command: { type: 'push', branchName: 'main' },
+    })
+    expect(parseCommand('git pull')).toEqual({ ok: true, command: { type: 'pull' } })
+    expect(parseCommand('git pull origin')).toEqual({ ok: true, command: { type: 'pull' } })
+  })
+
+  it('rejects malformed remote commands', () => {
+    expect(parseCommand('git remote add').ok).toBe(false)
+    expect(parseCommand('git clone a b').ok).toBe(false)
+    expect(parseCommand('git fetch upstream').ok).toBe(false)
+    expect(parseCommand('git push upstream main').ok).toBe(false)
+    expect(parseCommand('git pull upstream').ok).toBe(false)
+  })
+})

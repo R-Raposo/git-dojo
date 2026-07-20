@@ -106,6 +106,42 @@ function parseMerge(args: string[]): ParseResult {
   return { ok: false, error: 'Usage: git merge <branch> (or git merge --abort)' }
 }
 
+function parseRemote(args: string[]): ParseResult {
+  if (args.length === 0) return { ok: true, command: { type: 'remote' } }
+  if (args[0] === 'add' && (args.length === 2 || args.length === 3)) {
+    return { ok: true, command: { type: 'remote', addName: args[1] } }
+  }
+  return { ok: false, error: 'Usage: git remote (or git remote add <name> [url])' }
+}
+
+function parseClone(args: string[]): ParseResult {
+  if (args.length <= 1) return { ok: true, command: { type: 'clone' } }
+  return { ok: false, error: 'Usage: git clone [url]' }
+}
+
+function parseFetch(args: string[]): ParseResult {
+  if (args.length === 0 || (args.length === 1 && args[0] === 'origin')) {
+    return { ok: true, command: { type: 'fetch' } }
+  }
+  return { ok: false, error: 'Usage: git fetch [origin] — origin is the only remote here' }
+}
+
+function parsePush(args: string[]): ParseResult {
+  if (args.length === 0) return { ok: true, command: { type: 'push' } }
+  if (args[0] === 'origin' && args.length === 1) return { ok: true, command: { type: 'push' } }
+  if (args[0] === 'origin' && args.length === 2) {
+    return { ok: true, command: { type: 'push', branchName: args[1] } }
+  }
+  return { ok: false, error: 'Usage: git push [origin [branch]]' }
+}
+
+function parsePull(args: string[]): ParseResult {
+  if (args.length === 0 || (args.length === 1 && args[0] === 'origin')) {
+    return { ok: true, command: { type: 'pull' } }
+  }
+  return { ok: false, error: 'Usage: git pull [origin] — origin is the only remote here' }
+}
+
 function parseNoArgCommand(
   subcommand: 'status' | 'log' | 'diff',
   args: string[],
@@ -165,5 +201,15 @@ export function parseCommand(
       return parseSwitch(args)
     case 'merge':
       return parseMerge(args)
+    case 'remote':
+      return parseRemote(args)
+    case 'clone':
+      return parseClone(args)
+    case 'fetch':
+      return parseFetch(args)
+    case 'push':
+      return parsePush(args)
+    case 'pull':
+      return parsePull(args)
   }
 }
