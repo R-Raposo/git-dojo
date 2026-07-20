@@ -9,7 +9,8 @@ less-common git commands.
 
 The MVP covers three worlds and ~12 core commands: `init`/`add`/`commit`/
 `status`/`log`/`diff` (plus `restore --staged` for unstaging), `branch`/
-`checkout`/`merge`, and `remote`/`clone`/`push`/`pull`/`fetch`. See
+`checkout`/`merge`, and `remote`/`clone`/`push`/`pull`/`fetch` — all three
+worlds are now playable end to end. See
 `docs/superpowers/specs/2026-07-10-git-learning-game-design.md` for the full
 design spec.
 
