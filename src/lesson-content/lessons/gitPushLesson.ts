@@ -92,6 +92,7 @@ export const gitPushLesson: ConceptLesson = {
     {
       narration: 'Push again — git push. Nothing new to send, so nothing happens.',
       accepted: [{ type: 'push' }],
+      allowNoOp: true,
     },
   ],
   challenge: {

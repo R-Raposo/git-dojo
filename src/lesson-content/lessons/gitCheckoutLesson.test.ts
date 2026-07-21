@@ -22,6 +22,7 @@ const canonicalWalkthroughInputs = [
 
 describe('gitCheckoutLesson walkthrough', () => {
   it('completes when the canonical commands are typed in order', () => {
+    let state = gitCheckoutLesson.walkthroughStartingState
     let stepIndex = 0
     let complete = false
     for (const input of canonicalWalkthroughInputs) {
@@ -29,11 +30,14 @@ describe('gitCheckoutLesson walkthrough', () => {
       if (!parsed.ok) {
         throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       }
+      const nextState = executeCommand(state, parsed.command).repoState
       const advance = advanceWalkthrough(
         gitCheckoutLesson.walkthrough,
         stepIndex,
         parsed.command,
+        nextState !== state,
       )
+      state = nextState
       expect(advance.outcome).toBe('matched')
       if (advance.outcome === 'matched') {
         stepIndex = advance.nextStepIndex
@@ -46,9 +50,17 @@ describe('gitCheckoutLesson walkthrough', () => {
   it('accepts git switch spellings for the checkout steps', () => {
     const viaSwitch = parseCommand('git switch weekend-menu')
     if (!viaSwitch.ok) throw new Error(viaSwitch.error)
+    const nextState = executeCommand(
+      gitCheckoutLesson.walkthroughStartingState,
+      viaSwitch.command,
+    ).repoState
     expect(
-      advanceWalkthrough(gitCheckoutLesson.walkthrough, 1, viaSwitch.command)
-        .outcome,
+      advanceWalkthrough(
+        gitCheckoutLesson.walkthrough,
+        1,
+        viaSwitch.command,
+        nextState !== gitCheckoutLesson.walkthroughStartingState,
+      ).outcome,
     ).toBe('matched')
   })
 

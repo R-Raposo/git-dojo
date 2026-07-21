@@ -87,6 +87,11 @@ export const gitCloneLesson: ConceptLesson = {
       narration:
         "Register head office's mailbox — git remote add origin https://cafe.example/menu.git. Clone needs somewhere to clone from.",
       accepted: [{ type: 'remote', addName: 'origin' }],
+      // The simulated remote's history has to already be seeded in this
+      // starting state for the next step's clone to have anything to copy,
+      // so this add is mechanically a no-op here — the step exists for the
+      // player to practice the command, not to actually register anything.
+      allowNoOp: true,
     },
     {
       narration: 'Now copy its whole history — git clone.',

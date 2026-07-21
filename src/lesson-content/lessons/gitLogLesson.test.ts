@@ -29,6 +29,7 @@ describe('gitLogLesson', () => {
   })
 
   it('completes when the canonical commands are typed in order', () => {
+    let state = gitLogLesson.walkthroughStartingState
     let stepIndex = 0
     let complete = false
     for (const input of canonicalWalkthroughInputs) {
@@ -36,11 +37,14 @@ describe('gitLogLesson', () => {
       if (!parsed.ok) {
         throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       }
+      const nextState = executeCommand(state, parsed.command).repoState
       const advance = advanceWalkthrough(
         gitLogLesson.walkthrough,
         stepIndex,
         parsed.command,
+        nextState !== state,
       )
+      state = nextState
       expect(advance.outcome).toBe('matched')
       if (advance.outcome === 'matched') {
         stepIndex = advance.nextStepIndex

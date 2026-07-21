@@ -38,7 +38,30 @@ const challengeLesson: ConceptLesson = {
   challenge: challengeLessonChallenge,
 }
 
+const commitStepLesson: ConceptLesson = {
+  id: 'test-lesson-commit-step',
+  worldId: 'world-1',
+  title: 'Test Lesson With A Commit Step',
+  commandName: 'commit',
+  explainer: {
+    explainerText: 'Explainer text.',
+    metaphorText: 'Metaphor text.',
+  },
+  walkthroughStartingState: {
+    ...createEmptyRepo(),
+    stagingArea: { 'menu.txt': 'Espresso\n' },
+    workingDirectory: { 'menu.txt': 'Espresso\n' },
+  },
+  walkthrough: [
+    {
+      narration: 'Ship it with git commit -m "Save it".',
+      accepted: [{ type: 'commit', message: 'Save it' }],
+    },
+  ],
+}
+
 LESSONS[challengeLesson.id] = challengeLesson
+LESSONS[commitStepLesson.id] = commitStepLesson
 
 function renderLessonPage(lessonId: string) {
   const router = createMemoryRouter(
@@ -139,6 +162,47 @@ describe('LessonPage', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText('nothing to commit, working tree clean'),
+    ).toBeInTheDocument()
+  })
+
+  it('matches a commit step case-insensitively', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(commitStepLesson.id)
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git commit -m "save it"{Enter}')
+
+    expect(
+      screen.getByRole('heading', { name: /lesson complete/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('does not advance on a wrong-message commit, nor on a same-text commit that then does nothing', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(commitStepLesson.id)
+
+    const input = screen.getByLabelText(/git command input/i)
+
+    // Wrong message: a real commit is made, but the step doesn't match.
+    await user.type(input, 'git commit -m "oops"{Enter}')
+    expect(
+      screen.getByRole('heading', { name: /walkthrough/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: /lesson complete/i }),
+    ).not.toBeInTheDocument()
+
+    // Now the "right" message — but nothing is staged anymore, so this is a
+    // no-op and must not be treated as completing the step.
+    await user.type(input, 'git commit -m "Save it"{Enter}')
+    expect(
+      screen.getByText('nothing to commit, working tree clean'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: /lesson complete/i }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /walkthrough/i }),
     ).toBeInTheDocument()
   })
 })

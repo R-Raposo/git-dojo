@@ -20,6 +20,7 @@ const canonicalWalkthroughInputs = [
 
 describe('gitCommitLesson walkthrough', () => {
   it('completes when the canonical commands are typed in order', () => {
+    let state = gitCommitLesson.walkthroughStartingState
     let stepIndex = 0
     let complete = false
     for (const input of canonicalWalkthroughInputs) {
@@ -27,11 +28,14 @@ describe('gitCommitLesson walkthrough', () => {
       if (!parsed.ok) {
         throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       }
+      const nextState = executeCommand(state, parsed.command).repoState
       const advance = advanceWalkthrough(
         gitCommitLesson.walkthrough,
         stepIndex,
         parsed.command,
+        nextState !== state,
       )
+      state = nextState
       expect(advance.outcome).toBe('matched')
       if (advance.outcome === 'matched') {
         stepIndex = advance.nextStepIndex
@@ -39,6 +43,69 @@ describe('gitCommitLesson walkthrough', () => {
       }
     }
     expect(complete).toBe(true)
+  })
+
+  it('matches the commit step case-insensitively', () => {
+    let state = gitCommitLesson.walkthroughStartingState
+    let stepIndex = 0
+    for (const input of ['git status', 'git commit -m "first save"']) {
+      const parsed = parseCommand(input)
+      if (!parsed.ok) throw new Error(`"${input}" failed to parse: ${parsed.error}`)
+      const nextState = executeCommand(state, parsed.command).repoState
+      const advance = advanceWalkthrough(
+        gitCommitLesson.walkthrough,
+        stepIndex,
+        parsed.command,
+        nextState !== state,
+      )
+      state = nextState
+      expect(advance.outcome).toBe('matched')
+      if (advance.outcome === 'matched') stepIndex = advance.nextStepIndex
+    }
+  })
+
+  it('does not advance past the commit step on a wrong-message commit, and does not later advance on a same-text no-op commit', () => {
+    let state = gitCommitLesson.walkthroughStartingState
+
+    // Step 0: git status (matches, advances to step 1).
+    const statusParsed = parseCommand('git status')
+    if (!statusParsed.ok) throw new Error(statusParsed.error)
+    let nextState = executeCommand(state, statusParsed.command).repoState
+    let advance = advanceWalkthrough(
+      gitCommitLesson.walkthrough,
+      0,
+      statusParsed.command,
+      nextState !== state,
+    )
+    state = nextState
+    expect(advance).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: false })
+
+    // Wrong-message commit at step 1: creates a real commit but doesn't match the step text.
+    const wrongParsed = parseCommand('git commit -m "oops"')
+    if (!wrongParsed.ok) throw new Error(wrongParsed.error)
+    nextState = executeCommand(state, wrongParsed.command).repoState
+    advance = advanceWalkthrough(
+      gitCommitLesson.walkthrough,
+      1,
+      wrongParsed.command,
+      nextState !== state,
+    )
+    expect(advance).toEqual({ outcome: 'mismatch' })
+    expect(nextState).not.toBe(state) // the wrong commit really was created...
+    state = nextState
+
+    // Now typing the "correct" message: nothing is staged anymore, so this is a no-op.
+    const rightParsed = parseCommand('git commit -m "First save"')
+    if (!rightParsed.ok) throw new Error(rightParsed.error)
+    nextState = executeCommand(state, rightParsed.command).repoState
+    expect(nextState).toBe(state) // ...confirming this second commit truly did nothing.
+    advance = advanceWalkthrough(
+      gitCommitLesson.walkthrough,
+      1,
+      rightParsed.command,
+      nextState !== state,
+    )
+    expect(advance).toEqual({ outcome: 'mismatch' })
   })
 
   it('produces one commit on main whose tree matches the staged files', () => {

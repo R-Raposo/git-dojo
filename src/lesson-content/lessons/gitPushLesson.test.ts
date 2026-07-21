@@ -16,6 +16,7 @@ const canonicalWalkthroughInputs = ['git status', 'git push', 'git push']
 
 describe('gitPushLesson walkthrough', () => {
   it('completes when the canonical commands are typed in order', () => {
+    let state = gitPushLesson.walkthroughStartingState
     let stepIndex = 0
     let complete = false
     for (const input of canonicalWalkthroughInputs) {
@@ -23,7 +24,14 @@ describe('gitPushLesson walkthrough', () => {
       if (!parsed.ok) {
         throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       }
-      const advance = advanceWalkthrough(gitPushLesson.walkthrough, stepIndex, parsed.command)
+      const nextState = executeCommand(state, parsed.command).repoState
+      const advance = advanceWalkthrough(
+        gitPushLesson.walkthrough,
+        stepIndex,
+        parsed.command,
+        nextState !== state,
+      )
+      state = nextState
       expect(advance.outcome).toBe('matched')
       if (advance.outcome === 'matched') {
         stepIndex = advance.nextStepIndex
@@ -31,6 +39,24 @@ describe('gitPushLesson walkthrough', () => {
       }
     }
     expect(complete).toBe(true)
+  })
+
+  it('the second (no-op) push still advances the walkthrough because that step allows it', () => {
+    const secondStepState = executeCommand(
+      gitPushLesson.walkthroughStartingState,
+      { type: 'status' },
+    ).repoState
+    const afterFirstPush = executeCommand(secondStepState, { type: 'push' }).repoState
+    const afterSecondPush = executeCommand(afterFirstPush, { type: 'push' }).repoState
+    expect(afterSecondPush).toBe(afterFirstPush) // confirms the second push is a genuine no-op
+
+    const advance = advanceWalkthrough(
+      gitPushLesson.walkthrough,
+      2,
+      { type: 'push' },
+      afterSecondPush !== afterFirstPush,
+    )
+    expect(advance).toEqual({ outcome: 'matched', nextStepIndex: 3, complete: true })
   })
 
   it('ends with origin matching the local branch', () => {

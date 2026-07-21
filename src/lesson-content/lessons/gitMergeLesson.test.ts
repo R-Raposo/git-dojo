@@ -25,6 +25,7 @@ const canonicalWalkthroughInputs = [
 
 describe('gitMergeLesson walkthrough', () => {
   it('completes when the canonical commands are typed in order', () => {
+    let state = gitMergeLesson.walkthroughStartingState
     let stepIndex = 0
     let complete = false
     for (const input of canonicalWalkthroughInputs) {
@@ -32,11 +33,14 @@ describe('gitMergeLesson walkthrough', () => {
       if (!parsed.ok) {
         throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       }
+      const nextState = executeCommand(state, parsed.command).repoState
       const advance = advanceWalkthrough(
         gitMergeLesson.walkthrough,
         stepIndex,
         parsed.command,
+        nextState !== state,
       )
+      state = nextState
       expect(advance.outcome).toBe('matched')
       if (advance.outcome === 'matched') {
         stepIndex = advance.nextStepIndex

@@ -21,6 +21,13 @@ export interface LessonExplainer {
 export interface WalkthroughStep {
   narration: string
   accepted: ParsedCommand[]
+  /**
+   * Set when this step's whole point is that the accepted command does
+   * nothing (e.g. a second `git push` with nothing new to send). Without
+   * this, a matching command that made no actual change to the repo is
+   * treated as a mismatch rather than progress.
+   */
+  allowNoOp?: boolean
 }
 
 export interface GoalStateChallenge {

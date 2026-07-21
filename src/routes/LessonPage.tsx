@@ -41,6 +41,7 @@ function LessonPage() {
         lesson.walkthrough,
         walkthroughStepIndex,
         command,
+        result.repoState !== repoState,
       )
       if (advance.outcome === 'matched') {
         setWalkthroughStepIndex(advance.nextStepIndex)

@@ -16,6 +16,7 @@ const canonicalWalkthroughInputs = ['git fetch', 'git log', 'git merge origin/ma
 
 describe('gitFetchLesson walkthrough', () => {
   it('completes when the canonical commands are typed in order', () => {
+    let state = gitFetchLesson.walkthroughStartingState
     let stepIndex = 0
     let complete = false
     for (const input of canonicalWalkthroughInputs) {
@@ -23,7 +24,14 @@ describe('gitFetchLesson walkthrough', () => {
       if (!parsed.ok) {
         throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       }
-      const advance = advanceWalkthrough(gitFetchLesson.walkthrough, stepIndex, parsed.command)
+      const nextState = executeCommand(state, parsed.command).repoState
+      const advance = advanceWalkthrough(
+        gitFetchLesson.walkthrough,
+        stepIndex,
+        parsed.command,
+        nextState !== state,
+      )
+      state = nextState
       expect(advance.outcome).toBe('matched')
       if (advance.outcome === 'matched') {
         stepIndex = advance.nextStepIndex
