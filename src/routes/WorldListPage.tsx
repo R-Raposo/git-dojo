@@ -36,6 +36,11 @@ function WorldListPage() {
       <p>
         <Link to="/playground">Playground (dev)</Link>
       </p>
+      {import.meta.env.DEV && (
+        <p>
+          <Link to="/dev/commit-graph">Commit Graph Gallery (dev)</Link>
+        </p>
+      )}
     </section>
   )
 }

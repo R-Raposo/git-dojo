@@ -3,6 +3,7 @@ import RootLayout from './routes/RootLayout'
 import WorldListPage from './routes/WorldListPage'
 import LessonPage from './routes/LessonPage'
 import PlaygroundPage from './routes/PlaygroundPage'
+import DevCommitGraphPage from './routes/DevCommitGraphPage'
 
 export const router = createBrowserRouter([
   {
@@ -12,6 +13,9 @@ export const router = createBrowserRouter([
       { index: true, element: <WorldListPage /> },
       { path: 'world/:worldId/lesson/:lessonId', element: <LessonPage /> },
       { path: 'playground', element: <PlaygroundPage /> },
+      ...(import.meta.env.DEV
+        ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
+        : []),
     ],
   },
 ])

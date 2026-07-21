@@ -128,4 +128,12 @@ describe('WorldListPage', () => {
       screen.getByRole('link', { name: /playground \(dev\)/i }),
     ).toBeInTheDocument()
   })
+
+  it('renders a dev-labeled link to the commit-graph gallery', () => {
+    renderWorldList()
+
+    expect(
+      screen.getByRole('link', { name: /commit graph gallery \(dev\)/i }),
+    ).toBeInTheDocument()
+  })
 })
