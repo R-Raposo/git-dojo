@@ -1,28 +1,10 @@
 import { createEmptyRepo } from '../../git-engine'
-import type { Commit, RepoState } from '../../git-engine'
+import type { RepoState } from '../../git-engine'
 import type { ConceptLesson } from '../types'
-
-const MENU = 'Espresso\nFilter coffee\n'
 
 const walkthroughStartingState: RepoState = createEmptyRepo()
 
-const originCommit: Commit = {
-  id: 'origin-c1',
-  parents: [],
-  message: 'Open the cafe',
-  timestamp: 1,
-  tree: { 'menu.txt': MENU },
-}
-
-const challengeStartingState: RepoState = {
-  ...createEmptyRepo(),
-  remotes: {
-    origin: {
-      commits: { [originCommit.id]: originCommit },
-      branches: { main: originCommit.id },
-    },
-  },
-}
+const challengeStartingState: RepoState = createEmptyRepo()
 
 export const gitRemoteLesson: ConceptLesson = {
   id: 'git-remote',
@@ -53,13 +35,14 @@ export const gitRemoteLesson: ConceptLesson = {
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've listed remotes with git remote and registered one with git remote add. Now register a remote and get its history for yourself.",
+      "You've listed remotes with git remote and registered one with git remote add. Now do the same for a real mailbox address.",
     promptText:
-      "Head office's mailbox is reachable at https://cafe.example/menu.git and already has history. Register it as origin, then bring that history down so your repository matches it.",
+      "Head office's mailbox is reachable at https://cafe.example/menu.git. Register it as origin.",
     startingState: challengeStartingState,
     target: {
-      branches: { main: { tree: { 'menu.txt': MENU } } },
+      branches: {},
       head: { type: 'branch', branchName: 'main' },
+      remotes: ['origin'],
     },
   },
 }

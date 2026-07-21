@@ -64,12 +64,15 @@ describe('gitRemoteLesson challenge', () => {
     expect(validateGoalState(challenge.startingState, challenge.target)).toBe(false)
   })
 
-  it('is solved by registering origin and cloning', () => {
-    let state = run(
+  it('has no remotes registered in its starting state', () => {
+    expect(challenge.startingState.remotes).toEqual({})
+  })
+
+  it('is solved by registering origin, using only a taught command', () => {
+    const state = run(
       challenge.startingState,
       'git remote add origin https://cafe.example/menu.git',
     )
-    state = run(state, 'git clone')
     expect(validateGoalState(state, challenge.target)).toBe(true)
   })
 })
