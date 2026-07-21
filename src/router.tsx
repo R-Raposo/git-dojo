@@ -12,6 +12,10 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <WorldListPage /> },
       { path: 'world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      {
+        path: 'world/:worldId/lesson/:lessonId/challenge',
+        element: <LessonPage startInChallenge />,
+      },
       { path: 'playground', element: <PlaygroundPage /> },
       ...(import.meta.env.DEV
         ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
