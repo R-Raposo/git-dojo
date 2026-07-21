@@ -1,13 +1,15 @@
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 
 function RootLayout() {
+  const location = useLocation()
+
   return (
     <div>
       <header>
         <Link to="/">Git Learning Game</Link>
       </header>
       <main>
-        <Outlet />
+        <Outlet key={location.pathname} />
       </main>
     </div>
   )

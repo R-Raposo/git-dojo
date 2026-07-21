@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { createMemoryRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import LessonPage from './LessonPage'
 import { LESSONS } from '../lesson-content'
@@ -67,16 +67,26 @@ const commitStepLesson: ConceptLesson = {
 LESSONS[challengeLesson.id] = challengeLesson
 LESSONS[commitStepLesson.id] = commitStepLesson
 
+// Mirrors RootLayout's key={location.pathname} Outlet: forces LessonPage to
+// remount when navigating between the walkthrough and challenge routes,
+// since both render the same component type at the same tree position.
+function TestLayout() {
+  const location = useLocation()
+  return <Outlet key={location.pathname} />
+}
+
 function renderLessonPage(lessonId: string) {
   const router = createMemoryRouter(
     [
       {
-        path: '/world/:worldId/lesson/:lessonId',
-        element: <LessonPage key="walkthrough" />,
-      },
-      {
-        path: '/world/:worldId/lesson/:lessonId/challenge',
-        element: <LessonPage key="challenge" startInChallenge />,
+        element: <TestLayout />,
+        children: [
+          { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+          {
+            path: '/world/:worldId/lesson/:lessonId/challenge',
+            element: <LessonPage startInChallenge />,
+          },
+        ],
       },
     ],
     { initialEntries: [`/world/world-1/lesson/${lessonId}`] },
@@ -88,12 +98,14 @@ function renderLessonChallengePage(lessonId: string) {
   const router = createMemoryRouter(
     [
       {
-        path: '/world/:worldId/lesson/:lessonId',
-        element: <LessonPage key="walkthrough" />,
-      },
-      {
-        path: '/world/:worldId/lesson/:lessonId/challenge',
-        element: <LessonPage key="challenge" startInChallenge />,
+        element: <TestLayout />,
+        children: [
+          { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+          {
+            path: '/world/:worldId/lesson/:lessonId/challenge',
+            element: <LessonPage startInChallenge />,
+          },
+        ],
       },
     ],
     { initialEntries: [`/world/world-1/lesson/${lessonId}/challenge`] },
