@@ -34,6 +34,8 @@ Landing World 2/3 content required real engine work first, all added as part of 
 
 Issues #11–#25, #16, and #20 above are now closed on GitHub as of 2026-07-21 (the code had already landed; the tracker was stale). Issue #35 (commit graph label overlap) is also closed: `computeGraphLayout.ts` now assigns each commit its own `row` (ordered by depth then lane) instead of packing same-depth commits onto one shared row, which was causing branch/commit label text to overlap. A `dev/commit-graph` route (`DevCommitGraphPage`, gated behind `import.meta.env.DEV` in `src/router.tsx`) was added alongside that fix as a gallery of hand-authored repo-shape fixtures for eyeballing layout changes — this is a dev tool, not tied to a tracked issue.
 
+Issue #32 (explicit walkthrough -> challenge transition) is also closed: `LessonPage`'s `LessonPhase` gained an intermediate `'walkthroughComplete'` value, entered when the walkthrough's last step matches for a lesson with a `challenge`. `handleCommandExecuted` no longer resets `repoState`/bumps `terminalResetKey` at that moment — `Terminal` keeps rendering the just-completed command's output. A new `handleStartChallenge` handler, wired to a "Start Challenge" button shown only in that phase, performs the actual reset and moves to `'challenge'`. Landing this also surfaced that the phase's copy was generic ("Ready to try it yourself?"); `GoalStateChallenge` gained a required `walkthroughCompleteText` field, and all 11 challenge-bearing lessons were given per-lesson text summarizing what the walkthrough just covered, replacing the generic copy.
+
 See `README.md` for setup and the full command list.
 
 ## Current known gaps (open GitHub issues, as of 2026-07-21)
@@ -41,7 +43,6 @@ See `README.md` for setup and the full command list.
 The engine/content build-out is done and the game is fully playable end to end, but dogfooding surfaced a real backlog of usability and polish issues, all still open:
 
 - **#42** — `git commit -m "   "` (whitespace-only message) is incorrectly accepted; `parseCommand.ts`'s `parseCommit` checks raw `message.length === 0` without trimming first.
-- **#32** (`priority:high`) — the walkthrough -> challenge transition in `LessonPage` fires automatically the instant the last walkthrough step matches, immediately remounting `Terminal` and wiping the final command's output before the player sees it. Needs an explicit "Start Challenge" action instead.
 - **#33** (`priority:high`) — `Terminal` has no up/down arrow command-history navigation.
 - **#34** (`priority:high`) — no route lets a player jump straight into a lesson's challenge phase; `LessonPage` always starts at `'walkthrough'` and the only route is `world/:worldId/lesson/:lessonId`.
 - **#36** (`priority:high`) — the `git-remote` lesson's challenge is only solvable with `clone`/`fetch`/`pull`, none of which are taught yet at that point in the curriculum (they're World 3's *later* lessons). Needs either a scoped-down challenge (new `TargetStateDescriptor.remotes` existence check) or dropping the challenge like `log`/`diff`.
