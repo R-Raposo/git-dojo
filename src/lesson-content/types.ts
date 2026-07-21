@@ -24,6 +24,8 @@ export interface WalkthroughStep {
 }
 
 export interface GoalStateChallenge {
+  /** Shown once the walkthrough finishes, before the player starts the challenge. */
+  walkthroughCompleteText: string
   promptText: string
   startingState: RepoState
   target: TargetStateDescriptor

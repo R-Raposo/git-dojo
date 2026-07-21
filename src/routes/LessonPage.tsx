@@ -81,10 +81,10 @@ function LessonPage() {
           <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
         </div>
       )}
-      {phase === 'walkthroughComplete' && (
+      {phase === 'walkthroughComplete' && lesson.challenge && (
         <div>
           <h2>Walkthrough Complete!</h2>
-          <p>Ready to try it yourself?</p>
+          <p>{lesson.challenge.walkthroughCompleteText}</p>
           <button type="button" onClick={handleStartChallenge}>
             Start Challenge
           </button>

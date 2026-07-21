@@ -126,6 +126,8 @@ export const gitPullLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've pulled a conflicting change and resolved it the same way you'd resolve any merge conflict. This time try a pull that goes smoothly.",
     promptText:
       'Head office updated the espresso recipe while you updated the menu — different files, no conflict. Pull their change in.',
     startingState: challengeStartingState,

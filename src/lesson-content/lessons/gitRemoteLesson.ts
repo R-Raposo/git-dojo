@@ -52,6 +52,8 @@ export const gitRemoteLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've listed remotes with git remote and registered one with git remote add. Now register a remote and get its history for yourself.",
     promptText:
       "Head office's mailbox is reachable at https://cafe.example/menu.git and already has history. Register it as origin, then bring that history down so your repository matches it.",
     startingState: challengeStartingState,

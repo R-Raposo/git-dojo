@@ -46,6 +46,8 @@ export const gitCommitLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've staged and shipped a save point with git commit -m. Now do the whole loop yourself, from staging through commit.",
     promptText:
       'A fresh repository with two brand-new files: menu.txt and specials.txt. Make your first save point containing both of them — any message you like. Remember: only what you stage goes in.',
     startingState: challengeStartingState,

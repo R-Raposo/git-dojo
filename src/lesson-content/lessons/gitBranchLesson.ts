@@ -59,6 +59,8 @@ export const gitBranchLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've seen git branch list your timelines and git branch <name> start a new one without switching to it. Try it on your own.",
     promptText:
       'Create a branch named experiment for trying out a new menu layout. Stay on main — just create the timeline.',
     startingState,

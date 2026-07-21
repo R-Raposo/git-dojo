@@ -95,6 +95,8 @@ export const gitPushLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've sent your commits to origin with git push, and seen a second push with nothing new do nothing. Now send some of your own.",
     promptText:
       'Two new save points exist only on your laptop. Send them to origin so head office is caught up.',
     startingState: challengeStartingState,

@@ -99,6 +99,8 @@ export const gitCloneLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've registered a remote and used git clone to copy its whole history into an empty repository in one step. Do the same thing again, unguided.",
     promptText:
       "head office's mailbox at https://cafe.example/menu.git has three save points, including today's special. Get a full local copy that matches it exactly.",
     startingState: challengeStartingState,

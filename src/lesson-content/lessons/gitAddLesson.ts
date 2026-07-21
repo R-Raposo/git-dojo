@@ -85,6 +85,8 @@ export const gitAddLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've seen the full loop: git status to see what's out there, git add to load boxes onto the dock, and git restore --staged to take one back off without touching its contents. Now put it together yourself.",
     promptText:
       "The menu changed and today's specials are ready to publish. Stage the updated menu.txt and the new specials.txt for the next save — but leave scratch.txt out. Staged something by mistake? git restore --staged <file> takes it back off the dock.",
     startingState: challengeStartingState,

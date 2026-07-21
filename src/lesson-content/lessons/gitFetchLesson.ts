@@ -97,6 +97,8 @@ export const gitFetchLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've seen git fetch update the remote-tracking bookmark without touching your own branch, and git merge origin/main bring it in on purpose afterward. Try the look-first half on your own.",
     promptText:
       "Head office has moved ahead by two save points. Look, but don't bring anything in yet — fetch only, and leave your branch exactly where it is.",
     startingState: challengeStartingState,

@@ -87,6 +87,8 @@ export const gitCheckoutLesson: ConceptLesson = {
     },
   ],
   challenge: {
+    walkthroughCompleteText:
+      "You've stepped between timelines with git checkout, tried the modern git switch spelling, and created-and-switched in one move with checkout -b. Now combine what you know.",
     promptText:
       "The holiday-menu branch has a draft you want to build on — but not on that branch directly. End up on a new branch named spring-menu that starts from holiday-menu's latest save point. main must stay where it is.",
     startingState: challengeStartingState,

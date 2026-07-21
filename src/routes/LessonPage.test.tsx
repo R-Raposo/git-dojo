@@ -10,6 +10,7 @@ import { getProgress } from '../progress'
 import { createEmptyRepo } from '../git-engine'
 
 const challengeLessonChallenge: GoalStateChallenge = {
+  walkthroughCompleteText: 'You ran init once. Now do it again, on your own.',
   promptText: 'Now initialize it again, on your own.',
   startingState: createEmptyRepo('challenge-start'),
   target: {
@@ -92,6 +93,9 @@ describe('LessonPage', () => {
     // happened yet: the player must still see the last command's output.
     expect(
       screen.getByRole('heading', { name: /walkthrough complete/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(challengeLessonChallenge.walkthroughCompleteText),
     ).toBeInTheDocument()
     expect(screen.getByText('git init')).toBeInTheDocument()
     expect(
