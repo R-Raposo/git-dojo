@@ -44,6 +44,8 @@ export interface TargetStateDescriptor {
   stagingArea?: Record<string, string>
   /** Keyed "origin/<branch>": asserts the remote's own branch tip tree. */
   remoteBranches?: Record<string, TargetBranchDescriptor>
+  /** Names that must exist in repoState.remotes; existence only, contents are not checked. */
+  remotes?: string[]
 }
 
 export interface TargetBranchDescriptor {

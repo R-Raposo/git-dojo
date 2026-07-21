@@ -45,5 +45,11 @@ export const validateGoalState: ValidateGoalState = (repoState, target) => {
     }
   }
 
+  if (target.remotes !== undefined) {
+    for (const name of target.remotes) {
+      if (repoState.remotes[name] === undefined) return false
+    }
+  }
+
   return true
 }

@@ -274,3 +274,32 @@ describe('validateGoalState: remoteBranches', () => {
     ).toBe(true)
   })
 })
+
+describe('validateGoalState: remotes', () => {
+  const target: TargetStateDescriptor = {
+    branches: {},
+    head: { type: 'branch', branchName: 'main' },
+    remotes: ['origin'],
+  }
+
+  it('passes when the named remote exists, regardless of its contents', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      remotes: { origin: { commits: {}, branches: {} } },
+    }
+    expect(validateGoalState(repo, target)).toBe(true)
+  })
+
+  it('fails when the named remote does not exist', () => {
+    expect(validateGoalState(createEmptyRepo(), target)).toBe(false)
+  })
+
+  it('ignores remotes when the target omits the field', () => {
+    expect(
+      validateGoalState(createEmptyRepo(), {
+        branches: {},
+        head: { type: 'branch', branchName: 'main' },
+      }),
+    ).toBe(true)
+  })
+})
