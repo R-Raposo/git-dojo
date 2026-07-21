@@ -10,7 +10,7 @@ import { markLessonComplete } from '../progress'
 import { advanceWalkthrough, validateGoalState } from '../validation'
 import type { ExecuteResult, ParsedCommand } from '../command-parser'
 
-type LessonPhase = 'walkthrough' | 'challenge' | 'complete'
+type LessonPhase = 'walkthrough' | 'walkthroughComplete' | 'challenge' | 'complete'
 
 function LessonPage() {
   const { lessonId } = useParams<{ worldId: string; lessonId: string }>()
@@ -46,9 +46,7 @@ function LessonPage() {
         setWalkthroughStepIndex(advance.nextStepIndex)
         if (advance.complete) {
           if (lesson.challenge) {
-            setPhase('challenge')
-            setRepoState(lesson.challenge.startingState)
-            setTerminalResetKey((key) => key + 1)
+            setPhase('walkthroughComplete')
           } else {
             setPhase('complete')
             markLessonComplete(lesson.id)
@@ -63,6 +61,15 @@ function LessonPage() {
     }
   }
 
+  function handleStartChallenge() {
+    if (!lesson.challenge) {
+      return
+    }
+    setPhase('challenge')
+    setRepoState(lesson.challenge.startingState)
+    setTerminalResetKey((key) => key + 1)
+  }
+
   return (
     <section>
       <h1>{lesson.title}</h1>
@@ -72,6 +79,15 @@ function LessonPage() {
         <div>
           <h2>Walkthrough</h2>
           <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
+        </div>
+      )}
+      {phase === 'walkthroughComplete' && (
+        <div>
+          <h2>Walkthrough Complete!</h2>
+          <p>Ready to try it yourself?</p>
+          <button type="button" onClick={handleStartChallenge}>
+            Start Challenge
+          </button>
         </div>
       )}
       {phase === 'challenge' && lesson.challenge && (

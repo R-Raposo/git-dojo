@@ -77,7 +77,7 @@ describe('LessonPage', () => {
     expect(getProgress().completedLessonIds).toContain(gitInitLesson.id)
   })
 
-  it('walks through a lesson that has a challenge: walkthrough -> challenge -> complete, resetting the Terminal on the transition', async () => {
+  it('walks through a lesson that has a challenge: walkthrough -> walkthroughComplete -> challenge -> complete, only resetting the Terminal when the player starts the challenge', async () => {
     const user = userEvent.setup()
     renderLessonPage(challengeLesson.id)
 
@@ -87,6 +87,21 @@ describe('LessonPage', () => {
 
     const input = screen.getByLabelText(/git command input/i)
     await user.type(input, 'git init{Enter}')
+
+    // Walkthrough is complete, but the transition to the challenge has not
+    // happened yet: the player must still see the last command's output.
+    expect(
+      screen.getByRole('heading', { name: /walkthrough complete/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('git init')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: /your challenge/i }),
+    ).not.toBeInTheDocument()
+
+    const startChallengeButton = screen.getByRole('button', {
+      name: /start challenge/i,
+    })
+    await user.click(startChallengeButton)
 
     expect(
       screen.getByRole('heading', { name: /your challenge/i }),
