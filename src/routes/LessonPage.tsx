@@ -12,14 +12,24 @@ import type { ExecuteResult, ParsedCommand } from '../command-parser'
 
 type LessonPhase = 'walkthrough' | 'walkthroughComplete' | 'challenge' | 'complete'
 
-function LessonPage() {
+interface LessonPageProps {
+  startInChallenge?: boolean
+}
+
+function LessonPage({ startInChallenge = false }: LessonPageProps) {
   const { lessonId } = useParams<{ worldId: string; lessonId: string }>()
   const maybeLesson = lessonId ? LESSONS[lessonId] : undefined
+  const startInChallengeReady = startInChallenge && maybeLesson?.challenge !== undefined
 
-  const [repoState, setRepoState] = useState<RepoState>(
-    () => maybeLesson?.walkthroughStartingState ?? createEmptyRepo(),
+  const [repoState, setRepoState] = useState<RepoState>(() => {
+    if (startInChallengeReady) {
+      return maybeLesson!.challenge!.startingState
+    }
+    return maybeLesson?.walkthroughStartingState ?? createEmptyRepo()
+  })
+  const [phase, setPhase] = useState<LessonPhase>(
+    startInChallengeReady ? 'challenge' : 'walkthrough',
   )
-  const [phase, setPhase] = useState<LessonPhase>('walkthrough')
   const [walkthroughStepIndex, setWalkthroughStepIndex] = useState(0)
   const [terminalResetKey, setTerminalResetKey] = useState(0)
 
@@ -34,6 +44,16 @@ function LessonPage() {
   }
 
   const lesson: ConceptLesson = maybeLesson
+
+  if (startInChallenge && !lesson.challenge) {
+    return (
+      <section>
+        <h1>{lesson.title}</h1>
+        <p>No challenge for this lesson.</p>
+        <Link to="/">Back to worlds</Link>
+      </section>
+    )
+  }
 
   function handleCommandExecuted(command: ParsedCommand, result: ExecuteResult) {
     if (phase === 'walkthrough') {

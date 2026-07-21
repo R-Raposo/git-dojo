@@ -69,8 +69,28 @@ LESSONS[commitStepLesson.id] = commitStepLesson
 
 function renderLessonPage(lessonId: string) {
   const router = createMemoryRouter(
-    [{ path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> }],
+    [
+      { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      {
+        path: '/world/:worldId/lesson/:lessonId/challenge',
+        element: <LessonPage startInChallenge />,
+      },
+    ],
     { initialEntries: [`/world/world-1/lesson/${lessonId}`] },
+  )
+  render(<RouterProvider router={router} />)
+}
+
+function renderLessonChallengePage(lessonId: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      {
+        path: '/world/:worldId/lesson/:lessonId/challenge',
+        element: <LessonPage startInChallenge />,
+      },
+    ],
+    { initialEntries: [`/world/world-1/lesson/${lessonId}/challenge`] },
   )
   render(<RouterProvider router={router} />)
 }
@@ -207,5 +227,54 @@ describe('LessonPage', () => {
     expect(
       screen.getByText(commitStepLesson.walkthrough[1].narration),
     ).toBeInTheDocument()
+  })
+
+  describe('direct challenge route (startInChallenge)', () => {
+    it('renders straight into the challenge phase, seeded from challenge.startingState, with no walkthrough UI', () => {
+      renderLessonChallengePage(challengeLesson.id)
+
+      expect(
+        screen.getByRole('heading', { name: /your challenge/i }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(challengeLessonChallenge.promptText),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: /^walkthrough$/i }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: /walkthrough complete/i }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText(challengeLesson.walkthrough[0].narration),
+      ).not.toBeInTheDocument()
+    })
+
+    it('completes the lesson via the direct challenge route the same way as the normal flow', async () => {
+      const user = userEvent.setup()
+      renderLessonChallengePage(challengeLesson.id)
+
+      const input = screen.getByLabelText(/git command input/i)
+      await user.type(input, 'git init{Enter}')
+
+      expect(
+        screen.getByRole('heading', { name: /lesson complete/i }),
+      ).toBeInTheDocument()
+      expect(getProgress().completedLessonIds).toContain(challengeLesson.id)
+    })
+
+    it('renders a "no challenge for this lesson" fallback for a lesson with no challenge, instead of crashing', () => {
+      renderLessonChallengePage(gitInitLesson.id)
+
+      expect(
+        screen.getByText(/no challenge for this lesson/i),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: /back to worlds/i }),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: /your challenge/i }),
+      ).not.toBeInTheDocument()
+    })
   })
 })
