@@ -171,4 +171,90 @@ describe('Terminal', () => {
     )
     expect(screen.getByLabelText(/git command input/i)).toHaveFocus()
   })
+
+  it('recalls the last submitted command with ArrowUp', async () => {
+    const user = userEvent.setup()
+    render(
+      <Terminal repoState={createEmptyRepo()} onRepoStateChange={() => {}} />,
+    )
+
+    const input: HTMLInputElement = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git status{Enter}')
+    await user.type(input, '{ArrowUp}')
+
+    expect(input.value).toBe('git status')
+  })
+
+  it('navigates multiple steps back and forward through history', async () => {
+    const user = userEvent.setup()
+    render(
+      <Terminal repoState={createEmptyRepo()} onRepoStateChange={() => {}} />,
+    )
+
+    const input: HTMLInputElement = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+    await user.type(input, 'git status{Enter}')
+    await user.type(input, 'git log{Enter}')
+
+    await user.type(input, '{ArrowUp}')
+    expect(input.value).toBe('git log')
+
+    await user.type(input, '{ArrowUp}')
+    expect(input.value).toBe('git status')
+
+    await user.type(input, '{ArrowUp}')
+    expect(input.value).toBe('git init')
+
+    // Already at oldest entry — stays put, does not go out of bounds.
+    await user.type(input, '{ArrowUp}')
+    expect(input.value).toBe('git init')
+
+    await user.type(input, '{ArrowDown}')
+    expect(input.value).toBe('git status')
+
+    await user.type(input, '{ArrowDown}')
+    expect(input.value).toBe('git log')
+  })
+
+  it('preserves and restores in-progress input when arrowing past history bounds', async () => {
+    const user = userEvent.setup()
+    render(
+      <Terminal repoState={createEmptyRepo()} onRepoStateChange={() => {}} />,
+    )
+
+    const input: HTMLInputElement = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+
+    await user.type(input, 'git chec')
+    expect(input.value).toBe('git chec')
+
+    await user.type(input, '{ArrowUp}')
+    expect(input.value).toBe('git init')
+
+    await user.type(input, '{ArrowDown}')
+    expect(input.value).toBe('git chec')
+  })
+
+  it('does not execute a recalled command until Enter is pressed', async () => {
+    const user = userEvent.setup()
+    const handleCommandExecuted = vi.fn()
+    render(
+      <Terminal
+        repoState={createEmptyRepo()}
+        onRepoStateChange={() => {}}
+        onCommandExecuted={handleCommandExecuted}
+      />,
+    )
+
+    const input: HTMLInputElement = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+    expect(handleCommandExecuted).toHaveBeenCalledTimes(1)
+
+    await user.type(input, '{ArrowUp}')
+    expect(input.value).toBe('git init')
+    expect(handleCommandExecuted).toHaveBeenCalledTimes(1)
+
+    await user.type(input, '{Enter}')
+    expect(handleCommandExecuted).toHaveBeenCalledTimes(2)
+  })
 })

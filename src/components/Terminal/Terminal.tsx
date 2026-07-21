@@ -34,6 +34,9 @@ function Terminal({
 }: TerminalProps) {
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [inputValue, setInputValue] = useState('')
+  const [submittedCommands, setSubmittedCommands] = useState<string[]>([])
+  const [historyIndex, setHistoryIndex] = useState<number | null>(null)
+  const [draftInput, setDraftInput] = useState('')
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -57,6 +60,9 @@ function Terminal({
           isError: true,
         },
       ])
+      setSubmittedCommands((previous) => [...previous, trimmed])
+      setHistoryIndex(null)
+      setDraftInput('')
       setInputValue('')
       return
     }
@@ -73,7 +79,40 @@ function Terminal({
       ...previous,
       { id: crypto.randomUUID(), input: trimmed, output, isError: false },
     ])
+    setSubmittedCommands((previous) => [...previous, trimmed])
+    setHistoryIndex(null)
+    setDraftInput('')
     setInputValue('')
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+    if (submittedCommands.length === 0) return
+    event.preventDefault()
+
+    if (event.key === 'ArrowUp') {
+      const nextIndex =
+        historyIndex === null
+          ? submittedCommands.length - 1
+          : Math.max(0, historyIndex - 1)
+      if (historyIndex === null) {
+        setDraftInput(inputValue)
+      }
+      setHistoryIndex(nextIndex)
+      setInputValue(submittedCommands[nextIndex])
+      return
+    }
+
+    // ArrowDown
+    if (historyIndex === null) return
+    const nextIndex = historyIndex + 1
+    if (nextIndex >= submittedCommands.length) {
+      setHistoryIndex(null)
+      setInputValue(draftInput)
+      return
+    }
+    setHistoryIndex(nextIndex)
+    setInputValue(submittedCommands[nextIndex])
   }
 
   return (
@@ -110,6 +149,7 @@ function Terminal({
           id={inputId}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
+          onKeyDown={handleKeyDown}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
