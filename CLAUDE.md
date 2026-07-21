@@ -32,7 +32,27 @@ Landing World 2/3 content required real engine work first, all added as part of 
 - **Issue #16 (World 2 engine)** added `branch`/`listBranches`, `checkout`/`checkoutSide`, and `merge`/`mergeAbort` to `src/git-engine/operations/`. `RepoState` gained an optional `mergeConflict` field (`{ theirBranchName, theirCommitId, conflictedPaths }`, present only mid-conflict) and `FileStatus` gained `'conflicted'`. `merge` handles all three real-git outcomes: fast-forward (branch ref moves, no commit), clean 3-way (a two-parent merge commit), and conflict (no commit; conflicted paths get `<<<<<<< HEAD` / `=======` / `>>>>>>> <label>` marker text in the working directory, removed from staging). Resolution is the real-git arc: `git checkout --ours|--theirs <file>` picks a side, `git add` marks it resolved, `git commit` concludes the merge (now conflict-aware) — with `git merge --abort` as the always-available escape hatch back to the pre-merge tree. `checkout` blocks on a dirty working tree (real git carries clean changes across a switch; this engine deliberately doesn't — the honest simplification is "commit or unstage first").
 - **Issue #20 (World 3 engine)** added `remoteAdd`/`listRemotes`/`clone`/`fetch`/`push`/`pull`. Single usable remote (`origin`) for the MVP; `clone` requires a truly empty local repo. `merge.ts` was refactored to split out an internal `mergeHeadWithCommit` (not barrel-exported) so `pull` reuses the exact same fast-forward/3-way/conflict logic as `merge`, and `merge(state, name)` itself now also resolves `name` against `remoteTrackingBranches` so `git merge origin/main` works after a `fetch`. `TargetStateDescriptor` gained `remoteBranches` (keyed `"origin/<branch>"`) so push/pull challenges can assert what the simulated remote ended up with, independent of local state.
 
+Issues #11–#25, #16, and #20 above are now closed on GitHub as of 2026-07-21 (the code had already landed; the tracker was stale). Issue #35 (commit graph label overlap) is also closed: `computeGraphLayout.ts` now assigns each commit its own `row` (ordered by depth then lane) instead of packing same-depth commits onto one shared row, which was causing branch/commit label text to overlap. A `dev/commit-graph` route (`DevCommitGraphPage`, gated behind `import.meta.env.DEV` in `src/router.tsx`) was added alongside that fix as a gallery of hand-authored repo-shape fixtures for eyeballing layout changes — this is a dev tool, not tied to a tracked issue.
+
 See `README.md` for setup and the full command list.
+
+## Current known gaps (open GitHub issues, as of 2026-07-21)
+
+The engine/content build-out is done and the game is fully playable end to end, but dogfooding surfaced a real backlog of usability and polish issues, all still open:
+
+- **#42** — `git commit -m "   "` (whitespace-only message) is incorrectly accepted; `parseCommand.ts`'s `parseCommit` checks raw `message.length === 0` without trimming first.
+- **#32** (`priority:high`) — the walkthrough -> challenge transition in `LessonPage` fires automatically the instant the last walkthrough step matches, immediately remounting `Terminal` and wiping the final command's output before the player sees it. Needs an explicit "Start Challenge" action instead.
+- **#33** (`priority:high`) — `Terminal` has no up/down arrow command-history navigation.
+- **#34** (`priority:high`) — no route lets a player jump straight into a lesson's challenge phase; `LessonPage` always starts at `'walkthrough'` and the only route is `world/:worldId/lesson/:lessonId`.
+- **#36** (`priority:high`) — the `git-remote` lesson's challenge is only solvable with `clone`/`fetch`/`pull`, none of which are taught yet at that point in the curriculum (they're World 3's *later* lessons). Needs either a scoped-down challenge (new `TargetStateDescriptor.remotes` existence check) or dropping the challenge like `log`/`diff`.
+- **#37** — no on-demand command reference panel exists for goal-state challenges, despite the design spec calling for one.
+- **#38** — `illustrationKey` is defined on `LessonExplainer` but never authored or rendered anywhere; per-lesson metaphor illustrations don't exist.
+- **#39** — `ProgressState.currentWorldId` has been dead schema since #9: `setCurrentWorld` is exported but never called, nothing reads it. Needs a decision — wire it up (e.g. "Continue" affordance on `WorldListPage`) or delete it.
+- **#40** — `WorldListPage` shows only per-lesson ✓ marks, no aggregate "N of M complete" count per world.
+- **#41** (`priority:low`) — `WorldListPage`/`LessonPage` are still bare unstyled HTML; only `Terminal`/`CommitGraph`/`DevCommitGraphPage` have real CSS.
+- **#29** (`priority:low`) — no Playwright end-to-end browser tests exist yet (unit/component tests via Vitest + RTL only).
+
+Check `gh issue list --state open` for the live list before picking up work — this snapshot will drift.
 
 ## What this project is
 
