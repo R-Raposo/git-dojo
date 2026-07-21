@@ -44,6 +44,13 @@ describe('parseCommand — valid input', () => {
     })
   })
 
+  it('parses "git commit -m" with leading/trailing whitespace around real content', () => {
+    expect(parseCommand('git commit -m "  valid message  "')).toEqual({
+      ok: true,
+      command: { type: 'commit', message: '  valid message  ' },
+    })
+  })
+
   it('parses "git status" with no args', () => {
     expect(parseCommand('git status')).toEqual({
       ok: true,
@@ -108,6 +115,14 @@ describe('parseCommand — invalid input', () => {
   it('rejects "git commit -m" with no message', () => {
     const result = parseCommand('git commit -m')
     expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git commit -m" with a whitespace-only message', () => {
+    const result = parseCommand('git commit -m "   "')
+    expect(result).toEqual({
+      ok: false,
+      error: 'Commit message cannot be empty. Usage: git commit -m "<message>"',
+    })
   })
 
   it('rejects "git status" with unexpected arguments', () => {

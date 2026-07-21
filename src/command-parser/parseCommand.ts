@@ -45,7 +45,7 @@ function parseCommit(args: string[]): ParseResult {
     return { ok: false, error: 'Usage: git commit -m "<message>"' }
   }
   const message = args[flagIndex + 1]
-  if (message === undefined || message.length === 0) {
+  if (message === undefined || message.trim().length === 0) {
     return {
       ok: false,
       error: 'Commit message cannot be empty. Usage: git commit -m "<message>"',
