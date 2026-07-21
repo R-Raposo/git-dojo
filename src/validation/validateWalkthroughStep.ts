@@ -14,7 +14,7 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
     case 'restore':
       return arraysEqual(a.filePaths, (b as typeof a).filePaths)
     case 'commit':
-      return a.message === (b as typeof a).message
+      return a.message.toLowerCase() === (b as typeof a).message.toLowerCase()
     case 'status':
     case 'log':
     case 'diff':

@@ -43,6 +43,25 @@ describe('validateWalkthroughStep', () => {
   })
 })
 
+describe('validateWalkthroughStep: commit message case-insensitivity', () => {
+  const step: WalkthroughStep = {
+    narration: 'Ship it with git commit -m "First save".',
+    accepted: [{ type: 'commit', message: 'First save' }],
+  }
+
+  it('matches a commit message differing only in case', () => {
+    expect(
+      validateWalkthroughStep(step, { type: 'commit', message: 'first save' }),
+    ).toBe(true)
+  })
+
+  it('still rejects a genuinely different commit message', () => {
+    expect(
+      validateWalkthroughStep(step, { type: 'commit', message: 'oops' }),
+    ).toBe(false)
+  })
+})
+
 describe('validateWalkthroughStep: restore', () => {
   const step: WalkthroughStep = {
     narration: 'Unstage recipes.txt.',
