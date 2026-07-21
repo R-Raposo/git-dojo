@@ -70,10 +70,13 @@ LESSONS[commitStepLesson.id] = commitStepLesson
 function renderLessonPage(lessonId: string) {
   const router = createMemoryRouter(
     [
-      { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      {
+        path: '/world/:worldId/lesson/:lessonId',
+        element: <LessonPage key="walkthrough" />,
+      },
       {
         path: '/world/:worldId/lesson/:lessonId/challenge',
-        element: <LessonPage startInChallenge />,
+        element: <LessonPage key="challenge" startInChallenge />,
       },
     ],
     { initialEntries: [`/world/world-1/lesson/${lessonId}`] },
@@ -84,10 +87,13 @@ function renderLessonPage(lessonId: string) {
 function renderLessonChallengePage(lessonId: string) {
   const router = createMemoryRouter(
     [
-      { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      {
+        path: '/world/:worldId/lesson/:lessonId',
+        element: <LessonPage key="walkthrough" />,
+      },
       {
         path: '/world/:worldId/lesson/:lessonId/challenge',
-        element: <LessonPage startInChallenge />,
+        element: <LessonPage key="challenge" startInChallenge />,
       },
     ],
     { initialEntries: [`/world/world-1/lesson/${lessonId}/challenge`] },
@@ -227,6 +233,41 @@ describe('LessonPage', () => {
     expect(
       screen.getByText(commitStepLesson.walkthrough[1].narration),
     ).toBeInTheDocument()
+  })
+
+  describe('"Skip to Challenge" link during the walkthrough', () => {
+    it('is shown during the walkthrough for a lesson with a challenge, and links to the challenge route', () => {
+      renderLessonPage(challengeLesson.id)
+
+      const skipLink = screen.getByRole('link', { name: /skip to challenge/i })
+      expect(skipLink).toHaveAttribute(
+        'href',
+        `/world/${challengeLesson.worldId}/lesson/${challengeLesson.id}/challenge`,
+      )
+    })
+
+    it('is not shown during the walkthrough for a lesson with no challenge', () => {
+      renderLessonPage(gitInitLesson.id)
+
+      expect(
+        screen.queryByRole('link', { name: /skip to challenge/i }),
+      ).not.toBeInTheDocument()
+    })
+
+    it('navigates straight into the challenge phase when clicked', async () => {
+      const user = userEvent.setup()
+      renderLessonPage(challengeLesson.id)
+
+      const skipLink = screen.getByRole('link', { name: /skip to challenge/i })
+      await user.click(skipLink)
+
+      expect(
+        await screen.findByRole('heading', { name: /your challenge/i }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(challengeLessonChallenge.promptText),
+      ).toBeInTheDocument()
+    })
   })
 
   describe('direct challenge route (startInChallenge)', () => {

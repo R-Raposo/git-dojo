@@ -11,10 +11,13 @@ export const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { index: true, element: <WorldListPage /> },
-      { path: 'world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      {
+        path: 'world/:worldId/lesson/:lessonId',
+        element: <LessonPage key="walkthrough" />,
+      },
       {
         path: 'world/:worldId/lesson/:lessonId/challenge',
-        element: <LessonPage startInChallenge />,
+        element: <LessonPage key="challenge" startInChallenge />,
       },
       { path: 'playground', element: <PlaygroundPage /> },
       ...(import.meta.env.DEV

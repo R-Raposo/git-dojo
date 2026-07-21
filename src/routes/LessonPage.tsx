@@ -17,7 +17,7 @@ interface LessonPageProps {
 }
 
 function LessonPage({ startInChallenge = false }: LessonPageProps) {
-  const { lessonId } = useParams<{ worldId: string; lessonId: string }>()
+  const { worldId, lessonId } = useParams<{ worldId: string; lessonId: string }>()
   const maybeLesson = lessonId ? LESSONS[lessonId] : undefined
   const startInChallengeReady = startInChallenge && maybeLesson?.challenge !== undefined
 
@@ -100,6 +100,11 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
         <div>
           <h2>Walkthrough</h2>
           <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
+          {lesson.challenge && (
+            <Link to={`/world/${worldId}/lesson/${lesson.id}/challenge`}>
+              Skip to Challenge
+            </Link>
+          )}
         </div>
       )}
       {phase === 'walkthroughComplete' && lesson.challenge && (
