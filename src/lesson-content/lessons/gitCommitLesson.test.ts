@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { executeCommand, parseCommand } from '../../command-parser'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough, validateGoalState } from '../../validation'
+import type { WalkthroughStep } from '../types'
 import { gitCommitLesson } from './gitCommitLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -45,10 +46,10 @@ describe('gitCommitLesson walkthrough', () => {
     expect(complete).toBe(true)
   })
 
-  it('matches the commit step case-insensitively', () => {
+  it('advances the commit step on any message, since the message is not gated', () => {
     let state = gitCommitLesson.walkthroughStartingState
     let stepIndex = 0
-    for (const input of ['git status', 'git commit -m "first save"']) {
+    for (const input of ['git status', 'git commit -m "whatever I feel like typing"']) {
       const parsed = parseCommand(input)
       if (!parsed.ok) throw new Error(`"${input}" failed to parse: ${parsed.error}`)
       const nextState = executeCommand(state, parsed.command).repoState
@@ -64,47 +65,37 @@ describe('gitCommitLesson walkthrough', () => {
     }
   })
 
-  it('does not advance past the commit step on a wrong-message commit, and does not later advance on a same-text no-op commit', () => {
+  it('does not advance a commit step on a no-op commit (nothing left staged), even though a prior commit with a different message already matched', () => {
+    const steps: WalkthroughStep[] = [
+      {
+        narration: 'Ship it — any message is fine.',
+        accepted: [{ type: 'commit', message: 'First save' }],
+      },
+      {
+        narration: 'Ship it again — any message is fine.',
+        accepted: [{ type: 'commit', message: 'Second save' }],
+      },
+    ]
     let state = gitCommitLesson.walkthroughStartingState
 
-    // Step 0: git status (matches, advances to step 1).
-    const statusParsed = parseCommand('git status')
-    if (!statusParsed.ok) throw new Error(statusParsed.error)
-    let nextState = executeCommand(state, statusParsed.command).repoState
-    let advance = advanceWalkthrough(
-      gitCommitLesson.walkthrough,
-      0,
-      statusParsed.command,
-      nextState !== state,
-    )
-    state = nextState
+    // A commit at step 0 with an unrelated message still succeeds and
+    // advances — the message itself is never checked, only that a real
+    // commit happened.
+    const firstParsed = parseCommand('git commit -m "oops"')
+    if (!firstParsed.ok) throw new Error(firstParsed.error)
+    let nextState = executeCommand(state, firstParsed.command).repoState
+    let advance = advanceWalkthrough(steps, 0, firstParsed.command, nextState !== state)
     expect(advance).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: false })
-
-    // Wrong-message commit at step 1: creates a real commit but doesn't match the step text.
-    const wrongParsed = parseCommand('git commit -m "oops"')
-    if (!wrongParsed.ok) throw new Error(wrongParsed.error)
-    nextState = executeCommand(state, wrongParsed.command).repoState
-    advance = advanceWalkthrough(
-      gitCommitLesson.walkthrough,
-      1,
-      wrongParsed.command,
-      nextState !== state,
-    )
-    expect(advance).toEqual({ outcome: 'mismatch' })
-    expect(nextState).not.toBe(state) // the wrong commit really was created...
+    expect(nextState).not.toBe(state) // a real commit was created...
     state = nextState
 
-    // Now typing the "correct" message: nothing is staged anymore, so this is a no-op.
-    const rightParsed = parseCommand('git commit -m "First save"')
-    if (!rightParsed.ok) throw new Error(rightParsed.error)
-    nextState = executeCommand(state, rightParsed.command).repoState
+    // Committing again with nothing staged is a genuine no-op and must not
+    // be mistaken for progress even though the command shape still matches.
+    const secondParsed = parseCommand('git commit -m "Second save"')
+    if (!secondParsed.ok) throw new Error(secondParsed.error)
+    nextState = executeCommand(state, secondParsed.command).repoState
     expect(nextState).toBe(state) // ...confirming this second commit truly did nothing.
-    advance = advanceWalkthrough(
-      gitCommitLesson.walkthrough,
-      1,
-      rightParsed.command,
-      nextState !== state,
-    )
+    advance = advanceWalkthrough(steps, 1, secondParsed.command, nextState !== state)
     expect(advance).toEqual({ outcome: 'mismatch' })
   })
 

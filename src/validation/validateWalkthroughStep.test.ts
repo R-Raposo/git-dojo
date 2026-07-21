@@ -43,22 +43,26 @@ describe('validateWalkthroughStep', () => {
   })
 })
 
-describe('validateWalkthroughStep: commit message case-insensitivity', () => {
+describe('validateWalkthroughStep: commit message is not gated', () => {
   const step: WalkthroughStep = {
     narration: 'Ship it with git commit -m "First save".',
     accepted: [{ type: 'commit', message: 'First save' }],
   }
 
-  it('matches a commit message differing only in case', () => {
+  it('matches any commit message, not just the suggested one', () => {
     expect(
       validateWalkthroughStep(step, { type: 'commit', message: 'first save' }),
     ).toBe(true)
-  })
-
-  it('still rejects a genuinely different commit message', () => {
     expect(
       validateWalkthroughStep(step, { type: 'commit', message: 'oops' }),
-    ).toBe(false)
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(step, { type: 'commit', message: 'anything at all' }),
+    ).toBe(true)
+  })
+
+  it('still rejects a non-commit command', () => {
+    expect(validateWalkthroughStep(step, { type: 'status' })).toBe(false)
   })
 })
 
