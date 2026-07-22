@@ -6,4 +6,3 @@ export { createProgressStore }
 const defaultStore = createProgressStore(window.localStorage)
 export const getProgress = defaultStore.getProgress
 export const markLessonComplete = defaultStore.markLessonComplete
-export const setCurrentWorld = defaultStore.setCurrentWorld

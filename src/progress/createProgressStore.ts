@@ -3,7 +3,7 @@ import type { Progress, ProgressStore } from './types'
 const STORAGE_KEY = 'git-game:progress'
 
 function createEmptyProgress(): Progress {
-  return { completedLessonIds: [], currentWorldId: null }
+  return { completedLessonIds: [] }
 }
 
 function isValidProgress(value: unknown): value is Progress {
@@ -11,8 +11,7 @@ function isValidProgress(value: unknown): value is Progress {
   const candidate = value as Record<string, unknown>
   return (
     Array.isArray(candidate.completedLessonIds) &&
-    candidate.completedLessonIds.every((id) => typeof id === 'string') &&
-    (candidate.currentWorldId === null || typeof candidate.currentWorldId === 'string')
+    candidate.completedLessonIds.every((id) => typeof id === 'string')
   )
 }
 
@@ -59,9 +58,6 @@ export function createProgressStore(storage: Storage): ProgressStore {
         ...progress,
         completedLessonIds: [...progress.completedLessonIds, lessonId],
       })
-    },
-    setCurrentWorld: (worldId) => {
-      saveProgress({ ...loadProgress(), currentWorldId: worldId })
     },
   }
 }

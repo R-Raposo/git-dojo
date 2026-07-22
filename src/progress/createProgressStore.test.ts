@@ -63,22 +63,11 @@ describe('createProgressStore', () => {
     expect(store.getProgress().completedLessonIds).toEqual(['git-init'])
   })
 
-  it('sets and overwrites currentWorldId without affecting completedLessonIds', () => {
-    const store = createProgressStore(createMemoryStorage())
-    store.markLessonComplete('git-init')
-    store.setCurrentWorld('world-1')
-    store.setCurrentWorld('world-2')
-    expect(store.getProgress()).toEqual({
-      completedLessonIds: ['git-init'],
-      currentWorldId: 'world-2',
-    })
-  })
-
   it('falls back to in-memory tracking when storage is unavailable, without throwing', () => {
     const store = createProgressStore(createThrowingStorage())
 
     expect(() => store.getProgress()).not.toThrow()
-    expect(store.getProgress()).toEqual({ completedLessonIds: [], currentWorldId: null })
+    expect(store.getProgress()).toEqual({ completedLessonIds: [] })
 
     expect(() => store.markLessonComplete('git-init')).not.toThrow()
     expect(store.getProgress().completedLessonIds).toEqual(['git-init'])
@@ -86,11 +75,11 @@ describe('createProgressStore', () => {
 
   it('falls back to in-memory tracking when stored data does not match the Progress shape', () => {
     const objectShapeStore = createProgressStore(createStorageReturning('{"foo":"bar"}'))
-    expect(objectShapeStore.getProgress()).toEqual({ completedLessonIds: [], currentWorldId: null })
+    expect(objectShapeStore.getProgress()).toEqual({ completedLessonIds: [] })
     objectShapeStore.markLessonComplete('git-init')
     expect(objectShapeStore.getProgress().completedLessonIds).toEqual(['git-init'])
 
     const primitiveShapeStore = createProgressStore(createStorageReturning('"just a string"'))
-    expect(primitiveShapeStore.getProgress()).toEqual({ completedLessonIds: [], currentWorldId: null })
+    expect(primitiveShapeStore.getProgress()).toEqual({ completedLessonIds: [] })
   })
 })
