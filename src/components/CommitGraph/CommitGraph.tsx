@@ -20,24 +20,25 @@ function laneColor(lane: number): string {
   return LANE_COLORS[lane % LANE_COLORS.length]
 }
 
-const NODE_RADIUS = 8
-const LANE_WIDTH = 48
-const ROW_HEIGHT = 56
-const MARGIN = 32
-const LABEL_GAP = 16
-const LABEL_WIDTH_BUDGET = 220
+const NODE_RADIUS = 6
+const LANE_WIDTH = 24
+const ROW_HEIGHT = 44
+const MARGIN = 28
+const LABEL_GAP = 12
+const LABEL_WIDTH_BUDGET = 180
+const LABEL_LINE_HEIGHT = 12
 // Ref labels (branch/HEAD/remote-tracking names) render to the LEFT of each
 // node, right-aligned via textAnchor="end". Lane 0 sits at x = LABEL_MARGIN,
 // so labels need their own reserved margin on the left — reusing the plain
 // node MARGIN would clip labels off the left edge of the viewBox (x < 0).
-const LABEL_MARGIN = 120
+const LABEL_MARGIN = 100
 
 function nodeX(lane: number): number {
   return LABEL_MARGIN + lane * LANE_WIDTH
 }
 
-function nodeY(row: number): number {
-  return MARGIN + row * ROW_HEIGHT
+function nodeY(row: number, topOffset: number): number {
+  return topOffset + row * ROW_HEIGHT
 }
 
 function CommitGraph({ repoState }: CommitGraphProps) {
@@ -49,7 +50,6 @@ function CommitGraph({ repoState }: CommitGraphProps) {
 
   const width =
     LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN
-  const height = MARGIN * 2 + layout.rowCount * ROW_HEIGHT
 
   const labelsByCommit = new Map<string, GraphLabel[]>()
   for (const label of layout.labels) {
@@ -61,6 +61,18 @@ function CommitGraph({ repoState }: CommitGraphProps) {
     }
   }
 
+  // The topmost commit's stacked ref labels (HEAD/branch/remote-tracking, one
+  // above the last) climb above its node — pad the top enough that the
+  // highest stacked label doesn't touch the viewBox edge.
+  const topNode = layout.nodes.find((node) => node.row === 0)
+  const topLabelCount = topNode
+    ? (labelsByCommit.get(topNode.commitId)?.length ?? 0)
+    : 0
+  const topOffset =
+    MARGIN + Math.max(0, topLabelCount - 1) * LABEL_LINE_HEIGHT
+
+  const height = topOffset + MARGIN + (layout.rowCount - 1) * ROW_HEIGHT
+
   const nodesById = new Map(layout.nodes.map((node) => [node.commitId, node]))
 
   return (
@@ -69,8 +81,8 @@ function CommitGraph({ repoState }: CommitGraphProps) {
       role="img"
       aria-label="Commit graph"
       viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
+      preserveAspectRatio="xMinYMax meet"
+      style={{ aspectRatio: `${width} / ${height}` }}
     >
       {layout.edges.map((edge) => {
         const child = nodesById.get(edge.childId)!
@@ -80,20 +92,30 @@ function CommitGraph({ repoState }: CommitGraphProps) {
             key={`${edge.childId}-${edge.parentId}`}
             className="commit-graph-edge"
             x1={nodeX(child.lane)}
-            y1={nodeY(child.row)}
+            y1={nodeY(child.row, topOffset)}
             x2={nodeX(parent.lane)}
-            y2={nodeY(parent.row)}
+            y2={nodeY(parent.row, topOffset)}
             stroke={laneColor(parent.lane)}
           />
         )
       })}
       {layout.nodes.map((node) => {
         const x = nodeX(node.lane)
-        const y = nodeY(node.row)
+        const y = nodeY(node.row, topOffset)
         const labels = labelsByCommit.get(node.commitId) ?? []
         return (
           <g key={node.commitId}>
-            <circle cx={x} cy={y} r={NODE_RADIUS} fill={laneColor(node.lane)} />
+            <circle
+              cx={x}
+              cy={y}
+              r={NODE_RADIUS}
+              fill={laneColor(node.lane)}
+              className={
+                node.parents.length > 1
+                  ? 'commit-graph-node commit-graph-node-merge'
+                  : 'commit-graph-node'
+              }
+            />
             <text
               x={x + NODE_RADIUS + LABEL_GAP}
               y={y + 4}
@@ -105,7 +127,7 @@ function CommitGraph({ repoState }: CommitGraphProps) {
               <text
                 key={`${label.kind}-${label.text}`}
                 x={x - NODE_RADIUS - LABEL_GAP}
-                y={y + 4 - index * 14}
+                y={y + 4 - index * LABEL_LINE_HEIGHT}
                 textAnchor="end"
                 className={`commit-graph-label commit-graph-label-${label.kind}`}
                 fill={laneColor(label.lane)}

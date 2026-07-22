@@ -1,0 +1,127 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import ResizablePanels from './ResizablePanels'
+
+function renderPanels(
+  defaultFirstPercent?: number,
+  minFirstPercent?: number,
+  maxFirstPercent?: number,
+) {
+  return render(
+    <ResizablePanels
+      first={<div data-testid="first-content">first</div>}
+      second={<div data-testid="second-content">second</div>}
+      dividerLabel="Resize first and second columns"
+      defaultFirstPercent={defaultFirstPercent}
+      minFirstPercent={minFirstPercent}
+      maxFirstPercent={maxFirstPercent}
+    />,
+  )
+}
+
+describe('ResizablePanels', () => {
+  it('renders both panel contents', () => {
+    renderPanels()
+    expect(screen.getByTestId('first-content')).toBeInTheDocument()
+    expect(screen.getByTestId('second-content')).toBeInTheDocument()
+  })
+
+  it('defaults to an even 50/50 split when no default is given', () => {
+    renderPanels()
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '50%' })
+    expect(columns[1]).toHaveStyle({ width: '50%' })
+  })
+
+  it('starts at a custom default split when given one', () => {
+    renderPanels(70)
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '70%' })
+    expect(columns[1]).toHaveStyle({ width: '30%' })
+  })
+
+  it('resizes both columns when the divider is dragged', () => {
+    const { container } = renderPanels()
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    fireEvent.mouseMove(window, { clientX: 600 })
+    fireEvent.mouseUp(window)
+
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '60%' })
+    expect(columns[1]).toHaveStyle({ width: '40%' })
+  })
+
+  it('clamps the first column at the minimum width when dragged past it', () => {
+    const { container } = renderPanels()
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    fireEvent.mouseMove(window, { clientX: -2000 })
+    fireEvent.mouseUp(window)
+
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '30%' })
+    expect(columns[1]).toHaveStyle({ width: '70%' })
+  })
+
+  it('clamps the second column at the minimum width when dragged past it', () => {
+    const { container } = renderPanels()
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    fireEvent.mouseMove(window, { clientX: 2000 })
+    fireEvent.mouseUp(window)
+
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '70%' })
+    expect(columns[1]).toHaveStyle({ width: '30%' })
+  })
+
+  it('honors a custom minFirstPercent, overriding the default clamp', () => {
+    const { container } = renderPanels(70, 60)
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    fireEvent.mouseMove(window, { clientX: -2000 })
+    fireEvent.mouseUp(window)
+
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '60%' })
+    expect(columns[1]).toHaveStyle({ width: '40%' })
+  })
+
+  it('honors a custom maxFirstPercent, overriding the default clamp', () => {
+    const { container } = renderPanels(50, undefined, 55)
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    fireEvent.mouseMove(window, { clientX: 2000 })
+    fireEvent.mouseUp(window)
+
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ width: '55%' })
+    expect(columns[1]).toHaveStyle({ width: '45%' })
+  })
+})

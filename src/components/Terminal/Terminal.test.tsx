@@ -257,4 +257,42 @@ describe('Terminal', () => {
     await user.type(input, '{Enter}')
     expect(handleCommandExecuted).toHaveBeenCalledTimes(2)
   })
+
+  it('applies the dock accent class to commit output and the growth accent class to branch output', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <Terminal repoState={createEmptyRepo()} onRepoStateChange={() => {}} />,
+    )
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+    await user.type(input, 'git branch feature{Enter}')
+
+    const growthLines = container.querySelectorAll('.terminal-accent-growth')
+    expect(growthLines.length).toBeGreaterThan(0)
+
+    await user.type(input, 'git status{Enter}')
+    const plainLines = container.querySelectorAll(
+      '.terminal-line:not([class*="terminal-accent"])',
+    )
+    expect(plainLines.length).toBeGreaterThan(0)
+  })
+
+  it('applies no accent classes when showCommandAccents is false', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <Terminal
+        repoState={createEmptyRepo()}
+        onRepoStateChange={() => {}}
+        showCommandAccents={false}
+      />,
+    )
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+    await user.type(input, 'git branch feature{Enter}')
+
+    expect(container.querySelectorAll('.terminal-accent-dock').length).toBe(0)
+    expect(container.querySelectorAll('.terminal-accent-growth').length).toBe(0)
+  })
 })

@@ -1,14 +1,21 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import './RootLayout.css'
 
 function RootLayout() {
   const location = useLocation()
 
   return (
-    <div>
-      <header>
-        <Link to="/">Git Learning Game</Link>
+    <div className="root-layout">
+      <header className="root-layout-header">
+        <Link to="/" className="root-layout-title">
+          Git Learning Game
+        </Link>
+        <nav className="root-layout-nav">
+          <Link to="/">Worlds</Link>
+          <Link to="/playground">Playground</Link>
+        </nav>
       </header>
-      <main>
+      <main className="root-layout-main">
         {/* Keyed by pathname so navigating between routes that render the
             same component type (e.g. LessonPage's walkthrough vs. challenge
             routes) always remounts rather than reusing state across pages. */}

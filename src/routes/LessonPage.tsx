@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
+import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
 import { createEmptyRepo } from '../git-engine'
 import type { RepoState } from '../git-engine'
@@ -9,6 +10,7 @@ import type { ConceptLesson } from '../lesson-content'
 import { markLessonComplete } from '../progress'
 import { advanceWalkthrough, validateGoalState } from '../validation'
 import type { ExecuteResult, ParsedCommand } from '../command-parser'
+import './LessonPage.css'
 
 type LessonPhase = 'walkthrough' | 'walkthroughComplete' | 'challenge' | 'complete'
 
@@ -92,45 +94,75 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
   }
 
   return (
-    <section>
-      <h1>{lesson.title}</h1>
-      <p>{lesson.explainer.explainerText}</p>
-      <p>{lesson.explainer.metaphorText}</p>
-      {phase === 'walkthrough' && (
-        <div>
-          <h2>Walkthrough</h2>
-          <p>{lesson.walkthrough[walkthroughStepIndex].narration}</p>
-          {lesson.challenge && (
-            <Link to={`/world/${worldId}/lesson/${lesson.id}/challenge`}>
-              Skip to Challenge
-            </Link>
-          )}
-        </div>
-      )}
-      {phase === 'walkthroughComplete' && lesson.challenge && (
-        <div>
-          <h2>Walkthrough Complete!</h2>
-          <p>{lesson.challenge.walkthroughCompleteText}</p>
-          <button type="button" onClick={handleStartChallenge}>
-            Start Challenge
-          </button>
-        </div>
-      )}
-      {phase === 'challenge' && lesson.challenge && (
-        <div>
-          <h2>Your Challenge</h2>
-          <p>{lesson.challenge.promptText}</p>
-        </div>
-      )}
-      {phase === 'complete' && <h2>Lesson Complete!</h2>}
-      <Terminal
-        key={terminalResetKey}
-        repoState={repoState}
-        onRepoStateChange={setRepoState}
-        onCommandExecuted={handleCommandExecuted}
+    <section className="lesson-page">
+      <ResizablePanels
+        dividerLabel="Resize lesson panel and commit graph columns"
+        defaultFirstPercent={70}
+        minFirstPercent={60}
+        first={
+          <div className="lesson-page-left-group">
+            <header className="lesson-page-header">
+              <h1>{lesson.title}</h1>
+              <p className="lesson-page-goal">{lesson.explainer.metaphorText}</p>
+            </header>
+            <ResizablePanels
+              dividerLabel="Resize lesson content and terminal columns"
+              first={
+                <div className="lesson-page-content">
+                  <p>{lesson.explainer.explainerText}</p>
+                  {phase === 'walkthrough' && (
+                    <div>
+                      <h2>Walkthrough</h2>
+                      <p>
+                        {lesson.walkthrough[walkthroughStepIndex].narration}
+                      </p>
+                      {lesson.challenge && (
+                        <Link
+                          to={`/world/${worldId}/lesson/${lesson.id}/challenge`}
+                        >
+                          Skip to Challenge
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                  {phase === 'walkthroughComplete' && lesson.challenge && (
+                    <div>
+                      <h2>Walkthrough Complete!</h2>
+                      <p>{lesson.challenge.walkthroughCompleteText}</p>
+                      <button type="button" onClick={handleStartChallenge}>
+                        Start Challenge
+                      </button>
+                    </div>
+                  )}
+                  {phase === 'challenge' && lesson.challenge && (
+                    <div>
+                      <h2>Your Challenge</h2>
+                      <p>{lesson.challenge.promptText}</p>
+                    </div>
+                  )}
+                  {phase === 'complete' && <h2>Lesson Complete!</h2>}
+                  <Link to="/">Back to worlds</Link>
+                </div>
+              }
+              second={
+                <div className="lesson-page-terminal">
+                  <Terminal
+                    key={terminalResetKey}
+                    repoState={repoState}
+                    onRepoStateChange={setRepoState}
+                    onCommandExecuted={handleCommandExecuted}
+                  />
+                </div>
+              }
+            />
+          </div>
+        }
+        second={
+          <div className="lesson-page-graph">
+            <CommitGraph repoState={repoState} />
+          </div>
+        }
       />
-      <CommitGraph repoState={repoState} />
-      <Link to="/">Back to worlds</Link>
     </section>
   )
 }

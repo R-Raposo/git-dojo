@@ -145,4 +145,33 @@ describe('CommitGraph', () => {
     // Every node gets its own row now, so all four y-coordinates are unique.
     expect(new Set(centerYs).size).toBe(4)
   })
+
+  it('marks a two-parent commit node as a merge junction', () => {
+    const repo = repoWith({
+      commits: {
+        root: { id: 'root', parents: [], message: 'root', timestamp: 0, tree: {} },
+        a: { id: 'a', parents: ['root'], message: 'a', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['root'], message: 'b', timestamp: 1, tree: {} },
+        merge: {
+          id: 'merge',
+          parents: ['a', 'b'],
+          message: 'merge a into main',
+          timestamp: 2,
+          tree: {},
+        },
+      },
+      branches: { main: 'merge' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const mergeCircle = container.querySelector('circle.commit-graph-node-merge')
+    expect(mergeCircle).not.toBeNull()
+
+    const regularCircles = container.querySelectorAll(
+      'circle.commit-graph-node:not(.commit-graph-node-merge)',
+    )
+    expect(regularCircles).toHaveLength(3)
+  })
 })

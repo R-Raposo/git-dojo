@@ -13,6 +13,7 @@ interface TerminalProps {
   onRepoStateChange: (next: RepoState) => void
   supportedCommands?: ReadonlySet<SupportedCommandName>
   onCommandExecuted?: (command: ParsedCommand, result: ExecuteResult) => void
+  showCommandAccents?: boolean
 }
 
 interface HistoryEntry {
@@ -20,17 +21,43 @@ interface HistoryEntry {
   input: string
   output: string[]
   isError: boolean
+  accentClass: string
 }
 
 const DEFAULT_SUPPORTED_COMMANDS = new Set<SupportedCommandName>(
   SUPPORTED_COMMAND_NAMES,
 )
 
+const DOCK_ACCENT_COMMANDS = new Set<ParsedCommand['type']>([
+  'add',
+  'restore',
+  'commit',
+  'remote',
+  'clone',
+  'fetch',
+  'push',
+  'pull',
+])
+
+const GROWTH_ACCENT_COMMANDS = new Set<ParsedCommand['type']>([
+  'init',
+  'branch',
+  'checkout',
+  'checkout-side',
+])
+
+function accentClassForCommand(commandType: ParsedCommand['type']): string {
+  if (DOCK_ACCENT_COMMANDS.has(commandType)) return 'terminal-accent-dock'
+  if (GROWTH_ACCENT_COMMANDS.has(commandType)) return 'terminal-accent-growth'
+  return ''
+}
+
 function Terminal({
   repoState,
   onRepoStateChange,
   supportedCommands = DEFAULT_SUPPORTED_COMMANDS,
   onCommandExecuted,
+  showCommandAccents = true,
 }: TerminalProps) {
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [inputValue, setInputValue] = useState('')
@@ -39,10 +66,17 @@ function Terminal({
   const [draftInput, setDraftInput] = useState('')
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
+  const historyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     inputRef.current?.focus()
   }, [])
+
+  useEffect(() => {
+    const historyEl = historyRef.current
+    if (!historyEl) return
+    historyEl.scrollTop = historyEl.scrollHeight
+  }, [history])
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,6 +92,7 @@ function Terminal({
           input: trimmed,
           output: [parseResult.error],
           isError: true,
+          accentClass: '',
         },
       ])
       setSubmittedCommands((previous) => [...previous, trimmed])
@@ -75,9 +110,18 @@ function Terminal({
       onRepoStateChange(nextRepoState)
     }
     onCommandExecuted?.(parseResult.command, { repoState: nextRepoState, output })
+    const accentClass = showCommandAccents
+      ? accentClassForCommand(parseResult.command.type)
+      : ''
     setHistory((previous) => [
       ...previous,
-      { id: crypto.randomUUID(), input: trimmed, output, isError: false },
+      {
+        id: crypto.randomUUID(),
+        input: trimmed,
+        output,
+        isError: false,
+        accentClass,
+      },
     ])
     setSubmittedCommands((previous) => [...previous, trimmed])
     setHistoryIndex(null)
@@ -117,7 +161,7 @@ function Terminal({
 
   return (
     <div className="terminal">
-      <div>
+      <div className="terminal-history" ref={historyRef}>
         {history.map((entry) => (
           <div key={entry.id}>
             <div className="terminal-line terminal-prompt">
@@ -127,11 +171,12 @@ function Terminal({
             {entry.output.map((line, index) => (
               <div
                 key={index}
-                className={
-                  entry.isError
-                    ? 'terminal-line terminal-error'
-                    : 'terminal-line'
-                }
+                className={[
+                  'terminal-line',
+                  entry.isError ? 'terminal-error' : entry.accentClass,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 {line}
               </div>

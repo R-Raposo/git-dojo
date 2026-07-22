@@ -1,0 +1,21 @@
+.resizable-panels {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.resizable-panels-column {
+  min-width: 0;
+  overflow: auto;
+}
+
+.resizable-panels-divider {
+  flex: 0 0 6px;
+  cursor: col-resize;
+  background: var(--color-border);
+}
+
+.resizable-panels-divider:hover,
+.resizable-panels-divider:active {
+  background: var(--color-accent-rail);
+}
