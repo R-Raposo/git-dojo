@@ -11,6 +11,8 @@ function WhatIsGitPage() {
 
   useEffect(() => {
     const id = setInterval(() => {
+      // flushSync forces a synchronous commit here so vi.advanceTimersByTime's
+      // fake-timer assertions see the update immediately (see WhatIsGitPage.test.tsx).
       flushSync(() => {
         setFrameIndex(
           (current) => (current + 1) % WHAT_IS_GIT_DEMO_FRAMES.length,

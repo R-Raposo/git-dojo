@@ -5,18 +5,18 @@
 
 ## Summary
 
-A browser-based game that teaches git concepts and commands through short, concept-specific lessons: each command/concept gets its own metaphor, a guided walkthrough, and then an open-ended challenge validated against a target repo state. Targets a wide skill range — complete beginners learning `add`/`commit` through senior devs who use git daily but avoid interactive rebase. This spec covers the MVP: three worlds, ~12 core commands, proving the full lesson loop end-to-end before any advanced-git or narrative/commercial work is considered.
+A browser-based game that teaches git concepts and commands through short, concept-specific lessons: each command/concept gets its own metaphor, a guided walkthrough, and then an open-ended challenge validated against a target repo state. Targets a wide skill range — complete beginners learning `add`/`commit` through senior devs who use git daily but avoid interactive rebase. This spec covers the MVP: three units, ~12 core commands, proving the full lesson loop end-to-end before any advanced-git or narrative/commercial work is considered.
 
 ## Goals
 
 - Teach git *concepts*, not just command syntax — every lesson explains the "why" via a metaphor before the "how."
-- Support learners across the whole skill spectrum by structuring content in progressively harder worlds.
+- Support learners across the whole skill spectrum by structuring content in progressively harder units.
 - Prove a repeatable content format (the "Concept Lesson") that scales to advanced git topics in a future version without architecture changes.
 - Keep the door open to desktop packaging and commercial distribution (Steam/itch.io) later without committing to that work now.
 
 ## Non-Goals (out of scope for this spec)
 
-- Advanced git worlds: rebase (including interactive), reflog, cherry-pick, bisect, stash, reset/revert, submodules, worktrees.
+- Advanced git units: rebase (including interactive), reflog, cherry-pick, bisect, stash, reset/revert, submodules, worktrees.
 - Narrative/RPG framing, characters, plot arcs, points/currency/scoring systems.
 - User accounts, cloud save, multiplayer or social features.
 - Desktop packaging (Tauri/Electron) and Steam/itch.io store integration.
@@ -26,7 +26,7 @@ These are acknowledged future directions; the architecture below avoids decision
 
 ## Audience
 
-Spans complete beginners (never used version control) to experienced developers who use git day-to-day but are uneasy with less-common commands. The MVP's three worlds target the beginner-to-competent range; later worlds (not in this spec) would target the advanced range.
+Spans complete beginners (never used version control) to experienced developers who use git day-to-day but are uneasy with less-common commands. The MVP's three units target the beginner-to-competent range; later units (not in this spec) would target the advanced range.
 
 ## Core Content Unit: The Concept Lesson
 
@@ -37,9 +37,9 @@ Every git concept or command is taught through the same four-beat structure:
 3. **Goal-state challenge** — the player is shown a starting repo state and a target end state (commit graph shape, branch positions, HEAD location, file contents) and must free-type commands to reach it, with no step-by-step hints. A command reference panel is available on demand but not forced.
 4. **Validation** — success is determined by comparing the *final* simulated repo state to the target state (structural, order-independent comparison), not by matching an exact command sequence. Multiple valid solutions pass.
 
-Concept Lessons are grouped into **Worlds** (thematic groupings), which unlock roughly in order. Each lesson gets a completion checkmark. Progression uses light gamification (worlds, levels, checkmarks) — no characters, plot, or currency systems.
+Concept Lessons are grouped into **Units** (thematic groupings), which unlock roughly in order. Each lesson gets a completion checkmark. Progression uses light gamification (units, levels, checkmarks) — no characters, plot, or currency systems.
 
-## MVP Scope: Worlds & Commands
+## MVP Scope: Units & Commands
 
 **World 1 — "Saving Your Work"**
 Commands: `init`, `add`, `commit`, `status`, `log`, `diff`
@@ -53,7 +53,7 @@ Metaphor seeds: branches as parallel timelines; merge as timelines rejoining; co
 Commands: `remote`, `clone`, `push`, `pull`, `fetch`
 Metaphor seeds: remote as a shared mailbox; push/pull as sending/receiving mail; fetch vs. pull distinction taught explicitly as a common point of confusion.
 
-~12 commands, 3 worlds, ~12 Concept Lessons total. This scope exists to prove the full lesson loop (metaphor → walkthrough → challenge → validation) end-to-end before deciding whether/how to build advanced worlds.
+~12 commands, 3 units, ~12 Concept Lessons total. This scope exists to prove the full lesson loop (metaphor → walkthrough → challenge → validation) end-to-end before deciding whether/how to build advanced units.
 
 ## Architecture
 
@@ -72,9 +72,9 @@ Metaphor seeds: remote as a shared mailbox; push/pull as sending/receiving mail;
 - *Guided walkthroughs:* compares each typed command against an expected-step list, with a whitelist of accepted equivalent commands per step.
 - *Goal-state challenges:* structural diff between current engine state and a target-state descriptor (branch → commit mappings, HEAD position, file contents), order-independent.
 
-**Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are defined as structured data (JSON/TS objects) rather than hardcoded per-component, so future worlds are primarily additive content rather than new engine/UI code.
+**Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are defined as structured data (JSON/TS objects) rather than hardcoded per-component, so future units are primarily additive content rather than new engine/UI code.
 
-**Persistence** — browser `localStorage` stores progress (completed lessons, current world). No accounts or backend for MVP; this also keeps a future desktop wrapper simple since `localStorage` behaves the same inside Tauri/Electron.
+**Persistence** — browser `localStorage` stores progress (completed lessons, current unit). No accounts or backend for MVP; this also keeps a future desktop wrapper simple since `localStorage` behaves the same inside Tauri/Electron.
 
 ## Testing Approach
 
@@ -85,6 +85,6 @@ Metaphor seeds: remote as a shared mailbox; push/pull as sending/receiving mail;
 
 ## Open Questions / Future Work
 
-- Whether/how to expand into advanced worlds (rebase, reflog, cherry-pick, bisect, stash, reset/revert) — likely a v2 spec once the MVP loop is validated.
+- Whether/how to expand into advanced units (rebase, reflog, cherry-pick, bisect, stash, reset/revert) — likely a v2 spec once the MVP loop is validated.
 - Desktop packaging approach (Tauri vs. Electron) and Steam/itch.io distribution requirements — deferred until commercialization is pursued.
 - Whether progression should eventually need cross-device sync (would require accounts/backend) — deferred; `localStorage` is sufficient for MVP.

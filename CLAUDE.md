@@ -62,7 +62,7 @@ Check `gh issue list --state open` for the live list before picking up work — 
 
 A browser-based game (React + TypeScript + Vite) that teaches git concepts and commands. Every concept/command is taught through a four-beat "Concept Lesson": metaphor + explainer -> guided walkthrough -> open-ended goal-state challenge -> validation. Targets a wide skill range, from complete beginners to experienced devs uneasy with less-common git commands.
 
-Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Read it before starting implementation work — it defines the four-beat lesson structure, MVP scope (3 worlds / ~12 commands: init/add/commit/status/log/diff, branch/checkout/merge, remote/clone/push/pull/fetch), the architecture split below, and explicit non-goals for this phase (no rebase/reflog/cherry-pick/bisect/stash, no narrative/RPG framing or scoring systems, no accounts/backend, no desktop packaging or Steam/itch.io distribution yet).
+Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Read it before starting implementation work — it defines the four-beat lesson structure, MVP scope (3 units / ~12 commands: init/add/commit/status/log/diff, branch/checkout/merge, remote/clone/push/pull/fetch), the architecture split below, and explicit non-goals for this phase (no rebase/reflog/cherry-pick/bisect/stash, no narrative/RPG framing or scoring systems, no accounts/backend, no desktop packaging or Steam/itch.io distribution yet).
 
 ## Architecture (per the design spec)
 
@@ -70,8 +70,8 @@ Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Re
 - **Command input layer** — a terminal-style UI component parsing a constrained subset of real git syntax (only commands/flags relevant to unlocked lessons) and dispatching to the engine.
 - **Visualization layer** — a single commit-graph component (SVG/Canvas: nodes = commits, edges = parent links, colored branch/HEAD/remote-ref labels) reused across all lessons, re-rendered reactively from engine state. Per-concept metaphor illustrations are separate, smaller UI pieces shown alongside it, not replacing it.
 - **Validation layer** — two checkers: a step-by-step comparator for guided walkthroughs (with a whitelist of accepted equivalent commands per step), and a structural, order-independent goal-state diff for open challenges (compares branch->commit mappings, HEAD position, file contents against a target descriptor).
-- **Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are structured data (JSON/TS objects), not hardcoded per component, so new worlds/concepts are additive content rather than new engine/UI code.
-- **Persistence** — browser `localStorage` only for MVP (completed lessons, current world). No accounts or backend.
+- **Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are structured data (JSON/TS objects), not hardcoded per component, so new units/concepts are additive content rather than new engine/UI code.
+- **Persistence** — browser `localStorage` only for MVP (completed lessons, current unit). No accounts or backend.
 
 ## Work tracking
 

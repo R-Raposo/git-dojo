@@ -5,7 +5,7 @@ import type { RepoState } from '../git-engine'
 import type { TargetStateDescriptor } from '../lesson-content'
 
 describe('validateGoalState', () => {
-  describe('World-1-shaped: single branch, real engine output', () => {
+  describe('Unit-1-shaped: single branch, real engine output', () => {
     function buildInitializedRepo(): RepoState {
       let repo = init(createEmptyRepo())
       repo = { ...repo, workingDirectory: { 'readme.md': 'hello' } }
@@ -67,7 +67,7 @@ describe('validateGoalState', () => {
     })
   })
 
-  describe('World-2-shaped: hand-built multi-branch fixtures', () => {
+  describe('Unit-2-shaped: hand-built multi-branch fixtures', () => {
     function twoBranchRepo(): RepoState {
       const base = createEmptyRepo('main')
       return {
