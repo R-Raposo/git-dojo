@@ -39,7 +39,9 @@ function WorkingDirectoryEditor({ onWriteFile }: WorkingDirectoryEditorProps) {
           onChange={(event) => setContent(event.target.value)}
         />
       </div>
-      <button type="submit">Write file</button>
+      <button type="submit" className="btn btn-secondary">
+        Write file
+      </button>
     </form>
   )
 }

@@ -127,7 +127,11 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
                     <div>
                       <h2>Walkthrough Complete!</h2>
                       <p>{lesson.challenge.walkthroughCompleteText}</p>
-                      <button type="button" onClick={handleStartChallenge}>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleStartChallenge}
+                      >
                         Start Challenge
                       </button>
                     </div>
