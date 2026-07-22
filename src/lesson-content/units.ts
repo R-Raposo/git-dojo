@@ -14,16 +14,16 @@ import { gitPullLesson } from './lessons/gitPullLesson'
 import { gitFetchLesson } from './lessons/gitFetchLesson'
 import type { ConceptLesson } from './types'
 
-export interface World {
+export interface Unit {
   id: string
   title: string
   tagline: string
   lessons: ConceptLesson[]
 }
 
-export const WORLDS: World[] = [
+export const UNITS: Unit[] = [
   {
-    id: 'world-1',
+    id: 'unit-1',
     title: 'Saving Your Work',
     tagline:
       'Turn a folder into a repository and record your first save points.',
@@ -37,14 +37,14 @@ export const WORLDS: World[] = [
     ],
   },
   {
-    id: 'world-2',
+    id: 'unit-2',
     title: 'Branching Out',
     tagline:
       'Work on parallel lines of history and weave them back together.',
     lessons: [gitBranchLesson, gitCheckoutLesson, gitMergeLesson],
   },
   {
-    id: 'world-3',
+    id: 'unit-3',
     title: 'Working With Others',
     tagline: 'Share history through remotes: clone, push, pull, and fetch.',
     lessons: [
@@ -58,14 +58,14 @@ export const WORLDS: World[] = [
 ]
 
 export function deriveLessons(
-  worlds: World[],
+  units: Unit[],
 ): Record<string, ConceptLesson> {
   const lessons: Record<string, ConceptLesson> = {}
-  for (const world of worlds) {
-    for (const lesson of world.lessons) {
-      if (lesson.worldId !== world.id) {
+  for (const unit of units) {
+    for (const lesson of unit.lessons) {
+      if (lesson.unitId !== unit.id) {
         throw new Error(
-          `Lesson "${lesson.id}" declares worldId "${lesson.worldId}" but is listed under world "${world.id}"`,
+          `Lesson "${lesson.id}" declares unitId "${lesson.unitId}" but is listed under unit "${unit.id}"`,
         )
       }
       if (lesson.id in lessons) {
@@ -77,4 +77,4 @@ export function deriveLessons(
   return lessons
 }
 
-export const LESSONS: Record<string, ConceptLesson> = deriveLessons(WORLDS)
+export const LESSONS: Record<string, ConceptLesson> = deriveLessons(UNITS)

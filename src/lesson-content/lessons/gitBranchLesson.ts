@@ -31,7 +31,7 @@ const startingState: RepoState = {
 
 export const gitBranchLesson: ConceptLesson = {
   id: 'git-branch',
-  worldId: 'world-2',
+  unitId: 'unit-2',
   title: 'git branch',
   commandName: 'branch',
   explainer: {

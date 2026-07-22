@@ -3,7 +3,7 @@ import type { ConceptLesson } from '../types'
 
 export const gitInitLesson: ConceptLesson = {
   id: 'git-init',
-  worldId: 'world-1',
+  unitId: 'unit-1',
   title: 'git init',
   commandName: 'init',
   explainer: {
