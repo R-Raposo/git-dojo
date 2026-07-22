@@ -1,0 +1,45 @@
+.app-bg-graph-wrapper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-bg-graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+}
+
+.app-bg-graph-node {
+  fill: var(--color-accent-rail);
+}
+
+.app-bg-graph-edge {
+  stroke: var(--color-accent-rail);
+  stroke-width: 0.2;
+}
+
+/* Tile height is 100 user units; translating by exactly one tile (-50% of
+   the two-tile group's own height) lines the second tile up with the
+   first tile's starting position, so the loop has no visible seam. */
+.app-bg-graph-flow {
+  animation: app-bg-flow 24s linear infinite;
+}
+
+@keyframes app-bg-flow {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bg-graph-flow {
+    animation: none;
+    transform: translateY(-25%);
+  }
+}

@@ -24,6 +24,13 @@
   background: var(--color-surface-dark);
   border-radius: 0.5rem;
   padding: var(--space-4);
+  /* The grid cell stretches to match the copy column's height, but the
+     CommitGraph SVG's own height only ever matches its current frame's
+     content — anchor it to the bottom of the cell so an early, short frame
+     doesn't look pinned to the top with empty space below it. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 @media (max-width: 48rem) {

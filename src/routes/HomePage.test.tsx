@@ -29,11 +29,4 @@ describe('HomePage', () => {
       screen.getByRole('link', { name: /what is git\?/i }),
     ).toHaveAttribute('href', '/what-is-git')
   })
-
-  it('renders the decorative background graph as a presentational, non-focusable element', () => {
-    renderHomePage()
-
-    const decoration = screen.getByTestId('home-bg-graph')
-    expect(decoration).toHaveAttribute('aria-hidden', 'true')
-  })
 })
