@@ -11,6 +11,7 @@ function RootLayout() {
           Git Learning Game
         </Link>
         <nav className="root-layout-nav">
+          <Link to="/what-is-git">What is git?</Link>
           <Link to="/learn">Learning</Link>
           <Link to="/playground">Playground</Link>
         </nav>

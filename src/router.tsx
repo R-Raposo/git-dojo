@@ -4,6 +4,7 @@ import HomePage from './routes/HomePage'
 import UnitListPage from './routes/UnitListPage'
 import LessonPage from './routes/LessonPage'
 import PlaygroundPage from './routes/PlaygroundPage'
+import WhatIsGitPage from './routes/WhatIsGitPage'
 import DevCommitGraphPage from './routes/DevCommitGraphPage'
 
 export const router = createBrowserRouter([
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
         element: <LessonPage startInChallenge />,
       },
       { path: 'playground', element: <PlaygroundPage /> },
+      { path: 'what-is-git', element: <WhatIsGitPage /> },
       ...(import.meta.env.DEV
         ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
         : []),
