@@ -1,4 +1,9 @@
 .app-bg-graph-wrapper {
+  /* Tile height equals the viewport height, so two stacked tiles (200vh of
+     content) always fully cover the visible window while it translates
+     anywhere within one tile height of travel — no gap can appear at any
+     scroll position, on any screen size. */
+  --tile-height: 100vh;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -7,6 +12,10 @@
      content (header, main, Terminal) regardless of DOM order — a negative
      z-index is required to sit behind it instead. */
   z-index: -1;
+}
+
+.app-bg-tile {
+  height: var(--tile-height);
 }
 
 .app-bg-graph {
@@ -25,11 +34,11 @@
   stroke-width: 0.2;
 }
 
-/* Tile height is 100 user units; translating by exactly one tile (-50% of
-   the two-tile group's own height) lines the second tile up with the
-   first tile's starting position, so the loop has no visible seam. */
+/* Translating by exactly one tile height (never a percentage of the
+   element's own box — SVG elements resolve transform percentages
+   inconsistently across browsers) is what keeps the loop seamless. */
 .app-bg-graph-flow {
-  animation: app-bg-flow 24s linear infinite;
+  animation: app-bg-flow 30s linear infinite;
 }
 
 @keyframes app-bg-flow {
@@ -37,13 +46,13 @@
     transform: translateY(0);
   }
   to {
-    transform: translateY(-50%);
+    transform: translateY(calc(-1 * var(--tile-height)));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .app-bg-graph-flow {
     animation: none;
-    transform: translateY(-25%);
+    transform: translateY(calc(-0.5 * var(--tile-height)));
   }
 }

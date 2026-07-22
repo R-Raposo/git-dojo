@@ -7,12 +7,11 @@ interface GraphNode {
 
 // Hand-authored positions (percent of one tile) for a decorative, non-semantic
 // node/edge network — deliberately not a CommitGraph render; rendered site-wide
-// behind every route by RootLayout. The pattern is drawn twice, stacked
-// vertically (tile 2 = tile 1 shifted down by one tile height), so animating
-// a continuous upward translation by exactly one tile height loops seamlessly
-// with no visible seam or reset.
-const TILE_HEIGHT = 100
-
+// behind every route by RootLayout. Two identical, full-viewport-height tiles
+// are stacked and the pair is translated upward by exactly one tile height
+// (100vh) on a loop: since both tiles are pixel-identical, the instant the
+// animation wraps back to its start is visually indistinguishable from where
+// it left off, so the flow never appears to reset.
 const BG_NODES: GraphNode[] = [
   { x: 8, y: 15 },
   { x: 22, y: 40 },
@@ -44,50 +43,49 @@ const BG_EDGES: [number, number][] = [
   [8, 11],
 ]
 
-function renderTile(tileIndex: number) {
-  const yOffset = tileIndex * TILE_HEIGHT
+function renderTile(key: number) {
   return (
-    <g key={tileIndex}>
-      {BG_EDGES.map(([fromIndex, toIndex], index) => {
-        const from = BG_NODES[fromIndex]
-        const to = BG_NODES[toIndex]
-        return (
-          <line
+    <div className="app-bg-tile" key={key}>
+      <svg
+        className="app-bg-graph"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        {BG_EDGES.map(([fromIndex, toIndex], index) => {
+          const from = BG_NODES[fromIndex]
+          const to = BG_NODES[toIndex]
+          return (
+            <line
+              key={index}
+              className="app-bg-graph-edge"
+              x1={from.x}
+              y1={from.y}
+              x2={to.x}
+              y2={to.y}
+            />
+          )
+        })}
+        {BG_NODES.map((node, index) => (
+          <circle
             key={index}
-            className="app-bg-graph-edge"
-            x1={from.x}
-            y1={from.y + yOffset}
-            x2={to.x}
-            y2={to.y + yOffset}
+            className="app-bg-graph-node"
+            cx={node.x}
+            cy={node.y}
+            r={1.4}
           />
-        )
-      })}
-      {BG_NODES.map((node, index) => (
-        <circle
-          key={index}
-          className="app-bg-graph-node"
-          cx={node.x}
-          cy={node.y + yOffset}
-          r={1.4}
-        />
-      ))}
-    </g>
+        ))}
+      </svg>
+    </div>
   )
 }
 
 function AppBackground() {
   return (
     <div className="app-bg-graph-wrapper" data-testid="app-bg-graph" aria-hidden="true">
-      <svg
-        className="app-bg-graph"
-        viewBox={`0 0 100 ${TILE_HEIGHT * 2}`}
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <g className="app-bg-graph-flow">
-          {renderTile(0)}
-          {renderTile(1)}
-        </g>
-      </svg>
+      <div className="app-bg-graph-flow">
+        {renderTile(0)}
+        {renderTile(1)}
+      </div>
     </div>
   )
 }
