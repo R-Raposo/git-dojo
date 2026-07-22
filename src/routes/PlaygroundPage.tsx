@@ -29,7 +29,11 @@ function PlaygroundPage() {
         Sandbox: type git commands below and inspect the resulting repo
         state. Nothing here is persisted.
       </p>
-      <button type="button" className="playground-reset-button" onClick={handleReset}>
+      <button
+        type="button"
+        className="btn btn-secondary playground-reset-button"
+        onClick={handleReset}
+      >
         Reset
       </button>
       <div className="playground-editor">

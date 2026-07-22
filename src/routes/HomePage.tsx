@@ -8,10 +8,10 @@ function HomePage() {
         <h1>Git Learning Game</h1>
         <p className="home-tagline">Learn git by actually using it.</p>
         <div className="home-cta-group">
-          <Link to="/learn" className="home-cta-primary">
+          <Link to="/learn" className="btn btn-primary">
             Start Learning
           </Link>
-          <Link to="/what-is-git" className="home-cta-secondary">
+          <Link to="/what-is-git" className="btn btn-secondary">
             What is git?
           </Link>
         </div>

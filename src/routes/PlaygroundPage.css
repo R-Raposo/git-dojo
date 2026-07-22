@@ -8,13 +8,6 @@
 
 .playground-reset-button {
   align-self: flex-start;
-  font-family: var(--font-ui);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
 }
 
 .playground-editor {
