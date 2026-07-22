@@ -10,10 +10,10 @@ export const router = createBrowserRouter([
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <UnitListPage /> },
-      { path: 'world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      { path: 'learn', element: <UnitListPage /> },
+      { path: 'learn/:lessonId', element: <LessonPage /> },
       {
-        path: 'world/:worldId/lesson/:lessonId/challenge',
+        path: 'learn/:lessonId/challenge',
         element: <LessonPage startInChallenge />,
       },
       { path: 'playground', element: <PlaygroundPage /> },

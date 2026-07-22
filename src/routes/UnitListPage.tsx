@@ -29,7 +29,7 @@ function UnitListPage() {
                     }
                   >
                     <Link
-                      to={`/world/${unit.id}/lesson/${lesson.id}`}
+                      to={`/learn/${lesson.id}`}
                       className="unit-lesson-link"
                     >
                       <span className="unit-lesson-badge" aria-hidden="true">

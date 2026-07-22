@@ -28,7 +28,7 @@ function renderUnitList() {
   const router = createMemoryRouter(
     [
       { path: '/', element: <UnitListPage /> },
-      { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      { path: '/learn/:lessonId', element: <LessonPage /> },
       { path: '/playground', element: <PlaygroundPage /> },
     ],
     { initialEntries: ['/'] },
@@ -117,7 +117,7 @@ describe('UnitListPage', () => {
 
     expect(
       screen.getByRole('link', { name: /test branch lesson/i }),
-    ).toHaveAttribute('href', '/world/unit-2/lesson/test-branch-lesson')
+    ).toHaveAttribute('href', '/learn/test-branch-lesson')
   })
 
   it('renders a dev-labeled link to the playground', () => {
