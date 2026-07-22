@@ -3,6 +3,10 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  /* Positioned elements with z-index:auto still paint above normal in-flow
+     content (header, main, Terminal) regardless of DOM order — a negative
+     z-index is required to sit behind it instead. */
+  z-index: -1;
 }
 
 .app-bg-graph {
