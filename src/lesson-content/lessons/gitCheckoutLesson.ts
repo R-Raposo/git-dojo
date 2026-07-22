@@ -48,7 +48,7 @@ const challengeStartingState: RepoState = {
 
 export const gitCheckoutLesson: ConceptLesson = {
   id: 'git-checkout',
-  worldId: 'world-2',
+  unitId: 'unit-2',
   title: 'git checkout / git switch',
   commandName: 'checkout',
   explainer: {

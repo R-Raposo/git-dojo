@@ -72,7 +72,7 @@ const challengeStartingState: RepoState = {
 
 export const gitCloneLesson: ConceptLesson = {
   id: 'git-clone',
-  worldId: 'world-3',
+  unitId: 'unit-3',
   title: 'git clone',
   commandName: 'clone',
   explainer: {

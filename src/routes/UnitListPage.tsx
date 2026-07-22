@@ -1,41 +1,41 @@
 import { Link } from 'react-router-dom'
-import { WORLDS } from '../lesson-content'
+import { UNITS } from '../lesson-content'
 import { getProgress } from '../progress'
-import './WorldListPage.css'
+import './UnitListPage.css'
 
-function WorldListPage() {
+function UnitListPage() {
   const completedLessonIds = getProgress().completedLessonIds
 
   return (
-    <section className="world-list-page">
-      <h1>Worlds</h1>
-      {WORLDS.map((world) => (
-        <section key={world.id} className="world-card">
-          <h2>{world.title}</h2>
-          <p>{world.tagline}</p>
-          {world.lessons.length === 0 ? (
+    <section className="unit-list-page">
+      <h1>Units</h1>
+      {UNITS.map((unit) => (
+        <section key={unit.id} className="unit-card">
+          <h2>{unit.title}</h2>
+          <p>{unit.tagline}</p>
+          {unit.lessons.length === 0 ? (
             <p>No lessons yet.</p>
           ) : (
-            <ul className="world-card-lessons">
-              {world.lessons.map((lesson, index) => {
+            <ul className="unit-card-lessons">
+              {unit.lessons.map((lesson, index) => {
                 const completed = completedLessonIds.includes(lesson.id)
                 return (
                   <li
                     key={lesson.id}
                     className={
                       completed
-                        ? 'world-lesson world-lesson-completed'
-                        : 'world-lesson'
+                        ? 'unit-lesson unit-lesson-completed'
+                        : 'unit-lesson'
                     }
                   >
                     <Link
-                      to={`/world/${world.id}/lesson/${lesson.id}`}
-                      className="world-lesson-link"
+                      to={`/learn/${lesson.id}`}
+                      className="unit-lesson-link"
                     >
-                      <span className="world-lesson-badge" aria-hidden="true">
+                      <span className="unit-lesson-badge" aria-hidden="true">
                         {completed ? '✓' : index + 1}
                       </span>
-                      <span className="world-lesson-title">
+                      <span className="unit-lesson-title">
                         {lesson.title}
                       </span>
                     </Link>
@@ -49,11 +49,11 @@ function WorldListPage() {
           )}
         </section>
       ))}
-      <p className="world-list-dev-link">
+      <p className="unit-list-dev-link">
         <Link to="/playground">Playground (dev)</Link>
       </p>
       {import.meta.env.DEV && (
-        <p className="world-list-dev-link">
+        <p className="unit-list-dev-link">
           <Link to="/dev/commit-graph">Commit Graph Gallery (dev)</Link>
         </p>
       )}
@@ -61,4 +61,4 @@ function WorldListPage() {
   )
 }
 
-export default WorldListPage
+export default UnitListPage

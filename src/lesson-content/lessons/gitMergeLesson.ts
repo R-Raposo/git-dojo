@@ -98,7 +98,7 @@ const challengeStartingState: RepoState = {
 
 export const gitMergeLesson: ConceptLesson = {
   id: 'git-merge',
-  worldId: 'world-2',
+  unitId: 'unit-2',
   title: 'git merge',
   commandName: 'merge',
   explainer: {

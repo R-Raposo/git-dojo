@@ -38,6 +38,8 @@ Issue #32 (explicit walkthrough -> challenge transition) is also closed: `Lesson
 
 Issue #36 (git-remote lesson's challenge required untaught commands) is also closed, via the scoped-down-challenge direction: `TargetStateDescriptor` (`src/lesson-content/types.ts`) gained an optional `remotes?: string[]` field, checked by `validateGoalState` as existence-only (a named remote must exist in `repoState.remotes`; its contents are never inspected). `gitRemoteLesson.ts`'s challenge now targets `remotes: ['origin']` instead of requiring the local `main` tip to match the remote's tree, and its `startingState` no longer pre-registers `origin` — so the challenge is solvable with just `git remote add origin <url>`, the same command taught in this lesson's own walkthrough, with no forward reference to `clone`/`fetch`/`pull`. This also fixed the prompt/starting-state inconsistency #36 flagged: "register it as origin" now matches a starting state where it isn't already registered.
 
+Issue #43 (site IA restructure) is also closed, along with issue #39 (`currentWorldId`'s fate): the "world" content concept is renamed to "unit" throughout the codebase (`src/lesson-content/units.ts`, `Unit` type, `UNITS`/`LESSONS` registry, `ConceptLesson.unitId`, `unit-1`/`unit-2`/`unit-3` ids) — note this is a code/content rename only, not a rename of the GitHub milestones ("World 1: Saving Your Work", etc.), which keep their existing names. Lesson routing is flattened to `/learn/:lessonId` (+ `/learn/:lessonId/challenge`), resolved purely by lesson id with no unit segment in the URL; `WorldListPage` is renamed `UnitListPage` and moved from `/` to `/learn`. `/` is now a real home page (`HomePage`, a static hero with a decorative animated background graph, `prefers-reduced-motion`-aware) and a new `/what-is-git` page (`WhatIsGitPage`) pairs static explainer copy with an auto-playing `CommitGraph` demo driven by a small hand-authored fixture sequence local to the page. `RootLayout`'s nav now covers all four top-level routes. `ProgressState.currentWorldId`/`setCurrentWorld` are deleted (not renamed) from `src/progress/`, since no consumer for "current unit" tracking exists in this design — resolving #39 by deletion.
+
 See `README.md` for setup and the full command list.
 
 ## Current known gaps (open GitHub issues, as of 2026-07-21)
@@ -60,7 +62,7 @@ Check `gh issue list --state open` for the live list before picking up work — 
 
 A browser-based game (React + TypeScript + Vite) that teaches git concepts and commands. Every concept/command is taught through a four-beat "Concept Lesson": metaphor + explainer -> guided walkthrough -> open-ended goal-state challenge -> validation. Targets a wide skill range, from complete beginners to experienced devs uneasy with less-common git commands.
 
-Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Read it before starting implementation work — it defines the four-beat lesson structure, MVP scope (3 worlds / ~12 commands: init/add/commit/status/log/diff, branch/checkout/merge, remote/clone/push/pull/fetch), the architecture split below, and explicit non-goals for this phase (no rebase/reflog/cherry-pick/bisect/stash, no narrative/RPG framing or scoring systems, no accounts/backend, no desktop packaging or Steam/itch.io distribution yet).
+Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Read it before starting implementation work — it defines the four-beat lesson structure, MVP scope (3 units / ~12 commands: init/add/commit/status/log/diff, branch/checkout/merge, remote/clone/push/pull/fetch), the architecture split below, and explicit non-goals for this phase (no rebase/reflog/cherry-pick/bisect/stash, no narrative/RPG framing or scoring systems, no accounts/backend, no desktop packaging or Steam/itch.io distribution yet).
 
 ## Architecture (per the design spec)
 
@@ -68,8 +70,8 @@ Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Re
 - **Command input layer** — a terminal-style UI component parsing a constrained subset of real git syntax (only commands/flags relevant to unlocked lessons) and dispatching to the engine.
 - **Visualization layer** — a single commit-graph component (SVG/Canvas: nodes = commits, edges = parent links, colored branch/HEAD/remote-ref labels) reused across all lessons, re-rendered reactively from engine state. Per-concept metaphor illustrations are separate, smaller UI pieces shown alongside it, not replacing it.
 - **Validation layer** — two checkers: a step-by-step comparator for guided walkthroughs (with a whitelist of accepted equivalent commands per step), and a structural, order-independent goal-state diff for open challenges (compares branch->commit mappings, HEAD position, file contents against a target descriptor).
-- **Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are structured data (JSON/TS objects), not hardcoded per component, so new worlds/concepts are additive content rather than new engine/UI code.
-- **Persistence** — browser `localStorage` only for MVP (completed lessons, current world). No accounts or backend.
+- **Content data** — lessons, metaphors, walkthrough steps, and challenge goal-states are structured data (JSON/TS objects), not hardcoded per component, so new units/concepts are additive content rather than new engine/UI code.
+- **Persistence** — browser `localStorage` only for MVP (completed lessons, current unit). No accounts or backend.
 
 ## Work tracking
 

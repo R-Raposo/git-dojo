@@ -21,7 +21,7 @@ const challengeLessonChallenge: GoalStateChallenge = {
 
 const challengeLesson: ConceptLesson = {
   id: 'test-lesson-with-challenge',
-  worldId: 'world-1',
+  unitId: 'unit-1',
   title: 'Test Lesson With Challenge',
   commandName: 'init',
   explainer: {
@@ -40,7 +40,7 @@ const challengeLesson: ConceptLesson = {
 
 const commitStepLesson: ConceptLesson = {
   id: 'test-lesson-commit-step',
-  worldId: 'world-1',
+  unitId: 'unit-1',
   title: 'Test Lesson With A Commit Step',
   commandName: 'commit',
   explainer: {
@@ -81,15 +81,15 @@ function renderLessonPage(lessonId: string) {
       {
         element: <TestLayout />,
         children: [
-          { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+          { path: '/learn/:lessonId', element: <LessonPage /> },
           {
-            path: '/world/:worldId/lesson/:lessonId/challenge',
+            path: '/learn/:lessonId/challenge',
             element: <LessonPage startInChallenge />,
           },
         ],
       },
     ],
-    { initialEntries: [`/world/world-1/lesson/${lessonId}`] },
+    { initialEntries: [`/learn/${lessonId}`] },
   )
   render(<RouterProvider router={router} />)
 }
@@ -100,15 +100,15 @@ function renderLessonChallengePage(lessonId: string) {
       {
         element: <TestLayout />,
         children: [
-          { path: '/world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+          { path: '/learn/:lessonId', element: <LessonPage /> },
           {
-            path: '/world/:worldId/lesson/:lessonId/challenge',
+            path: '/learn/:lessonId/challenge',
             element: <LessonPage startInChallenge />,
           },
         ],
       },
     ],
-    { initialEntries: [`/world/world-1/lesson/${lessonId}/challenge`] },
+    { initialEntries: [`/learn/${lessonId}/challenge`] },
   )
   render(<RouterProvider router={router} />)
 }
@@ -119,7 +119,7 @@ describe('LessonPage', () => {
 
     expect(screen.getByText(/lesson not found/i)).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: /back to worlds/i }),
+      screen.getByRole('link', { name: /back to units/i }),
     ).toBeInTheDocument()
   })
 
@@ -254,7 +254,7 @@ describe('LessonPage', () => {
       const skipLink = screen.getByRole('link', { name: /skip to challenge/i })
       expect(skipLink).toHaveAttribute(
         'href',
-        `/world/${challengeLesson.worldId}/lesson/${challengeLesson.id}/challenge`,
+        `/learn/${challengeLesson.id}/challenge`,
       )
     })
 
@@ -323,7 +323,7 @@ describe('LessonPage', () => {
         screen.getByText(/no challenge for this lesson/i),
       ).toBeInTheDocument()
       expect(
-        screen.getByRole('link', { name: /back to worlds/i }),
+        screen.getByRole('link', { name: /back to units/i }),
       ).toBeInTheDocument()
       expect(
         screen.queryByRole('heading', { name: /your challenge/i }),

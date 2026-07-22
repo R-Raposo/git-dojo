@@ -91,7 +91,7 @@ describe('validateWalkthroughStep: restore', () => {
   })
 })
 
-describe('validateWalkthroughStep: world-2 commands', () => {
+describe('validateWalkthroughStep: unit-2 commands', () => {
   it('matches branch/checkout/merge commands on their fields', () => {
     expect(
       validateWalkthroughStep(

@@ -1,0 +1,52 @@
+.home-page {
+  position: relative;
+  min-height: calc(100vh - var(--layout-header-height) - var(--space-6) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.home-hero {
+  position: relative;
+  text-align: center;
+  max-width: 32rem;
+  padding: var(--space-8);
+}
+
+.home-hero h1 {
+  font-family: var(--font-ui);
+  font-size: 2rem;
+  margin-bottom: var(--space-3);
+}
+
+.home-tagline {
+  color: var(--color-text-muted);
+  font-size: 1.125rem;
+  margin-bottom: var(--space-6);
+}
+
+.home-cta-group {
+  display: flex;
+  gap: var(--space-4);
+  justify-content: center;
+}
+
+.home-cta-primary,
+.home-cta-secondary {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-decoration: none;
+  padding: var(--space-3) var(--space-6);
+  border-radius: 0.5rem;
+}
+
+.home-cta-primary {
+  background: var(--color-accent-growth);
+  color: var(--color-surface);
+}
+
+.home-cta-secondary {
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}

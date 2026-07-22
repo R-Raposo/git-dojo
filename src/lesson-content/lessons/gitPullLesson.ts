@@ -89,7 +89,7 @@ const challengeStartingState: RepoState = {
 
 export const gitPullLesson: ConceptLesson = {
   id: 'git-pull',
-  worldId: 'world-3',
+  unitId: 'unit-3',
   title: 'git pull',
   commandName: 'pull',
   explainer: {

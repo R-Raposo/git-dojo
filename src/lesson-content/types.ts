@@ -3,7 +3,7 @@ import type { RepoState } from '../git-engine'
 
 export interface ConceptLesson {
   id: string
-  worldId: string
+  unitId: string
   title: string
   commandName: SupportedCommandName
   explainer: LessonExplainer

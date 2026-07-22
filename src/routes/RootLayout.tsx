@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import AppBackground from '../components/AppBackground/AppBackground'
 import './RootLayout.css'
 
 function RootLayout() {
@@ -6,12 +7,14 @@ function RootLayout() {
 
   return (
     <div className="root-layout">
+      <AppBackground />
       <header className="root-layout-header">
         <Link to="/" className="root-layout-title">
           Git Learning Game
         </Link>
         <nav className="root-layout-nav">
-          <Link to="/">Worlds</Link>
+          <Link to="/what-is-git">What is git?</Link>
+          <Link to="/learn">Learning</Link>
           <Link to="/playground">Playground</Link>
         </nav>
       </header>

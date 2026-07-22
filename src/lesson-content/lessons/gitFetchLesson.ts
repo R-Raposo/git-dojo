@@ -70,7 +70,7 @@ const challengeStartingState: RepoState = {
 
 export const gitFetchLesson: ConceptLesson = {
   id: 'git-fetch',
-  worldId: 'world-3',
+  unitId: 'unit-3',
   title: 'git fetch',
   commandName: 'fetch',
   explainer: {

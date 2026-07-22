@@ -8,7 +8,7 @@ const challengeStartingState: RepoState = createEmptyRepo()
 
 export const gitRemoteLesson: ConceptLesson = {
   id: 'git-remote',
-  worldId: 'world-3',
+  unitId: 'unit-3',
   title: 'git remote',
   commandName: 'remote',
   explainer: {

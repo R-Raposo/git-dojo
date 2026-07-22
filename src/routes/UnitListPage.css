@@ -1,9 +1,9 @@
-.world-list-page {
+.unit-list-page {
   max-width: 48rem;
   margin: 0 auto;
 }
 
-.world-card {
+.unit-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
@@ -12,7 +12,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-.world-card-lessons {
+.unit-card-lessons {
   list-style: none;
   padding: 0;
   margin: var(--space-4) 0 0;
@@ -21,7 +21,7 @@
   gap: var(--space-3);
 }
 
-.world-lesson {
+.unit-lesson {
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   transition:
@@ -30,13 +30,13 @@
     border-color 0.12s ease;
 }
 
-.world-lesson:hover {
+.unit-lesson:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
   border-color: var(--color-accent-rail);
 }
 
-.world-lesson-link {
+.unit-lesson-link {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -45,7 +45,7 @@
   text-decoration: none;
 }
 
-.world-lesson-badge {
+.unit-lesson-badge {
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -60,22 +60,22 @@
   font-weight: 700;
 }
 
-.world-lesson-title {
+.unit-lesson-title {
   font-family: var(--font-ui);
   font-weight: 600;
 }
 
-.world-lesson-completed {
+.unit-lesson-completed {
   border-color: var(--color-accent-growth);
   background: color-mix(in srgb, var(--color-accent-growth) 8%, var(--color-surface));
 }
 
-.world-lesson-completed .world-lesson-badge {
+.unit-lesson-completed .unit-lesson-badge {
   border-color: var(--color-accent-growth);
   color: var(--color-accent-growth);
 }
 
-.world-list-dev-link {
+.unit-list-dev-link {
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }

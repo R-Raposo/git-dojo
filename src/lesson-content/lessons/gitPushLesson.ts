@@ -70,7 +70,7 @@ const challengeStartingState: RepoState = {
 
 export const gitPushLesson: ConceptLesson = {
   id: 'git-push',
-  worldId: 'world-3',
+  unitId: 'unit-3',
   title: 'git push',
   commandName: 'push',
   explainer: {

@@ -1,8 +1,10 @@
 import { createBrowserRouter } from 'react-router-dom'
 import RootLayout from './routes/RootLayout'
-import WorldListPage from './routes/WorldListPage'
+import HomePage from './routes/HomePage'
+import UnitListPage from './routes/UnitListPage'
 import LessonPage from './routes/LessonPage'
 import PlaygroundPage from './routes/PlaygroundPage'
+import WhatIsGitPage from './routes/WhatIsGitPage'
 import DevCommitGraphPage from './routes/DevCommitGraphPage'
 
 export const router = createBrowserRouter([
@@ -10,13 +12,15 @@ export const router = createBrowserRouter([
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <WorldListPage /> },
-      { path: 'world/:worldId/lesson/:lessonId', element: <LessonPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'learn', element: <UnitListPage /> },
+      { path: 'learn/:lessonId', element: <LessonPage /> },
       {
-        path: 'world/:worldId/lesson/:lessonId/challenge',
+        path: 'learn/:lessonId/challenge',
         element: <LessonPage startInChallenge />,
       },
       { path: 'playground', element: <PlaygroundPage /> },
+      { path: 'what-is-git', element: <WhatIsGitPage /> },
       ...(import.meta.env.DEV
         ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
         : []),
