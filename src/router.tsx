@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import RootLayout from './routes/RootLayout'
-import WorldListPage from './routes/WorldListPage'
+import UnitListPage from './routes/UnitListPage'
 import LessonPage from './routes/LessonPage'
 import PlaygroundPage from './routes/PlaygroundPage'
 import DevCommitGraphPage from './routes/DevCommitGraphPage'
@@ -10,7 +10,7 @@ export const router = createBrowserRouter([
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <WorldListPage /> },
+      { index: true, element: <UnitListPage /> },
       { path: 'world/:worldId/lesson/:lessonId', element: <LessonPage /> },
       {
         path: 'world/:worldId/lesson/:lessonId/challenge',
