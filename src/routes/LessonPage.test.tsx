@@ -189,6 +189,27 @@ describe('LessonPage', () => {
     expect(getProgress().completedLessonIds).toContain(challengeLesson.id)
   })
 
+  it('resets the FileExplorer, in lockstep with the Terminal, when the player starts the challenge', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(challengeLesson.id)
+
+    // Open the "new file" create input in the walkthrough phase's FileExplorer.
+    await user.click(screen.getByRole('button', { name: '+ File' }))
+    expect(screen.getByLabelText(/new file name/i)).toBeInTheDocument()
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+
+    const startChallengeButton = screen.getByRole('button', {
+      name: /start challenge/i,
+    })
+    await user.click(startChallengeButton)
+
+    // The FileExplorer should have remounted fresh: the still-open create
+    // input from the walkthrough must not have survived the transition.
+    expect(screen.queryByLabelText(/new file name/i)).not.toBeInTheDocument()
+  })
+
   it('stays on the same walkthrough step after a non-matching command, but still runs it against the engine', async () => {
     const user = userEvent.setup()
     renderLessonPage(gitInitLesson.id)

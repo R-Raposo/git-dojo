@@ -102,6 +102,12 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
   function handleEntryKeyDown(event: React.KeyboardEvent, entry: FileExplorerEntry) {
     if (event.key === 'F2') {
       startRename(entry.path, entry.isFolder, entry.name)
+    } else if (event.key === 'Enter') {
+      if (entry.isFolder) {
+        navigateTo(entry.path)
+      } else {
+        openEditor(entry.path)
+      }
     }
   }
 

@@ -67,6 +67,38 @@ describe('FileExplorer navigation and listing', () => {
     expect(screen.getByRole('button', { name: 'src' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'index.ts' })).not.toBeInTheDocument()
   })
+
+  it('navigates into a folder via Enter on a focused entry', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'src/index.ts': 'code' }}
+        onWorkingDirectoryChange={() => {}}
+      />,
+    )
+
+    const folderEntry = screen.getByRole('button', { name: 'src' })
+    folderEntry.focus()
+    await user.keyboard('{Enter}')
+
+    expect(screen.getByRole('button', { name: 'index.ts' })).toBeInTheDocument()
+  })
+
+  it('opens the content editor via Enter on a focused file entry', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'readme.md': 'hi' }}
+        onWorkingDirectoryChange={() => {}}
+      />,
+    )
+
+    const fileEntry = screen.getByRole('button', { name: 'readme.md' })
+    fileEntry.focus()
+    await user.keyboard('{Enter}')
+
+    expect(screen.getByLabelText('Editing readme.md')).toBeInTheDocument()
+  })
 })
 
 describe('FileExplorer create', () => {

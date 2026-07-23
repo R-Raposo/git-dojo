@@ -159,6 +159,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
                     defaultFirstPercent={35}
                     first={
                       <FileExplorer
+                        key={terminalResetKey}
                         workingDirectory={repoState.workingDirectory}
                         onWorkingDirectoryChange={handleWorkingDirectoryChange}
                       />
