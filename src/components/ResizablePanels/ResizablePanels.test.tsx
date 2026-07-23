@@ -125,3 +125,56 @@ describe('ResizablePanels', () => {
     expect(columns[1]).toHaveStyle({ width: '45%' })
   })
 })
+
+describe('vertical orientation', () => {
+  it('sizes columns by height instead of width', () => {
+    render(
+      <ResizablePanels
+        orientation="vertical"
+        first={<div data-testid="first-content">first</div>}
+        second={<div data-testid="second-content">second</div>}
+        dividerLabel="Resize top and bottom rows"
+      />,
+    )
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ height: '50%' })
+    expect(columns[1]).toHaveStyle({ height: '50%' })
+  })
+
+  it('exposes aria-orientation="horizontal" on the divider', () => {
+    render(
+      <ResizablePanels
+        orientation="vertical"
+        first={<div>first</div>}
+        second={<div>second</div>}
+        dividerLabel="Resize top and bottom rows"
+      />,
+    )
+    expect(screen.getByLabelText('Resize top and bottom rows')).toHaveAttribute(
+      'aria-orientation',
+      'horizontal',
+    )
+  })
+
+  it('resizes both rows when the divider is dragged vertically', () => {
+    const { container } = render(
+      <ResizablePanels
+        orientation="vertical"
+        first={<div>first</div>}
+        second={<div>second</div>}
+        dividerLabel="Resize top and bottom rows"
+      />,
+    )
+    const containerEl = container.querySelector('.resizable-panels') as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ height: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize top and bottom rows')
+    fireEvent.mouseDown(divider, { clientY: 500 })
+    fireEvent.mouseMove(window, { clientY: 600 })
+    fireEvent.mouseUp(window)
+
+    const columns = screen.getAllByTestId('resizable-panels-column')
+    expect(columns[0]).toHaveStyle({ height: '60%' })
+    expect(columns[1]).toHaveStyle({ height: '40%' })
+  })
+})

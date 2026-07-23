@@ -6,6 +6,7 @@ interface ResizablePanelsProps {
   first: ReactNode
   second: ReactNode
   dividerLabel: string
+  orientation?: 'horizontal' | 'vertical'
   defaultFirstPercent?: number
   minFirstPercent?: number
   maxFirstPercent?: number
@@ -18,22 +19,26 @@ function ResizablePanels({
   first,
   second,
   dividerLabel,
+  orientation = 'horizontal',
   defaultFirstPercent = DEFAULT_FIRST_PERCENT,
   minFirstPercent = MIN_PERCENT,
   maxFirstPercent = 100 - MIN_PERCENT,
 }: ResizablePanelsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [firstPercent, setFirstPercent] = useState(defaultFirstPercent)
+  const isVertical = orientation === 'vertical'
 
   function startDrag(startEvent: React.MouseEvent) {
     const containerEl = containerRef.current
     if (!containerEl) return
-    const containerWidth = containerEl.getBoundingClientRect().width
-    const startX = startEvent.clientX
+    const rect = containerEl.getBoundingClientRect()
+    const containerSize = isVertical ? rect.height : rect.width
+    const startPos = isVertical ? startEvent.clientY : startEvent.clientX
     const startFirst = firstPercent
 
     function handleMove(moveEvent: MouseEvent) {
-      const deltaPercent = ((moveEvent.clientX - startX) / containerWidth) * 100
+      const pos = isVertical ? moveEvent.clientY : moveEvent.clientX
+      const deltaPercent = ((pos - startPos) / containerSize) * 100
       setFirstPercent(
         Math.min(
           maxFirstPercent,
@@ -52,27 +57,33 @@ function ResizablePanels({
   }
 
   const secondPercent = 100 - firstPercent
+  const sizeProperty = isVertical ? 'height' : 'width'
 
   return (
-    <div ref={containerRef} className="resizable-panels">
+    <div
+      ref={containerRef}
+      className={
+        isVertical ? 'resizable-panels resizable-panels-vertical' : 'resizable-panels'
+      }
+    >
       <div
         data-testid="resizable-panels-column"
         className="resizable-panels-column"
-        style={{ width: `${firstPercent}%` }}
+        style={{ [sizeProperty]: `${firstPercent}%` }}
       >
         {first}
       </div>
       <div
         className="resizable-panels-divider"
         role="separator"
-        aria-orientation="vertical"
+        aria-orientation={isVertical ? 'horizontal' : 'vertical'}
         aria-label={dividerLabel}
         onMouseDown={startDrag}
       />
       <div
         data-testid="resizable-panels-column"
         className="resizable-panels-column"
-        style={{ width: `${secondPercent}%` }}
+        style={{ [sizeProperty]: `${secondPercent}%` }}
       >
         {second}
       </div>

@@ -19,3 +19,11 @@
 .resizable-panels-divider:active {
   background: var(--color-accent-rail);
 }
+
+.resizable-panels-vertical {
+  flex-direction: column;
+}
+
+.resizable-panels-vertical > .resizable-panels-divider {
+  cursor: row-resize;
+}
