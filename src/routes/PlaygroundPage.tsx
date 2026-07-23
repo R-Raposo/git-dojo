@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
+import FileExplorer from '../components/FileExplorer/FileExplorer'
 import Terminal from '../components/Terminal/Terminal'
-import WorkingDirectoryEditor from '../components/WorkingDirectoryEditor/WorkingDirectoryEditor'
 import { createEmptyRepo } from '../git-engine'
-import type { RepoState } from '../git-engine'
+import type { FileTree, RepoState } from '../git-engine'
 import './PlaygroundPage.css'
 
 function PlaygroundPage() {
@@ -15,11 +15,8 @@ function PlaygroundPage() {
     setResetCount((count) => count + 1)
   }
 
-  function handleWriteFile(path: string, content: string) {
-    setRepoState((previous) => ({
-      ...previous,
-      workingDirectory: { ...previous.workingDirectory, [path]: content },
-    }))
+  function handleWorkingDirectoryChange(next: FileTree) {
+    setRepoState((previous) => ({ ...previous, workingDirectory: next }))
   }
 
   return (
@@ -36,10 +33,11 @@ function PlaygroundPage() {
       >
         Reset
       </button>
-      <div className="playground-editor">
-        <WorkingDirectoryEditor
-          key={`editor-${resetCount}`}
-          onWriteFile={handleWriteFile}
+      <div className="playground-explorer">
+        <FileExplorer
+          key={`explorer-${resetCount}`}
+          workingDirectory={repoState.workingDirectory}
+          onWorkingDirectoryChange={handleWorkingDirectoryChange}
         />
       </div>
       <div className="playground-workspace">

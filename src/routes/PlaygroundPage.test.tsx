@@ -3,6 +3,20 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import PlaygroundPage from './PlaygroundPage'
 
+async function writeFileViaExplorer(
+  user: ReturnType<typeof userEvent.setup>,
+  path: string,
+  content: string,
+) {
+  await user.click(screen.getByRole('button', { name: '+ File' }))
+  await user.type(screen.getByLabelText(/new file name/i), `${path}{Enter}`)
+  await user.click(screen.getByRole('button', { name: path }))
+  await user.click(screen.getByRole('button', { name: 'Edit' }))
+  const editor = screen.getByLabelText(`Editing ${path}`)
+  await user.type(editor, content)
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+}
+
 describe('PlaygroundPage', () => {
   it('renders the Terminal input and a state-inspector panel showing the empty repo', () => {
     render(<PlaygroundPage />)
@@ -24,9 +38,7 @@ describe('PlaygroundPage', () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    await user.type(screen.getByLabelText(/file path/i), 'readme.md')
-    await user.type(screen.getByLabelText(/file content/i), 'hello world')
-    await user.click(screen.getByRole('button', { name: /write file/i }))
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
     const commandInput = screen.getByLabelText(/git command input/i)
     await user.type(commandInput, 'git init{Enter}')
@@ -92,9 +104,7 @@ describe('PlaygroundPage', () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    await user.type(screen.getByLabelText(/file path/i), 'readme.md')
-    await user.type(screen.getByLabelText(/file content/i), 'hello world')
-    await user.click(screen.getByRole('button', { name: /write file/i }))
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
     const panel = screen.getByTestId('repo-state-panel')
     const parsed = JSON.parse(panel.textContent ?? '')
@@ -105,9 +115,7 @@ describe('PlaygroundPage', () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    await user.type(screen.getByLabelText(/file path/i), 'readme.md')
-    await user.type(screen.getByLabelText(/file content/i), 'hello world')
-    await user.click(screen.getByRole('button', { name: /write file/i }))
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
     const commandInput = screen.getByLabelText(/git command input/i)
     await user.type(commandInput, 'git init{Enter}')
@@ -128,23 +136,20 @@ describe('PlaygroundPage', () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    const pathInput = screen.getByLabelText(/file path/i)
-    const contentInput = screen.getByLabelText(/file content/i)
-    const writeButton = screen.getByRole('button', { name: /write file/i })
-
-    await user.type(pathInput, 'readme.md')
-    await user.type(contentInput, 'hello world')
-    await user.click(writeButton)
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
     const commandInput = screen.getByLabelText(/git command input/i)
     await user.type(commandInput, 'git init{Enter}')
     await user.type(commandInput, 'git add readme.md{Enter}')
 
-    // Re-writing the same path after staging changes workingDirectory
+    // Re-opening the same file's editor after staging changes workingDirectory
     // without touching stagingArea, giving git diff something to report.
-    await user.type(pathInput, 'readme.md')
-    await user.type(contentInput, 'updated content')
-    await user.click(writeButton)
+    await user.click(screen.getByRole('button', { name: 'readme.md' }))
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    const editor = screen.getByLabelText('Editing readme.md')
+    await user.clear(editor)
+    await user.type(editor, 'updated content')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
 
     await user.type(commandInput, 'git diff{Enter}')
 
@@ -160,9 +165,7 @@ describe('PlaygroundPage', () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    await user.type(screen.getByLabelText(/file path/i), 'readme.md')
-    await user.type(screen.getByLabelText(/file content/i), 'hello world')
-    await user.click(screen.getByRole('button', { name: /write file/i }))
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
     await user.click(screen.getByRole('button', { name: /reset/i }))
 
@@ -171,15 +174,14 @@ describe('PlaygroundPage', () => {
     expect(parsed.workingDirectory).toEqual({})
   })
 
-  it('does not duplicate the WorkingDirectoryEditor or Terminal when Reset is clicked repeatedly', async () => {
+  it('does not duplicate the FileExplorer or Terminal when Reset is clicked repeatedly', async () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
     await user.click(screen.getByRole('button', { name: /reset/i }))
     await user.click(screen.getByRole('button', { name: /reset/i }))
 
-    expect(screen.getAllByLabelText(/file path/i)).toHaveLength(1)
-    expect(screen.getAllByLabelText(/file content/i)).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: '+ File' })).toHaveLength(1)
     expect(screen.getAllByLabelText(/git command input/i)).toHaveLength(1)
   })
 })
