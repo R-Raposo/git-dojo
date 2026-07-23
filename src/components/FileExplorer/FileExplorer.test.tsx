@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import FileExplorer from './FileExplorer'
 
 describe('FileExplorer navigation and listing', () => {
@@ -66,5 +66,40 @@ describe('FileExplorer navigation and listing', () => {
 
     expect(screen.getByRole('button', { name: 'src' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'index.ts' })).not.toBeInTheDocument()
+  })
+})
+
+describe('FileExplorer create', () => {
+  it('creates a new empty file in the current folder and calls onWorkingDirectoryChange', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(<FileExplorer workingDirectory={{}} onWorkingDirectoryChange={handleChange} />)
+
+    await user.click(screen.getByRole('button', { name: '+ File' }))
+    await user.type(screen.getByLabelText(/new file name/i), 'notes.txt{Enter}')
+
+    expect(handleChange).toHaveBeenCalledWith({ 'notes.txt': '' })
+  })
+
+  it('creates a new empty folder that immediately appears in the listing', async () => {
+    const user = userEvent.setup()
+    render(<FileExplorer workingDirectory={{}} onWorkingDirectoryChange={() => {}} />)
+
+    await user.click(screen.getByRole('button', { name: '+ Folder' }))
+    await user.type(screen.getByLabelText(/new folder name/i), 'assets{Enter}')
+
+    expect(screen.getByRole('button', { name: 'assets' })).toBeInTheDocument()
+  })
+
+  it('discards the create input when left blank', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(<FileExplorer workingDirectory={{}} onWorkingDirectoryChange={handleChange} />)
+
+    await user.click(screen.getByRole('button', { name: '+ File' }))
+    await user.keyboard('{Enter}')
+
+    expect(handleChange).not.toHaveBeenCalled()
+    expect(screen.queryByLabelText(/new file name/i)).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FileTree } from '../../git-engine'
 import { listDirectoryEntries } from './fileTreeUtils'
 import './FileExplorer.css'
@@ -13,10 +13,13 @@ interface Selection {
   isFolder: boolean
 }
 
-function FileExplorer({ workingDirectory }: FileExplorerProps) {
+function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplorerProps) {
   const [currentPath, setCurrentPath] = useState('')
-  const [emptyFolderPaths] = useState<string[]>([])
+  const [emptyFolderPaths, setEmptyFolderPaths] = useState<string[]>([])
   const [selection, setSelection] = useState<Selection | null>(null)
+  const [creatingKind, setCreatingKind] = useState<'file' | 'folder' | null>(null)
+  const [createDraft, setCreateDraft] = useState('')
+  const createInputId = useId()
 
   const entries = listDirectoryEntries(workingDirectory, emptyFolderPaths, currentPath)
   const breadcrumbSegments = currentPath === '' ? [] : currentPath.split('/')
@@ -24,10 +27,50 @@ function FileExplorer({ workingDirectory }: FileExplorerProps) {
   function navigateTo(path: string) {
     setCurrentPath(path)
     setSelection(null)
+    setCreatingKind(null)
+  }
+
+  function joinCurrentPath(name: string): string {
+    return currentPath === '' ? name : `${currentPath}/${name}`
+  }
+
+  function startCreate(kind: 'file' | 'folder') {
+    setCreatingKind(kind)
+    setCreateDraft('')
+  }
+
+  function confirmCreate() {
+    const name = createDraft.trim()
+    if (name.length === 0) {
+      setCreatingKind(null)
+      return
+    }
+    const path = joinCurrentPath(name)
+    if (creatingKind === 'file') {
+      onWorkingDirectoryChange({ ...workingDirectory, [path]: '' })
+    } else if (creatingKind === 'folder') {
+      setEmptyFolderPaths((previous) =>
+        previous.includes(path) ? previous : [...previous, path],
+      )
+    }
+    setCreatingKind(null)
+    setCreateDraft('')
   }
 
   return (
     <div className="file-explorer">
+      <div className="file-explorer-toolbar">
+        <button type="button" className="btn btn-secondary" onClick={() => startCreate('file')}>
+          + File
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => startCreate('folder')}
+        >
+          + Folder
+        </button>
+      </div>
       <nav className="file-explorer-breadcrumb" aria-label="Current folder">
         <button type="button" onClick={() => navigateTo('')}>
           …
@@ -42,7 +85,7 @@ function FileExplorer({ workingDirectory }: FileExplorerProps) {
         })}
       </nav>
       <ul className="file-explorer-listing">
-        {entries.length === 0 && (
+        {entries.length === 0 && creatingKind === null && (
           <li className="file-explorer-empty">This folder is empty.</li>
         )}
         {entries.map((entry) => (
@@ -63,6 +106,24 @@ function FileExplorer({ workingDirectory }: FileExplorerProps) {
             </button>
           </li>
         ))}
+        {creatingKind && (
+          <li>
+            <label htmlFor={createInputId} className="sr-only">
+              New {creatingKind} name
+            </label>
+            <input
+              id={createInputId}
+              autoFocus
+              value={createDraft}
+              onChange={(event) => setCreateDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') confirmCreate()
+                if (event.key === 'Escape') setCreatingKind(null)
+              }}
+              onBlur={confirmCreate}
+            />
+          </li>
+        )}
       </ul>
     </div>
   )
