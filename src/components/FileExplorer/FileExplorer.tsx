@@ -22,6 +22,8 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
   const [createDraft, setCreateDraft] = useState('')
   const [renamingPath, setRenamingPath] = useState<string | null>(null)
   const [renameDraft, setRenameDraft] = useState('')
+  const [editingFilePath, setEditingFilePath] = useState<string | null>(null)
+  const [editingContent, setEditingContent] = useState('')
   const createInputId = useId()
   const renameInputId = useId()
 
@@ -103,6 +105,46 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
     }
   }
 
+  function openEditor(path: string) {
+    setEditingFilePath(path)
+    setEditingContent(workingDirectory[path] ?? '')
+  }
+
+  function handleSaveEditor() {
+    if (editingFilePath === null) return
+    onWorkingDirectoryChange({ ...workingDirectory, [editingFilePath]: editingContent })
+    setEditingFilePath(null)
+    setEditingContent('')
+  }
+
+  function handleCancelEditor() {
+    setEditingFilePath(null)
+    setEditingContent('')
+  }
+
+  if (editingFilePath !== null) {
+    return (
+      <div className="file-explorer">
+        <div className="file-explorer-editor">
+          <label htmlFor={editingFilePath}>Editing {editingFilePath}</label>
+          <textarea
+            id={editingFilePath}
+            value={editingContent}
+            onChange={(event) => setEditingContent(event.target.value)}
+          />
+          <div className="file-explorer-editor-actions">
+            <button type="button" className="btn btn-primary" onClick={handleSaveEditor}>
+              Save
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={handleCancelEditor}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="file-explorer">
       <div className="file-explorer-toolbar">
@@ -131,6 +173,14 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
           disabled={!selection}
         >
           Rename
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => selection && !selection.isFolder && openEditor(selection.path)}
+          disabled={!selection || selection.isFolder}
+        >
+          Edit
         </button>
       </div>
       <nav className="file-explorer-breadcrumb" aria-label="Current folder">
@@ -180,7 +230,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
                   .filter(Boolean)
                   .join(' ')}
                 onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
-                onDoubleClick={() => entry.isFolder && navigateTo(entry.path)}
+                onDoubleClick={() => (entry.isFolder ? navigateTo(entry.path) : openEditor(entry.path))}
                 onKeyDown={(event) => handleEntryKeyDown(event, entry)}
               >
                 {entry.name}

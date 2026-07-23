@@ -38,7 +38,7 @@ describe('FileExplorer navigation and listing', () => {
     expect(screen.getByRole('button', { name: 'src' })).toBeInTheDocument() // now a breadcrumb crumb
   })
 
-  it('double-clicking a file does not navigate (no folder entries appear)', async () => {
+  it('double-clicking a file opens the content editor rather than navigating', async () => {
     const user = userEvent.setup()
     render(
       <FileExplorer
@@ -49,7 +49,7 @@ describe('FileExplorer navigation and listing', () => {
 
     await user.dblClick(screen.getByRole('button', { name: 'readme.md' }))
 
-    expect(screen.getByRole('button', { name: 'readme.md' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Editing readme.md')).toBeInTheDocument()
   })
 
   it('the root breadcrumb crumb navigates back to the root', async () => {
@@ -174,5 +174,63 @@ describe('FileExplorer delete and rename', () => {
     await user.type(input, 'renamed.txt{Enter}')
 
     expect(handleChange).toHaveBeenCalledWith({ 'renamed.txt': '1' })
+  })
+})
+
+describe('FileExplorer content editor', () => {
+  it('disables Edit when a folder (or nothing) is selected', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'src/a.txt': '1' }}
+        onWorkingDirectoryChange={() => {}}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'src' }))
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
+  })
+
+  it('opens the editor via double-click and saves edited content', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer workingDirectory={{ 'a.txt': 'old' }} onWorkingDirectoryChange={handleChange} />,
+    )
+
+    await user.dblClick(screen.getByRole('button', { name: 'a.txt' }))
+    const editor = screen.getByLabelText('Editing a.txt')
+    expect(editor).toHaveValue('old')
+    await user.clear(editor)
+    await user.type(editor, 'new content')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(handleChange).toHaveBeenCalledWith({ 'a.txt': 'new content' })
+  })
+
+  it('opens the editor via the Edit toolbar button for the selected file', async () => {
+    const user = userEvent.setup()
+    render(<FileExplorer workingDirectory={{ 'a.txt': 'old' }} onWorkingDirectoryChange={() => {}} />)
+
+    await user.click(screen.getByRole('button', { name: 'a.txt' }))
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+
+    expect(screen.getByLabelText('Editing a.txt')).toBeInTheDocument()
+  })
+
+  it('discards changes and returns to the listing on Cancel', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer workingDirectory={{ 'a.txt': 'old' }} onWorkingDirectoryChange={handleChange} />,
+    )
+
+    await user.dblClick(screen.getByRole('button', { name: 'a.txt' }))
+    await user.type(screen.getByLabelText('Editing a.txt'), ' more')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(handleChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'a.txt' })).toBeInTheDocument()
   })
 })
