@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
+import FileExplorer from '../components/FileExplorer/FileExplorer'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
 import { createEmptyRepo } from '../git-engine'
-import type { RepoState } from '../git-engine'
+import type { FileTree, RepoState } from '../git-engine'
 import { LESSONS } from '../lesson-content'
 import type { ConceptLesson } from '../lesson-content'
 import { markLessonComplete } from '../progress'
@@ -84,6 +85,10 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
     }
   }
 
+  function handleWorkingDirectoryChange(next: FileTree) {
+    setRepoState((previous) => ({ ...previous, workingDirectory: next }))
+  }
+
   function handleStartChallenge() {
     if (!lesson.challenge) {
       return
@@ -148,11 +153,24 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
               }
               second={
                 <div className="lesson-page-terminal">
-                  <Terminal
-                    key={terminalResetKey}
-                    repoState={repoState}
-                    onRepoStateChange={setRepoState}
-                    onCommandExecuted={handleCommandExecuted}
+                  <ResizablePanels
+                    orientation="vertical"
+                    dividerLabel="Resize file explorer and terminal rows"
+                    defaultFirstPercent={35}
+                    first={
+                      <FileExplorer
+                        workingDirectory={repoState.workingDirectory}
+                        onWorkingDirectoryChange={handleWorkingDirectoryChange}
+                      />
+                    }
+                    second={
+                      <Terminal
+                        key={terminalResetKey}
+                        repoState={repoState}
+                        onRepoStateChange={setRepoState}
+                        onCommandExecuted={handleCommandExecuted}
+                      />
+                    }
                   />
                 </div>
               }

@@ -247,6 +247,23 @@ describe('LessonPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('renders a FileExplorer above the Terminal, and a file created there is visible to git add', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(gitInitLesson.id)
+
+    await user.click(screen.getByRole('button', { name: '+ File' }))
+    await user.type(screen.getByLabelText(/new file name/i), 'notes.txt{Enter}')
+
+    expect(screen.getByRole('button', { name: 'notes.txt' })).toBeInTheDocument()
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+    await user.type(input, 'git add notes.txt{Enter}')
+    await user.type(input, 'git status{Enter}')
+
+    expect(screen.getByText('staged: notes.txt')).toBeInTheDocument()
+  })
+
   describe('"Skip to Challenge" link during the walkthrough', () => {
     it('is shown during the walkthrough for a lesson with a challenge, and links to the challenge route', () => {
       renderLessonPage(challengeLesson.id)

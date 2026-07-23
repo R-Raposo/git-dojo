@@ -50,6 +50,15 @@
   padding: 0 var(--space-2);
 }
 
+.lesson-page-terminal > .resizable-panels {
+  height: 100%;
+  width: 100%;
+}
+
+.lesson-page-terminal .terminal {
+  height: 100%;
+}
+
 .lesson-page-graph {
   height: 100%;
   padding: 0 var(--space-2);
