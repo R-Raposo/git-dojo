@@ -103,3 +103,76 @@ describe('FileExplorer create', () => {
     expect(screen.queryByLabelText(/new file name/i)).not.toBeInTheDocument()
   })
 })
+
+describe('FileExplorer delete and rename', () => {
+  it('disables Delete and Rename when nothing is selected', () => {
+    render(<FileExplorer workingDirectory={{ 'a.txt': '1' }} onWorkingDirectoryChange={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeDisabled()
+  })
+
+  it('deletes the selected file', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'a.txt': '1', 'b.txt': '2' }}
+        onWorkingDirectoryChange={handleChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'a.txt' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(handleChange).toHaveBeenCalledWith({ 'b.txt': '2' })
+  })
+
+  it('deletes every file under a selected folder', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'src/a.txt': '1', 'other.txt': '2' }}
+        onWorkingDirectoryChange={handleChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'src' }))
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(handleChange).toHaveBeenCalledWith({ 'other.txt': '2' })
+  })
+
+  it('renames the selected file via the Rename button', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer workingDirectory={{ 'a.txt': '1' }} onWorkingDirectoryChange={handleChange} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'a.txt' }))
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    const input = screen.getByDisplayValue('a.txt')
+    await user.clear(input)
+    await user.type(input, 'b.txt{Enter}')
+
+    expect(handleChange).toHaveBeenCalledWith({ 'b.txt': '1' })
+  })
+
+  it('renames the selected entry via F2', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer workingDirectory={{ 'a.txt': '1' }} onWorkingDirectoryChange={handleChange} />,
+    )
+
+    const entry = screen.getByRole('button', { name: 'a.txt' })
+    await user.click(entry)
+    await user.type(entry, '{F2}')
+    const input = screen.getByDisplayValue('a.txt')
+    await user.clear(input)
+    await user.type(input, 'renamed.txt{Enter}')
+
+    expect(handleChange).toHaveBeenCalledWith({ 'renamed.txt': '1' })
+  })
+})
