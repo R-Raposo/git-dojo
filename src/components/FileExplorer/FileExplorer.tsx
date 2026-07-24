@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { FileTree } from '../../git-engine'
+import Modal from '../Modal/Modal'
 import {
   deletePath,
   fileExists,
@@ -237,11 +238,15 @@ function FileExplorer({
           )
         })}
       </nav>
-      {editingFilePath !== null ? (
+      <Modal
+        isOpen={editingFilePath !== null}
+        onClose={handleCancelEditor}
+        title={`Edit ${editingFilePath ?? ''}`}
+      >
         <div className="file-explorer-editor">
-          <label htmlFor={editorInputId}>Editing {editingFilePath}</label>
           <textarea
             id={editorInputId}
+            aria-label={`Editing ${editingFilePath ?? ''}`}
             value={editingContent}
             onChange={(event) => setEditingContent(event.target.value)}
           />
@@ -249,94 +254,90 @@ function FileExplorer({
             <button type="button" className="btn btn-primary" onClick={handleSaveEditor}>
               Save
             </button>
-            <button type="button" className="btn btn-secondary" onClick={handleCancelEditor}>
-              Cancel
-            </button>
           </div>
         </div>
-      ) : (
-        <ul className="file-explorer-listing">
-          {entries.length === 0 && creatingKind === null && (
-            <li className="file-explorer-empty">This folder is empty.</li>
-          )}
-          {entries.map((entry) =>
-            renamingPath === entry.path ? (
-              <li key={entry.path}>
-                <label htmlFor={renameInputId} className="sr-only">
-                  Rename {entry.name}
-                </label>
-                <input
-                  id={renameInputId}
-                  autoFocus
-                  value={renameDraft}
-                  onChange={(event) => {
-                    setRenameDraft(event.target.value)
-                    setRenameError(null)
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') confirmRename()
-                    if (event.key === 'Escape') {
-                      setRenamingPath(null)
-                      setRenameError(null)
-                    }
-                  }}
-                  onBlur={confirmRename}
-                />
-                {renameError && <p className="file-explorer-error">{renameError}</p>}
-              </li>
-            ) : (
-              <li key={entry.path}>
-                <button
-                  type="button"
-                  className={[
-                    'file-explorer-entry',
-                    entry.isFolder ? 'file-explorer-entry-folder' : 'file-explorer-entry-file',
-                    selection?.path === entry.path ? 'file-explorer-entry-selected' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
-                  onDoubleClick={() => {
-                    if (entry.isFolder) {
-                      navigateTo(entry.path)
-                    } else if (!readOnly) {
-                      openEditor(entry.path)
-                    }
-                  }}
-                  onKeyDown={(event) => handleEntryKeyDown(event, entry)}
-                >
-                  {entry.name}
-                </button>
-              </li>
-            ),
-          )}
-          {creatingKind && (
-            <li>
-              <label htmlFor={createInputId} className="sr-only">
-                New {creatingKind} name
+      </Modal>
+      <ul className="file-explorer-listing">
+        {entries.length === 0 && creatingKind === null && (
+          <li className="file-explorer-empty">This folder is empty.</li>
+        )}
+        {entries.map((entry) =>
+          renamingPath === entry.path ? (
+            <li key={entry.path}>
+              <label htmlFor={renameInputId} className="sr-only">
+                Rename {entry.name}
               </label>
               <input
-                id={createInputId}
+                id={renameInputId}
                 autoFocus
-                value={createDraft}
+                value={renameDraft}
                 onChange={(event) => {
-                  setCreateDraft(event.target.value)
-                  setCreateError(null)
+                  setRenameDraft(event.target.value)
+                  setRenameError(null)
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter') confirmCreate()
+                  if (event.key === 'Enter') confirmRename()
                   if (event.key === 'Escape') {
-                    setCreatingKind(null)
-                    setCreateError(null)
+                    setRenamingPath(null)
+                    setRenameError(null)
                   }
                 }}
-                onBlur={confirmCreate}
+                onBlur={confirmRename}
               />
-              {createError && <p className="file-explorer-error">{createError}</p>}
+              {renameError && <p className="file-explorer-error">{renameError}</p>}
             </li>
-          )}
-        </ul>
-      )}
+          ) : (
+            <li key={entry.path}>
+              <button
+                type="button"
+                className={[
+                  'file-explorer-entry',
+                  entry.isFolder ? 'file-explorer-entry-folder' : 'file-explorer-entry-file',
+                  selection?.path === entry.path ? 'file-explorer-entry-selected' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
+                onDoubleClick={() => {
+                  if (entry.isFolder) {
+                    navigateTo(entry.path)
+                  } else if (!readOnly) {
+                    openEditor(entry.path)
+                  }
+                }}
+                onKeyDown={(event) => handleEntryKeyDown(event, entry)}
+              >
+                {entry.name}
+              </button>
+            </li>
+          ),
+        )}
+        {creatingKind && (
+          <li>
+            <label htmlFor={createInputId} className="sr-only">
+              New {creatingKind} name
+            </label>
+            <input
+              id={createInputId}
+              autoFocus
+              value={createDraft}
+              onChange={(event) => {
+                setCreateDraft(event.target.value)
+                setCreateError(null)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') confirmCreate()
+                if (event.key === 'Escape') {
+                  setCreatingKind(null)
+                  setCreateError(null)
+                }
+              }}
+              onBlur={confirmCreate}
+            />
+            {createError && <p className="file-explorer-error">{createError}</p>}
+          </li>
+        )}
+      </ul>
     </div>
   )
 }

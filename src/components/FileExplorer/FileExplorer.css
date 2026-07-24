@@ -118,12 +118,6 @@
   color: var(--color-accent-error);
 }
 
-.file-explorer-editor label {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-  font-family: var(--font-code);
-}
-
 .file-explorer-editor textarea {
   flex: 1;
   min-height: 0;
