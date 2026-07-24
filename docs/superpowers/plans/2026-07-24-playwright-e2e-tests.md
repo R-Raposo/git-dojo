@@ -30,7 +30,7 @@ path through the first three World 1 lessons (`git-init`, `git-add`,
   server, per the design's resolved open question 2 — this avoids any test
   accidentally depending on `DevCommitGraphPage`, which is gated behind
   `import.meta.env.DEV` and therefore absent from a production build.
-- Locators prefer accessible queries (`getByLabelText`, `getByRole`,
+- Locators prefer accessible queries (`getByLabel`, `getByRole`,
   `getByText`) over CSS class selectors, matching this repo's existing RTL
   test style — except where no accessible role exists for a container
   (e.g. `.terminal-history`), where a scoped CSS locator is the pragmatic
@@ -216,13 +216,13 @@ git commit -m "chore: add Playwright e2e test infrastructure"
   append further `test()` cases to this same file.
 
 Locators used (confirmed against current source):
-- Terminal input: `page.getByLabelText('git command input')`
+- Terminal input: `page.getByLabel('git command input')`
   (`src/components/Terminal/Terminal.tsx:194-196`) — submit with `.press('Enter')`.
 - Terminal output container: `page.locator('.terminal-history')`
   (`Terminal.tsx:169`).
 - FileExplorer "+ File" button: `page.getByRole('button', { name: '+ File' })`
   (`src/components/FileExplorer/FileExplorer.tsx:186-193`).
-- New-file name input: `page.getByLabelText('New file name')`
+- New-file name input: `page.getByLabel('New file name')`
   (`FileExplorer.tsx:315-317`, label text is literally `New ${creatingKind} name`).
 - CommitGraph: `page.getByRole('img', { name: 'Commit graph' })`
   (`src/components/CommitGraph/CommitGraph.tsx:79-82`).
@@ -240,7 +240,7 @@ test.describe('Playground', () => {
     page,
   }) => {
     await page.goto('/playground')
-    const commandInput = page.getByLabelText('git command input')
+    const commandInput = page.getByLabel('git command input')
 
     await commandInput.fill('git init')
     await commandInput.press('Enter')
@@ -249,8 +249,8 @@ test.describe('Playground', () => {
     )
 
     await page.getByRole('button', { name: '+ File' }).click()
-    await page.getByLabelText('New file name').fill('menu.txt')
-    await page.getByLabelText('New file name').press('Enter')
+    await page.getByLabel('New file name').fill('menu.txt')
+    await page.getByLabel('New file name').press('Enter')
     await expect(page.getByRole('button', { name: 'menu.txt' })).toBeVisible()
 
     await commandInput.fill('git add menu.txt')
@@ -303,18 +303,18 @@ block in `e2e/playground.spec.ts`, after the first test:
     page,
   }) => {
     await page.goto('/playground')
-    const commandInput = page.getByLabelText('git command input')
+    const commandInput = page.getByLabel('git command input')
 
     await commandInput.fill('git init')
     await commandInput.press('Enter')
 
     await page.getByRole('button', { name: '+ File' }).click()
-    await page.getByLabelText('New file name').fill('menu.txt')
-    await page.getByLabelText('New file name').press('Enter')
+    await page.getByLabel('New file name').fill('menu.txt')
+    await page.getByLabel('New file name').press('Enter')
 
     await page.getByRole('button', { name: 'menu.txt' }).dblclick()
     await page
-      .getByLabelText('Editing menu.txt')
+      .getByLabel('Editing menu.txt')
       .fill('Espresso\nFilter coffee\n')
     await page.getByRole('button', { name: 'Save' }).click()
 
@@ -368,7 +368,7 @@ test:
     page,
   }) => {
     await page.goto('/playground')
-    const commandInput = page.getByLabelText('git command input')
+    const commandInput = page.getByLabel('git command input')
 
     await commandInput.fill('git init')
     await commandInput.press('Enter')
@@ -437,7 +437,7 @@ test('git-init lesson: walkthrough completes the lesson directly', async ({
     page.getByText('Turn this folder into a Git repository.'),
   ).toBeVisible()
 
-  const commandInput = page.getByLabelText('git command input')
+  const commandInput = page.getByLabel('git command input')
   await commandInput.fill('git init')
   await commandInput.press('Enter')
 
@@ -501,7 +501,7 @@ test('git-add lesson: walkthrough then challenge happy path', async ({
   page,
 }) => {
   await page.goto('/learn/git-add')
-  const commandInput = page.getByLabelText('git command input')
+  const commandInput = page.getByLabel('git command input')
 
   await expect(page.getByRole('heading', { name: 'Walkthrough' })).toBeVisible()
 
@@ -593,7 +593,7 @@ test('git-commit lesson: walkthrough then challenge happy path', async ({
   page,
 }) => {
   await page.goto('/learn/git-commit')
-  const commandInput = page.getByLabelText('git command input')
+  const commandInput = page.getByLabel('git command input')
   const commitGraph = page.getByRole('img', { name: 'Commit graph' })
 
   await expect(page.getByRole('heading', { name: 'Walkthrough' })).toBeVisible()
@@ -670,7 +670,7 @@ git commit -m "test: add git-commit lesson e2e happy path"
   screenshot testing, no CI workflow file (Task 1 only documents the
   local-only nature of the suite in `README.md`), no coverage of the
   remaining 11 lessons, no wrong-answer/error-state lesson coverage.
-- **Type/locator consistency:** every `getByLabelText`/`getByRole` string
+- **Type/locator consistency:** every `getByLabel`/`getByRole` string
   used across Tasks 2-7 was checked against the actual current source
   (file:line citations inline in each task) rather than assumed from the
   design doc's prose — the design doc itself was written before this plan
