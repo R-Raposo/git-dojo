@@ -57,6 +57,41 @@ features":
   click handler comparing `event.target` against the dialog element itself,
   the one bit of custom wiring still needed.
 
+### Open/close animation (added 2026-07-24, per product direction)
+
+No sudden pop-in/pop-out — the modal and its backdrop should animate open
+and closed with a small, simple, "cute" transition rather than appearing/
+disappearing instantly.
+
+- **Effect**: fade + slight scale — opacity `0 -> 1` and `scale(0.95) ->
+  scale(1)` on the dialog panel, opacity `0 -> 1` on the `::backdrop`.
+  Short duration (~160-200ms), `ease-out` on the way in, a touch springier
+  (e.g. a small overshoot via `cubic-bezier`) is fine for "cute" but should
+  stay subtle — this is chrome around a text editor, not the main event.
+- **Mechanism**: native `<dialog>` normally shows/hides via the `display`
+  and `open` attribute toggling *instantly* (no transition runs on `display:
+  none <-> block` by default), so animating it needs modern CSS support:
+  `@starting-style` (defines the "from" state for the entry transition) and
+  `transition-behavior: allow-discrete` (lets a transition run across the
+  `display`/`overlay` discrete property change). Both ship in current
+  Chrome/Edge/Safari/Firefox — reasonable to rely on since nothing in this
+  repo commits to legacy-browser support today (no browserslist config,
+  no polyfills anywhere).
+- **Exit animation is the fiddly part**: calling `.close()` removes the
+  dialog from the top layer *immediately*, which would cut a closing
+  animation short. Handling this cleanly needs `Modal` to intercept close
+  requests (Escape/backdrop/close-button/`onClose`-caller), add a
+  `data-closing` class that kicks off the exit transition, and only call
+  the real `dialogRef.current.close()` after the transition ends
+  (`transitionend`, or a `setTimeout` matching the duration as a fallback
+  for the rare case the transition doesn't fire, e.g. `prefers-reduced-motion`
+  stripping it down to 0ms). `isOpen` becoming `false` triggers this
+  intercepted-close path rather than calling `.close()` directly.
+- **`prefers-reduced-motion`**: respect it — collapse the transition
+  duration to ~0 (instant open/close) rather than disabling the feature
+  outright, consistent with how `HomePage`'s existing animated background
+  graph already handles `prefers-reduced-motion`.
+
 ```tsx
 interface ModalProps {
   isOpen: boolean
