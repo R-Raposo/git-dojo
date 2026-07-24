@@ -159,8 +159,13 @@ function Terminal({
     setInputValue(submittedCommands[nextIndex])
   }
 
+  function handleTerminalClick() {
+    if (window.getSelection()?.toString()) return
+    inputRef.current?.focus()
+  }
+
   return (
-    <div className="terminal">
+    <div className="terminal" onClick={handleTerminalClick}>
       <div className="terminal-history" ref={historyRef}>
         {history.map((entry) => (
           <div key={entry.id}>

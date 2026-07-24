@@ -172,6 +172,20 @@ describe('Terminal', () => {
     expect(screen.getByLabelText(/git command input/i)).toHaveFocus()
   })
 
+  it('focuses the command input when clicking elsewhere in the terminal', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <Terminal repoState={createEmptyRepo()} onRepoStateChange={() => {}} />,
+    )
+    const input = screen.getByLabelText(/git command input/i)
+    input.blur()
+    expect(input).not.toHaveFocus()
+
+    await user.click(container.querySelector('.terminal-history')!)
+
+    expect(input).toHaveFocus()
+  })
+
   it('recalls the last submitted command with ArrowUp', async () => {
     const user = userEvent.setup()
     render(
