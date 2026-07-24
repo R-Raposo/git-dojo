@@ -38,7 +38,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #1a1d21;
-  --color-surface: #161b22;
+  --color-surface: #20242a;
   --color-border: #30363d;
   --color-text: #c9d1d9;
   --color-text-muted: #8b949e;
