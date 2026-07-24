@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import AppBackground from '../components/AppBackground/AppBackground'
+import ThemeToggle from '../components/ThemeToggle/ThemeToggle'
 import './RootLayout.css'
 
 function RootLayout() {
@@ -12,11 +13,14 @@ function RootLayout() {
         <Link to="/" className="root-layout-title">
           Git Learning Game
         </Link>
-        <nav className="root-layout-nav">
-          <Link to="/what-is-git">What is git?</Link>
-          <Link to="/learn">Learning</Link>
-          <Link to="/playground">Playground</Link>
-        </nav>
+        <div className="root-layout-header-right">
+          <nav className="root-layout-nav">
+            <Link to="/what-is-git">What is git?</Link>
+            <Link to="/learn">Learning</Link>
+            <Link to="/playground">Playground</Link>
+          </nav>
+          <ThemeToggle />
+        </div>
       </header>
       <main className="root-layout-main">
         {/* Keyed by pathname so navigating between routes that render the

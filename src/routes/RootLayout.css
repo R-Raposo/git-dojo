@@ -22,6 +22,12 @@
   text-decoration: none;
 }
 
+.root-layout-header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .root-layout-nav {
   display: flex;
   gap: var(--space-4);
