@@ -29,4 +29,33 @@ test.describe('Playground', () => {
     const commitGraph = page.getByRole('img', { name: 'Commit graph' })
     await expect(commitGraph.getByText('First save')).toBeVisible()
   })
+
+  test('creates a file, edits its content, and stages it', async ({
+    page,
+  }) => {
+    await page.goto('/playground')
+    const commandInput = page.getByLabel('git command input')
+
+    await commandInput.fill('git init')
+    await commandInput.press('Enter')
+
+    await page.getByRole('button', { name: '+ File' }).click()
+    await page.getByLabel('New file name').fill('menu.txt')
+    await page.getByLabel('New file name').press('Enter')
+
+    await page.getByRole('button', { name: 'menu.txt' }).dblclick()
+    await page
+      .getByLabel('Editing menu.txt')
+      .fill('Espresso\nFilter coffee\n')
+    await page.getByRole('button', { name: 'Save' }).click()
+
+    await commandInput.fill('git add menu.txt')
+    await commandInput.press('Enter')
+    await commandInput.fill('git status')
+    await commandInput.press('Enter')
+
+    await expect(page.locator('.terminal-history')).toContainText(
+      'staged: menu.txt',
+    )
+  })
 })
