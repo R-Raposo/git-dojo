@@ -251,7 +251,7 @@ describe('FileExplorer content editor', () => {
     expect(screen.getByLabelText('Editing a.txt')).toBeInTheDocument()
   })
 
-  it('discards changes and returns to the listing on Cancel', async () => {
+  it('discards changes when the modal is dismissed via the Close button', async () => {
     const user = userEvent.setup()
     const handleChange = vi.fn()
     render(
@@ -260,10 +260,10 @@ describe('FileExplorer content editor', () => {
 
     await user.dblClick(screen.getByRole('button', { name: 'a.txt' }))
     await user.type(screen.getByLabelText('Editing a.txt'), ' more')
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(handleChange).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'a.txt' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('keeps the toolbar and breadcrumb visible while the editor is open', async () => {
