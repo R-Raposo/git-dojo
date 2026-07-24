@@ -48,6 +48,10 @@ A `FileExplorer` component (`src/components/FileExplorer/`, no tracked GitHub is
 
 `RepoState` (`src/git-engine/types.ts`) also gained an optional `initialized?: boolean` field, following the same present-only-when-relevant convention as `mergeConflict`: absent or `true` means a real repo, `false` means `git init` hasn't run yet. `createEmptyRepo()` itself is unchanged and still omits the field, so every existing call site stays implicitly initialized. `executeCommand` (`src/command-parser/executeCommand.ts`) gates on it — any command other than `init` against an uninitialized repo short-circuits with `error: not a git repository — run git init first` before any git-engine operation runs. Only the git-init lesson's `walkthroughStartingState` and `PlaygroundPage`'s initial/reset state opt into `initialized: false`; every other lesson is unaffected. Design spec: `docs/superpowers/specs/2026-07-24-uninitialized-repo-gating-design.md`; plan: `docs/superpowers/plans/2026-07-24-uninitialized-repo-gating.md`.
 
+**Issue #44 (File Content Editor modal) is closed.** A new reusable `src/components/Modal/` component (built on the native `<dialog>` element — Escape-to-close and focus trapping come from the platform, not hand-rolled) is the shell; `FileExplorer` now opens a file's contents in that modal on double-click instead of editing inline, with saves still flowing back through the existing `onWorkingDirectoryChange` controlled-component contract (no new state model, no git-engine/command-parser changes). Design spec: `docs/superpowers/specs/2026-07-24-file-content-editor-modal-design.md` (filed alongside `docs/superpowers/specs/2026-07-24-diff-comparison-modal-design.md` for the still-open #45, and `docs/superpowers/specs/2026-07-24-playwright-e2e-tests-design.md` for #29). Issue #45 (two-pane diff comparison modal for conflicted files, reusing this Modal shell) remains open and unimplemented — it depends on this work but is scoped as a separate, independently-shippable feature.
+
+**Issue #29 (Playwright end-to-end browser tests) is also closed.** `playwright.config.ts` runs against a real preview build (`pnpm run build && pnpm run preview`) on port 4173, chromium only for now. `e2e/playground.spec.ts` covers the `/playground` route (init+commit happy path, `FileExplorer` round-trip, the reset button) and `e2e/lessons/` has one happy-path spec each for `git-init`, `git-add`, `git-commit`. These sit alongside, not instead of, the existing Vitest + RTL component tests. Plan: `docs/superpowers/plans/2026-07-24-playwright-e2e-tests.md`. Further lesson coverage (the remaining 11 lessons, error paths, merge-conflict flows) is open-ended follow-up, not a tracked blocker.
+
 See `README.md` for setup and the full command list.
 
 ## Current known gaps (open GitHub issues, as of 2026-07-24)
@@ -57,7 +61,7 @@ The engine/content build-out and visual design pass are both done and the game i
 - **#37** — no on-demand command reference panel exists for goal-state challenges, despite the design spec calling for one.
 - **#38** — `illustrationKey` is defined on `LessonExplainer` but never authored or rendered anywhere; per-lesson metaphor illustrations don't exist.
 - **#40** — `UnitListPage` (renamed from `WorldListPage` by #43) shows only per-lesson ✓ marks, no aggregate "N of M complete" count per unit.
-- **#29** (`priority:low`) — no Playwright end-to-end browser tests exist yet (unit/component tests via Vitest + RTL only).
+- **#45** — no two-pane diff comparison modal exists yet for conflicted files during a merge; users only see inline `<<<<<<<`/`=======`/`>>>>>>>` markers in the working-tree file. Depends on the now-closed #44 for the shared `Modal` shell.
 
 Check `gh issue list --state open` for the live list before picking up work — this snapshot will drift.
 
