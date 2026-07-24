@@ -58,4 +58,28 @@ test.describe('Playground', () => {
       'staged: menu.txt',
     )
   })
+
+  test('reset clears history and returns to an uninitialized repo', async ({
+    page,
+  }) => {
+    await page.goto('/playground')
+    const commandInput = page.getByLabel('git command input')
+
+    await commandInput.fill('git init')
+    await commandInput.press('Enter')
+    await expect(page.locator('.terminal-history')).toContainText(
+      'Initialized empty Git repository',
+    )
+
+    await page.getByRole('button', { name: 'Reset' }).click()
+    await expect(page.locator('.terminal-history')).not.toContainText(
+      'Initialized empty Git repository',
+    )
+
+    await commandInput.fill('git status')
+    await commandInput.press('Enter')
+    await expect(page.locator('.terminal-history')).toContainText(
+      'error: not a git repository — run git init first',
+    )
+  })
 })
