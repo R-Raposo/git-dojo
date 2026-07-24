@@ -162,6 +162,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
                         key={terminalResetKey}
                         workingDirectory={repoState.workingDirectory}
                         onWorkingDirectoryChange={handleWorkingDirectoryChange}
+                        readOnly
                       />
                     }
                     second={

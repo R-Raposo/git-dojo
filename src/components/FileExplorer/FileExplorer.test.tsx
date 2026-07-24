@@ -322,6 +322,90 @@ describe('FileExplorer live sync with external workingDirectory changes', () => 
   })
 })
 
+describe('FileExplorer readOnly mode', () => {
+  it('disables all toolbar buttons regardless of selection', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'a.txt': '1' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'a.txt' }))
+
+    expect(screen.getByRole('button', { name: '+ File' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Folder' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
+  })
+
+  it('does not open the content editor on double-click', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'a.txt': 'old' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+      />,
+    )
+
+    await user.dblClick(screen.getByRole('button', { name: 'a.txt' }))
+
+    expect(screen.queryByLabelText('Editing a.txt')).not.toBeInTheDocument()
+  })
+
+  it('does not open the content editor via Enter on a focused file entry', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'a.txt': 'old' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+      />,
+    )
+
+    screen.getByRole('button', { name: 'a.txt' }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(screen.queryByLabelText('Editing a.txt')).not.toBeInTheDocument()
+  })
+
+  it('does not start a rename via F2', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'a.txt': '1' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+      />,
+    )
+
+    const entry = screen.getByRole('button', { name: 'a.txt' })
+    await user.click(entry)
+    await user.type(entry, '{F2}')
+
+    expect(screen.queryByDisplayValue('a.txt')).not.toBeInTheDocument()
+  })
+
+  it('still allows navigating into folders via double-click', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'src/index.ts': 'code' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+      />,
+    )
+
+    await user.dblClick(screen.getByRole('button', { name: 'src' }))
+
+    expect(screen.getByRole('button', { name: 'index.ts' })).toBeInTheDocument()
+  })
+})
+
 describe('FileExplorer name collisions', () => {
   it('rejects creating a file whose name collides with an existing sibling', async () => {
     const user = userEvent.setup()

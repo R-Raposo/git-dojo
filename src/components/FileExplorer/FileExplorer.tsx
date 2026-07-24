@@ -14,6 +14,7 @@ import './FileExplorer.css'
 interface FileExplorerProps {
   workingDirectory: FileTree
   onWorkingDirectoryChange: (next: FileTree) => void
+  readOnly?: boolean
 }
 
 interface Selection {
@@ -21,7 +22,11 @@ interface Selection {
   isFolder: boolean
 }
 
-function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplorerProps) {
+function FileExplorer({
+  workingDirectory,
+  onWorkingDirectoryChange,
+  readOnly = false,
+}: FileExplorerProps) {
   const [currentPath, setCurrentPath] = useState('')
   const [emptyFolderPaths, setEmptyFolderPaths] = useState<string[]>([])
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -148,11 +153,11 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
 
   function handleEntryKeyDown(event: React.KeyboardEvent, entry: FileExplorerEntry) {
     if (event.key === 'F2') {
-      startRename(entry.path, entry.isFolder, entry.name)
+      if (!readOnly) startRename(entry.path, entry.isFolder, entry.name)
     } else if (event.key === 'Enter') {
       if (entry.isFolder) {
         navigateTo(entry.path)
-      } else {
+      } else if (!readOnly) {
         openEditor(entry.path)
       }
     }
@@ -178,13 +183,19 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
   return (
     <div className="file-explorer">
       <div className="file-explorer-toolbar" role="toolbar" aria-label="File actions">
-        <button type="button" className="btn btn-secondary" onClick={() => startCreate('file')}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => startCreate('file')}
+          disabled={readOnly}
+        >
           + File
         </button>
         <button
           type="button"
           className="btn btn-secondary"
           onClick={() => startCreate('folder')}
+          disabled={readOnly}
         >
           + Folder
         </button>
@@ -192,7 +203,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
           type="button"
           className="btn btn-secondary"
           onClick={handleDelete}
-          disabled={!selection}
+          disabled={readOnly || !selection}
         >
           Delete
         </button>
@@ -200,7 +211,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
           type="button"
           className="btn btn-secondary"
           onClick={() => selection && startRename(selection.path, selection.isFolder, selection.path.split('/').pop() ?? '')}
-          disabled={!selection}
+          disabled={readOnly || !selection}
         >
           Rename
         </button>
@@ -208,7 +219,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
           type="button"
           className="btn btn-secondary"
           onClick={() => selection && !selection.isFolder && openEditor(selection.path)}
-          disabled={!selection || selection.isFolder}
+          disabled={readOnly || !selection || selection.isFolder}
         >
           Edit
         </button>
@@ -285,7 +296,13 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
                     .filter(Boolean)
                     .join(' ')}
                   onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
-                  onDoubleClick={() => (entry.isFolder ? navigateTo(entry.path) : openEditor(entry.path))}
+                  onDoubleClick={() => {
+                    if (entry.isFolder) {
+                      navigateTo(entry.path)
+                    } else if (!readOnly) {
+                      openEditor(entry.path)
+                    }
+                  }}
                   onKeyDown={(event) => handleEntryKeyDown(event, entry)}
                 >
                   {entry.name}

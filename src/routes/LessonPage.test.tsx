@@ -28,7 +28,10 @@ const challengeLesson: ConceptLesson = {
     explainerText: 'Explainer text.',
     metaphorText: 'Metaphor text.',
   },
-  walkthroughStartingState: createEmptyRepo('walkthrough-start'),
+  walkthroughStartingState: {
+    ...createEmptyRepo('walkthrough-start'),
+    workingDirectory: { 'notes.txt': 'draft' },
+  },
   walkthrough: [
     {
       narration: 'Run init to begin.',
@@ -50,7 +53,7 @@ const commitStepLesson: ConceptLesson = {
   walkthroughStartingState: {
     ...createEmptyRepo(),
     stagingArea: { 'menu.txt': 'Espresso\n' },
-    workingDirectory: { 'menu.txt': 'Espresso\n' },
+    workingDirectory: { 'menu.txt': 'Espresso\n', 'notes.txt': 'draft' },
   },
   walkthrough: [
     {
@@ -193,9 +196,11 @@ describe('LessonPage', () => {
     const user = userEvent.setup()
     renderLessonPage(challengeLesson.id)
 
-    // Open the "new file" create input in the walkthrough phase's FileExplorer.
-    await user.click(screen.getByRole('button', { name: '+ File' }))
-    expect(screen.getByLabelText(/new file name/i)).toBeInTheDocument()
+    // Select a file in the walkthrough phase's FileExplorer.
+    await user.click(screen.getByRole('button', { name: 'notes.txt' }))
+    expect(screen.getByRole('button', { name: 'notes.txt' })).toHaveClass(
+      'file-explorer-entry-selected',
+    )
 
     const input = screen.getByLabelText(/git command input/i)
     await user.type(input, 'git init{Enter}')
@@ -205,9 +210,10 @@ describe('LessonPage', () => {
     })
     await user.click(startChallengeButton)
 
-    // The FileExplorer should have remounted fresh: the still-open create
-    // input from the walkthrough must not have survived the transition.
-    expect(screen.queryByLabelText(/new file name/i)).not.toBeInTheDocument()
+    // The FileExplorer should have remounted fresh: the still-selected file
+    // from the walkthrough must not have survived the transition, and the
+    // challenge's own starting state has no files at all.
+    expect(screen.queryByRole('button', { name: 'notes.txt' })).not.toBeInTheDocument()
   })
 
   it('stays on the same walkthrough step after a non-matching command, but still runs it against the engine', async () => {
@@ -268,12 +274,9 @@ describe('LessonPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders a FileExplorer above the Terminal, and a file created there is visible to git add', async () => {
+  it('renders a FileExplorer above the Terminal showing the lesson starting state, and its files are visible to git add', async () => {
     const user = userEvent.setup()
-    renderLessonPage(gitInitLesson.id)
-
-    await user.click(screen.getByRole('button', { name: '+ File' }))
-    await user.type(screen.getByLabelText(/new file name/i), 'notes.txt{Enter}')
+    renderLessonPage(challengeLesson.id)
 
     expect(screen.getByRole('button', { name: 'notes.txt' })).toBeInTheDocument()
 
@@ -283,6 +286,21 @@ describe('LessonPage', () => {
     await user.type(input, 'git status{Enter}')
 
     expect(screen.getByText('staged: notes.txt')).toBeInTheDocument()
+  })
+
+  it('disables the FileExplorer create/delete/rename/edit controls and double-click editing during a lesson', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(challengeLesson.id)
+
+    expect(screen.getByRole('button', { name: '+ File' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Folder' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
+
+    await user.dblClick(screen.getByRole('button', { name: 'notes.txt' }))
+
+    expect(screen.queryByLabelText('Editing notes.txt')).not.toBeInTheDocument()
   })
 
   describe('"Skip to Challenge" link during the walkthrough', () => {
