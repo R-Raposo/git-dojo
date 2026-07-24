@@ -18,6 +18,7 @@ describe('gitInitLesson', () => {
     const { walkthroughStartingState } = gitInitLesson
     expect(walkthroughStartingState.head.type).toBe('branch')
     expect(walkthroughStartingState.branches).toEqual({})
+    expect(walkthroughStartingState.initialized).toBe(false)
   })
 
   it('has no challenge — the walkthrough is the whole lesson', () => {
