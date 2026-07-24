@@ -75,6 +75,16 @@ samp {
   transform: translateY(-1px);
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:disabled:hover {
+  transform: none;
+}
+
 .btn-primary {
   background: var(--color-accent-growth);
   color: var(--color-surface);
@@ -88,6 +98,10 @@ samp {
 
 .btn-secondary:hover {
   border-color: var(--color-accent-rail);
+}
+
+.btn-secondary:disabled:hover {
+  border-color: var(--color-border);
 }
 
 .sr-only {
