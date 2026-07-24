@@ -71,7 +71,7 @@ Concrete flows to cover, using the locators already confirmed to exist in
 today's DOM:
 
 1. **Init + commit happy path**: navigate to `/playground`, type
-   `git init` into the terminal input (`getByLabelText('git command input')`
+   `git init` into the terminal input (`getByLabel('git command input')`
    — confirmed present via `Terminal.tsx`'s `sr-only` label), then
    `git add <file>` after creating a file via `FileExplorer`'s "+ File"
    toolbar button, then `git commit -m "..."`, and assert the commit
@@ -145,7 +145,7 @@ progress persistence actually took effect end-to-end.
   target (one file per lesson, since each drives a distinct multi-beat
   sequence rather than being variations on one flow) — split further once
   either area grows unwieldy, no need to over-structure two initial targets.
-- Locators should prefer accessible queries (`getByLabelText`, `getByRole`,
+- Locators should prefer accessible queries (`getByLabel`, `getByRole`,
   visible text) over CSS class selectors, matching the existing RTL test
   style in this repo (`FileExplorer.test.tsx`, `Terminal` tests) rather than
   introducing a different query philosophy for this one layer.
