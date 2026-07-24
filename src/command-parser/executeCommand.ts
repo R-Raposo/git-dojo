@@ -56,6 +56,9 @@ function formatDiff(diffs: FileDiff[]): string[] {
 }
 
 export function executeCommand(repoState: RepoState, command: ParsedCommand): ExecuteResult {
+  if (repoState.initialized === false && command.type !== 'init') {
+    return { repoState, output: ['error: not a git repository — run git init first'] }
+  }
   switch (command.type) {
     case 'init': {
       const nextRepoState = init(repoState, command.initialBranchName)

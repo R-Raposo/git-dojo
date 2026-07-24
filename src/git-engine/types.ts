@@ -56,6 +56,8 @@ export interface RepoState {
   remoteTrackingBranches: Record<string, CommitId>
   /** Set by a conflicted merge; cleared by the concluding commit or merge --abort. */
   mergeConflict?: MergeConflict
+  /** Set to false only for a repo that hasn't run `git init` yet. Absent or true means a real repo. */
+  initialized?: boolean
 }
 
 export type DiffStatus = 'modified' | 'removed'

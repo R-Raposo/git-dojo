@@ -3,6 +3,50 @@ import { executeCommand } from './executeCommand'
 import { createEmptyRepo } from '../git-engine'
 import type { RepoState } from '../git-engine'
 
+describe('executeCommand — uninitialized repo gating', () => {
+  it('blocks status with the not-a-git-repository error and leaves repoState unchanged', () => {
+    const repo: RepoState = { ...createEmptyRepo(), initialized: false }
+    const result = executeCommand(repo, { type: 'status' })
+    expect(result.output).toEqual(['error: not a git repository — run git init first'])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('blocks add with the not-a-git-repository error and leaves repoState unchanged', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      initialized: false,
+      workingDirectory: { 'a.txt': 'hello' },
+    }
+    const result = executeCommand(repo, { type: 'add', filePaths: ['a.txt'] })
+    expect(result.output).toEqual(['error: not a git repository — run git init first'])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('blocks commit with the not-a-git-repository error and leaves repoState unchanged', () => {
+    const repo: RepoState = { ...createEmptyRepo(), initialized: false }
+    const result = executeCommand(repo, { type: 'commit', message: 'nope' })
+    expect(result.output).toEqual(['error: not a git repository — run git init first'])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('blocks log with the not-a-git-repository error and leaves repoState unchanged', () => {
+    const repo: RepoState = { ...createEmptyRepo(), initialized: false }
+    const result = executeCommand(repo, { type: 'log' })
+    expect(result.output).toEqual(['error: not a git repository — run git init first'])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('still allows init on an uninitialized repo, and unblocks the next command', () => {
+    const repo: RepoState = { ...createEmptyRepo(), initialized: false }
+    const afterInit = executeCommand(repo, { type: 'init' })
+    expect(afterInit.output).toEqual(['Initialized empty Git repository'])
+    expect(afterInit.repoState.initialized).toBeUndefined()
+
+    const afterStatus = executeCommand(afterInit.repoState, { type: 'status' })
+    expect(afterStatus.output).toEqual(['nothing to commit, working tree clean'])
+  })
+})
+
 describe('executeCommand — init', () => {
   it('initializes an empty repo on the default branch', () => {
     const repo = createEmptyRepo()
