@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
+import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
 import { createEmptyRepo } from '../git-engine'
 import type { FileTree, RepoState } from '../git-engine'
@@ -21,37 +22,50 @@ function PlaygroundPage() {
 
   return (
     <section className="playground-page">
-      <h1>Playground</h1>
-      <p>
-        Sandbox: type git commands below and inspect the resulting repo
-        state. Nothing here is persisted.
-      </p>
-      <button
-        type="button"
-        className="btn btn-secondary playground-reset-button"
-        onClick={handleReset}
-      >
-        Reset
-      </button>
-      <div className="playground-explorer">
-        <FileExplorer
-          key={`explorer-${resetCount}`}
-          workingDirectory={repoState.workingDirectory}
-          onWorkingDirectoryChange={handleWorkingDirectoryChange}
-        />
-      </div>
-      <div className="playground-workspace">
-        <Terminal
-          key={`terminal-${resetCount}`}
-          repoState={repoState}
-          onRepoStateChange={setRepoState}
-          showCommandAccents={false}
-        />
-        <CommitGraph repoState={repoState} />
-      </div>
-      <pre className="playground-repo-state" data-testid="repo-state-panel">
-        {JSON.stringify(repoState, null, 2)}
-      </pre>
+      <header className="playground-page-topbar">
+        <h1>Playground</h1>
+        <button
+          type="button"
+          className="btn btn-secondary playground-reset-button"
+          onClick={handleReset}
+        >
+          Reset
+        </button>
+      </header>
+      <ResizablePanels
+        dividerLabel="Resize explorer/terminal and commit graph columns"
+        defaultFirstPercent={70}
+        minFirstPercent={60}
+        first={
+          <div className="playground-terminal">
+            <ResizablePanels
+              orientation="vertical"
+              dividerLabel="Resize file explorer and terminal rows"
+              defaultFirstPercent={35}
+              first={
+                <FileExplorer
+                  key={`explorer-${resetCount}`}
+                  workingDirectory={repoState.workingDirectory}
+                  onWorkingDirectoryChange={handleWorkingDirectoryChange}
+                />
+              }
+              second={
+                <Terminal
+                  key={`terminal-${resetCount}`}
+                  repoState={repoState}
+                  onRepoStateChange={setRepoState}
+                  showCommandAccents={false}
+                />
+              }
+            />
+          </div>
+        }
+        second={
+          <div className="playground-graph">
+            <CommitGraph repoState={repoState} />
+          </div>
+        }
+      />
     </section>
   )
 }

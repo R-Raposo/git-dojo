@@ -18,14 +18,11 @@ async function writeFileViaExplorer(
 }
 
 describe('PlaygroundPage', () => {
-  it('renders the Terminal input and a state-inspector panel showing the empty repo', () => {
+  it('renders the Terminal input and File Explorer for an empty repo', () => {
     render(<PlaygroundPage />)
 
     expect(screen.getByLabelText(/git command input/i)).toBeInTheDocument()
-    const panel = screen.getByTestId('repo-state-panel')
-    const parsed = JSON.parse(panel.textContent ?? '')
-    expect(parsed.head).toEqual({ type: 'branch', branchName: 'main' })
-    expect(parsed.commits).toEqual({})
+    expect(screen.getByRole('button', { name: '+ File' })).toBeInTheDocument()
   })
 
   it('shows the commit graph empty state before any commit exists', () => {
@@ -51,40 +48,38 @@ describe('PlaygroundPage', () => {
     expect(screen.getByText('add readme')).toBeInTheDocument()
   })
 
-  it('updates the state-inspector panel when a command changes the repo state', async () => {
+  it('reflects a repo state change from a command in the commit graph', async () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    const input = screen.getByLabelText(/git command input/i)
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
+
+    const commandInput = screen.getByLabelText(/git command input/i)
     // -b picks a non-default branch name so the resulting head is
     // observably different from the initial empty-repo state.
-    await user.type(input, 'git init -b trunk{Enter}')
+    await user.type(commandInput, 'git init -b trunk{Enter}')
+    await user.type(commandInput, 'git add readme.md{Enter}')
+    await user.type(commandInput, 'git commit -m "add readme"{Enter}')
 
-    const panel = screen.getByTestId('repo-state-panel')
-    const parsed = JSON.parse(panel.textContent ?? '')
-    expect(parsed.head).toEqual({ type: 'branch', branchName: 'trunk' })
+    expect(screen.getByText('trunk')).toBeInTheDocument()
   })
 
-  it('resets the state-inspector panel to the empty repo when Reset is clicked', async () => {
+  it('resets the repo to a fresh empty state when Reset is clicked', async () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    const input = screen.getByLabelText(/git command input/i)
-    await user.type(input, 'git init -b trunk{Enter}')
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
-    const panelBeforeReset = screen.getByTestId('repo-state-panel')
-    expect(JSON.parse(panelBeforeReset.textContent ?? '').head).toEqual({
-      type: 'branch',
-      branchName: 'trunk',
-    })
+    const commandInput = screen.getByLabelText(/git command input/i)
+    await user.type(commandInput, 'git init -b trunk{Enter}')
+    await user.type(commandInput, 'git add readme.md{Enter}')
+    await user.type(commandInput, 'git commit -m "add readme"{Enter}')
+    expect(screen.getByText('trunk')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /reset/i }))
 
-    const panelAfterReset = screen.getByTestId('repo-state-panel')
-    expect(JSON.parse(panelAfterReset.textContent ?? '').head).toEqual({
-      type: 'branch',
-      branchName: 'main',
-    })
+    expect(screen.queryByText('trunk')).not.toBeInTheDocument()
+    expect(screen.getByText('No commits yet.')).toBeInTheDocument()
   })
 
   it('clears the Terminal scrollback when Reset is clicked', async () => {
@@ -100,15 +95,13 @@ describe('PlaygroundPage', () => {
     expect(screen.queryByText('git init -b trunk')).not.toBeInTheDocument()
   })
 
-  it('writing a file updates the working directory in the state panel', async () => {
+  it('shows a written file in the FileExplorer', async () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
     await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
-    const panel = screen.getByTestId('repo-state-panel')
-    const parsed = JSON.parse(panel.textContent ?? '')
-    expect(parsed.workingDirectory).toEqual({ 'readme.md': 'hello world' })
+    expect(screen.getByRole('button', { name: 'readme.md' })).toBeInTheDocument()
   })
 
   it('supports the full add/commit flow using a written file', async () => {
@@ -121,15 +114,10 @@ describe('PlaygroundPage', () => {
     await user.type(commandInput, 'git init{Enter}')
     await user.type(commandInput, 'git add readme.md{Enter}')
     await user.type(commandInput, 'git commit -m "add readme"{Enter}')
+    await user.type(commandInput, 'git log{Enter}')
 
-    const panel = screen.getByTestId('repo-state-panel')
-    const parsed = JSON.parse(panel.textContent ?? '')
-    const commitIds = Object.keys(parsed.commits)
-    expect(commitIds).toHaveLength(1)
-    expect(parsed.commits[commitIds[0]]).toMatchObject({
-      message: 'add readme',
-      tree: { 'readme.md': 'hello world' },
-    })
+    expect(screen.getByText(/^commit /)).toBeInTheDocument()
+    expect(screen.getAllByText('add readme').length).toBeGreaterThan(0)
   })
 
   it('shows a modified file in git diff after editing a written, staged file', async () => {
@@ -154,11 +142,6 @@ describe('PlaygroundPage', () => {
     await user.type(commandInput, 'git diff{Enter}')
 
     expect(screen.getByText('modified: readme.md')).toBeInTheDocument()
-
-    const panel = screen.getByTestId('repo-state-panel')
-    const parsed = JSON.parse(panel.textContent ?? '')
-    expect(parsed.workingDirectory).toEqual({ 'readme.md': 'updated content' })
-    expect(parsed.stagingArea).toEqual({ 'readme.md': 'hello world' })
   })
 
   it('resetting clears the working directory along with the rest of the repo state', async () => {
@@ -166,12 +149,13 @@ describe('PlaygroundPage', () => {
     render(<PlaygroundPage />)
 
     await writeFileViaExplorer(user, 'readme.md', 'hello world')
+    expect(screen.getByRole('button', { name: 'readme.md' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /reset/i }))
 
-    const panel = screen.getByTestId('repo-state-panel')
-    const parsed = JSON.parse(panel.textContent ?? '')
-    expect(parsed.workingDirectory).toEqual({})
+    expect(
+      screen.queryByRole('button', { name: 'readme.md' }),
+    ).not.toBeInTheDocument()
   })
 
   it('does not duplicate the FileExplorer or Terminal when Reset is clicked repeatedly', async () => {

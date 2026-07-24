@@ -1,37 +1,54 @@
 .playground-page {
-  max-width: 64rem;
+  max-width: 90rem;
   margin: 0 auto;
+  width: 100%;
+  height: calc(100vh - var(--layout-header-height) - (var(--space-6) * 2));
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.playground-reset-button {
-  align-self: flex-start;
-}
-
-.playground-explorer {
-  height: 24rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
-}
-
-.playground-workspace {
+.playground-page-topbar {
+  flex-shrink: 0;
   display: flex;
-  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.playground-workspace > * {
+.playground-page-topbar h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.playground-page > .resizable-panels {
   flex: 1;
-  min-width: 0;
+  min-height: 0;
 }
 
-.playground-repo-state {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
-  padding: var(--space-4);
-  font-family: var(--font-code);
-  font-size: 0.8125rem;
-  overflow-x: auto;
+.playground-terminal {
+  height: 100%;
+  display: flex;
+  padding: 0 var(--space-2);
+}
+
+.playground-terminal > .resizable-panels {
+  height: 100%;
+  width: 100%;
+}
+
+.playground-terminal .terminal {
+  height: 100%;
+}
+
+.playground-graph {
+  height: 100%;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+}
+
+.playground-graph .commit-graph {
+  height: 100%;
+  max-height: none;
 }
