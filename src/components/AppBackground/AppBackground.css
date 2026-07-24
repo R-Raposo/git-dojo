@@ -26,11 +26,11 @@
 }
 
 .app-bg-graph-node {
-  fill: var(--color-accent-rail);
+  fill: var(--color-bg-graph);
 }
 
 .app-bg-graph-edge {
-  stroke: var(--color-accent-rail);
+  stroke: var(--color-bg-graph);
   stroke-width: 0.2;
 }
 

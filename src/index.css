@@ -17,6 +17,7 @@
   --color-accent-dock: #b8763e;
   --color-accent-growth: #4a8b5c;
   --color-accent-error: #d1453b;
+  --color-bg-graph: var(--color-accent-rail);
 
   /* typography */
   --font-ui: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -32,6 +33,19 @@
 
   /* layout */
   --layout-header-height: 4rem;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #1a1d21;
+  --color-surface: #0d1117;
+  --color-border: #30363d;
+  --color-text: #c9d1d9;
+  --color-text-muted: #8b949e;
+  --color-accent-rail: #5b9bd5;
+  --color-accent-dock: #d99a5b;
+  --color-accent-growth: #6fcf87;
+  --color-accent-error: #e5534b;
+  --color-bg-graph: #8b95a1;
 }
 
 *,
