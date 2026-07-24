@@ -265,4 +265,95 @@ describe('FileExplorer content editor', () => {
     expect(handleChange).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'a.txt' })).toBeInTheDocument()
   })
+
+  it('keeps the toolbar and breadcrumb visible while the editor is open', async () => {
+    const user = userEvent.setup()
+    render(<FileExplorer workingDirectory={{ 'a.txt': 'old' }} onWorkingDirectoryChange={() => {}} />)
+
+    await user.dblClick(screen.getByRole('button', { name: 'a.txt' }))
+
+    expect(screen.getByRole('toolbar', { name: /file actions/i })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: /current folder/i })).toBeInTheDocument()
+  })
+})
+
+describe('FileExplorer live sync with external workingDirectory changes', () => {
+  it('clears a selection whose path no longer exists after an external change (e.g. a checkout)', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <FileExplorer workingDirectory={{ 'a.txt': '1' }} onWorkingDirectoryChange={() => {}} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'a.txt' }))
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+
+    rerender(<FileExplorer workingDirectory={{ 'other.txt': '2' }} onWorkingDirectoryChange={() => {}} />)
+
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled()
+  })
+
+  it('navigates back to the root when the current folder no longer exists', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <FileExplorer workingDirectory={{ 'src/a.txt': '1' }} onWorkingDirectoryChange={() => {}} />,
+    )
+
+    await user.dblClick(screen.getByRole('button', { name: 'src' }))
+    expect(screen.getByRole('button', { name: 'a.txt' })).toBeInTheDocument()
+
+    rerender(<FileExplorer workingDirectory={{ 'other.txt': '2' }} onWorkingDirectoryChange={() => {}} />)
+
+    expect(screen.queryByRole('button', { name: 'a.txt' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'other.txt' })).toBeInTheDocument()
+  })
+
+  it('closes the content editor if the file it was editing no longer exists', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <FileExplorer workingDirectory={{ 'a.txt': 'old' }} onWorkingDirectoryChange={() => {}} />,
+    )
+
+    await user.dblClick(screen.getByRole('button', { name: 'a.txt' }))
+    expect(screen.getByLabelText('Editing a.txt')).toBeInTheDocument()
+
+    rerender(<FileExplorer workingDirectory={{}} onWorkingDirectoryChange={() => {}} />)
+
+    expect(screen.queryByLabelText('Editing a.txt')).not.toBeInTheDocument()
+  })
+})
+
+describe('FileExplorer name collisions', () => {
+  it('rejects creating a file whose name collides with an existing sibling', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer workingDirectory={{ 'a.txt': 'keep me' }} onWorkingDirectoryChange={handleChange} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: '+ File' }))
+    await user.type(screen.getByLabelText(/new file name/i), 'a.txt{Enter}')
+
+    expect(handleChange).not.toHaveBeenCalled()
+    expect(screen.getByText(/already exists/i)).toBeInTheDocument()
+  })
+
+  it('rejects renaming a file onto an existing sibling name', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'a.txt': '1', 'b.txt': '2' }}
+        onWorkingDirectoryChange={handleChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'a.txt' }))
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    const input = screen.getByDisplayValue('a.txt')
+    await user.clear(input)
+    await user.type(input, 'b.txt{Enter}')
+
+    expect(handleChange).not.toHaveBeenCalled()
+    expect(screen.getByText(/already exists/i)).toBeInTheDocument()
+  })
 })

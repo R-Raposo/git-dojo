@@ -1,6 +1,13 @@
 import { useId, useState } from 'react'
 import type { FileTree } from '../../git-engine'
-import { deletePath, listDirectoryEntries, renamePath } from './fileTreeUtils'
+import {
+  deletePath,
+  fileExists,
+  folderExists,
+  listDirectoryEntries,
+  pathExists,
+  renamePath,
+} from './fileTreeUtils'
 import type { FileExplorerEntry } from './fileTreeUtils'
 import './FileExplorer.css'
 
@@ -20,12 +27,38 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
   const [selection, setSelection] = useState<Selection | null>(null)
   const [creatingKind, setCreatingKind] = useState<'file' | 'folder' | null>(null)
   const [createDraft, setCreateDraft] = useState('')
+  const [createError, setCreateError] = useState<string | null>(null)
   const [renamingPath, setRenamingPath] = useState<string | null>(null)
   const [renameDraft, setRenameDraft] = useState('')
+  const [renameError, setRenameError] = useState<string | null>(null)
   const [editingFilePath, setEditingFilePath] = useState<string | null>(null)
   const [editingContent, setEditingContent] = useState('')
   const createInputId = useId()
   const renameInputId = useId()
+  const editorInputId = useId()
+  const [prevWorkingDirectory, setPrevWorkingDirectory] = useState(workingDirectory)
+
+  // workingDirectory can change out from under this component (e.g. a `git
+  // checkout`/`merge`/`pull` typed into the Terminal) — revalidate anything
+  // that references a path so stale UI state never acts on a path that no
+  // longer exists. This runs during render (the React-sanctioned way to
+  // adjust state in response to a prop change) rather than in an effect, so
+  // there's no stale-state flash on the frame the prop changes.
+  if (workingDirectory !== prevWorkingDirectory) {
+    setPrevWorkingDirectory(workingDirectory)
+    setCurrentPath((previous) =>
+      previous !== '' && !folderExists(workingDirectory, emptyFolderPaths, previous) ? '' : previous,
+    )
+    setSelection((previous) =>
+      previous && !pathExists(workingDirectory, emptyFolderPaths, previous.path) ? null : previous,
+    )
+    setRenamingPath((previous) =>
+      previous !== null && !pathExists(workingDirectory, emptyFolderPaths, previous) ? null : previous,
+    )
+    setEditingFilePath((previous) =>
+      previous !== null && !fileExists(workingDirectory, previous) ? null : previous,
+    )
+  }
 
   const entries = listDirectoryEntries(workingDirectory, emptyFolderPaths, currentPath)
   const breadcrumbSegments = currentPath === '' ? [] : currentPath.split('/')
@@ -44,15 +77,21 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
   function startCreate(kind: 'file' | 'folder') {
     setCreatingKind(kind)
     setCreateDraft('')
+    setCreateError(null)
   }
 
   function confirmCreate() {
     const name = createDraft.trim()
     if (name.length === 0) {
       setCreatingKind(null)
+      setCreateError(null)
       return
     }
     const path = joinCurrentPath(name)
+    if (pathExists(workingDirectory, emptyFolderPaths, path)) {
+      setCreateError(`"${name}" already exists here.`)
+      return
+    }
     if (creatingKind === 'file') {
       onWorkingDirectoryChange({ ...workingDirectory, [path]: '' })
     } else if (creatingKind === 'folder') {
@@ -62,6 +101,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
     }
     setCreatingKind(null)
     setCreateDraft('')
+    setCreateError(null)
   }
 
   function handleDelete() {
@@ -76,6 +116,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
     setSelection({ path, isFolder })
     setRenamingPath(path)
     setRenameDraft(name)
+    setRenameError(null)
   }
 
   function confirmRename() {
@@ -83,9 +124,14 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
     const name = renameDraft.trim()
     if (name.length === 0) {
       setRenamingPath(null)
+      setRenameError(null)
       return
     }
     const newPath = joinCurrentPath(name)
+    if (newPath !== selection.path && pathExists(workingDirectory, emptyFolderPaths, newPath)) {
+      setRenameError(`"${name}" already exists here.`)
+      return
+    }
     const result = renamePath(
       workingDirectory,
       emptyFolderPaths,
@@ -97,6 +143,7 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
     setEmptyFolderPaths(result.emptyFolderPaths)
     setSelection({ path: newPath, isFolder: selection.isFolder })
     setRenamingPath(null)
+    setRenameError(null)
   }
 
   function handleEntryKeyDown(event: React.KeyboardEvent, entry: FileExplorerEntry) {
@@ -128,32 +175,9 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
     setEditingContent('')
   }
 
-  if (editingFilePath !== null) {
-    return (
-      <div className="file-explorer">
-        <div className="file-explorer-editor">
-          <label htmlFor={editingFilePath}>Editing {editingFilePath}</label>
-          <textarea
-            id={editingFilePath}
-            value={editingContent}
-            onChange={(event) => setEditingContent(event.target.value)}
-          />
-          <div className="file-explorer-editor-actions">
-            <button type="button" className="btn btn-primary" onClick={handleSaveEditor}>
-              Save
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={handleCancelEditor}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="file-explorer">
-      <div className="file-explorer-toolbar">
+      <div className="file-explorer-toolbar" role="toolbar" aria-label="File actions">
         <button type="button" className="btn btn-secondary" onClick={() => startCreate('file')}>
           + File
         </button>
@@ -202,67 +226,100 @@ function FileExplorer({ workingDirectory, onWorkingDirectoryChange }: FileExplor
           )
         })}
       </nav>
-      <ul className="file-explorer-listing">
-        {entries.length === 0 && creatingKind === null && (
-          <li className="file-explorer-empty">This folder is empty.</li>
-        )}
-        {entries.map((entry) =>
-          renamingPath === entry.path ? (
-            <li key={entry.path}>
-              <label htmlFor={renameInputId} className="sr-only">
-                Rename {entry.name}
+      {editingFilePath !== null ? (
+        <div className="file-explorer-editor">
+          <label htmlFor={editorInputId}>Editing {editingFilePath}</label>
+          <textarea
+            id={editorInputId}
+            value={editingContent}
+            onChange={(event) => setEditingContent(event.target.value)}
+          />
+          <div className="file-explorer-editor-actions">
+            <button type="button" className="btn btn-primary" onClick={handleSaveEditor}>
+              Save
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={handleCancelEditor}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <ul className="file-explorer-listing">
+          {entries.length === 0 && creatingKind === null && (
+            <li className="file-explorer-empty">This folder is empty.</li>
+          )}
+          {entries.map((entry) =>
+            renamingPath === entry.path ? (
+              <li key={entry.path}>
+                <label htmlFor={renameInputId} className="sr-only">
+                  Rename {entry.name}
+                </label>
+                <input
+                  id={renameInputId}
+                  autoFocus
+                  value={renameDraft}
+                  onChange={(event) => {
+                    setRenameDraft(event.target.value)
+                    setRenameError(null)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') confirmRename()
+                    if (event.key === 'Escape') {
+                      setRenamingPath(null)
+                      setRenameError(null)
+                    }
+                  }}
+                  onBlur={confirmRename}
+                />
+                {renameError && <p className="file-explorer-error">{renameError}</p>}
+              </li>
+            ) : (
+              <li key={entry.path}>
+                <button
+                  type="button"
+                  className={[
+                    'file-explorer-entry',
+                    entry.isFolder ? 'file-explorer-entry-folder' : 'file-explorer-entry-file',
+                    selection?.path === entry.path ? 'file-explorer-entry-selected' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
+                  onDoubleClick={() => (entry.isFolder ? navigateTo(entry.path) : openEditor(entry.path))}
+                  onKeyDown={(event) => handleEntryKeyDown(event, entry)}
+                >
+                  {entry.name}
+                </button>
+              </li>
+            ),
+          )}
+          {creatingKind && (
+            <li>
+              <label htmlFor={createInputId} className="sr-only">
+                New {creatingKind} name
               </label>
               <input
-                id={renameInputId}
+                id={createInputId}
                 autoFocus
-                value={renameDraft}
-                onChange={(event) => setRenameDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') confirmRename()
-                  if (event.key === 'Escape') setRenamingPath(null)
+                value={createDraft}
+                onChange={(event) => {
+                  setCreateDraft(event.target.value)
+                  setCreateError(null)
                 }}
-                onBlur={confirmRename}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') confirmCreate()
+                  if (event.key === 'Escape') {
+                    setCreatingKind(null)
+                    setCreateError(null)
+                  }
+                }}
+                onBlur={confirmCreate}
               />
+              {createError && <p className="file-explorer-error">{createError}</p>}
             </li>
-          ) : (
-            <li key={entry.path}>
-              <button
-                type="button"
-                className={[
-                  'file-explorer-entry',
-                  entry.isFolder ? 'file-explorer-entry-folder' : 'file-explorer-entry-file',
-                  selection?.path === entry.path ? 'file-explorer-entry-selected' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
-                onDoubleClick={() => (entry.isFolder ? navigateTo(entry.path) : openEditor(entry.path))}
-                onKeyDown={(event) => handleEntryKeyDown(event, entry)}
-              >
-                {entry.name}
-              </button>
-            </li>
-          ),
-        )}
-        {creatingKind && (
-          <li>
-            <label htmlFor={createInputId} className="sr-only">
-              New {creatingKind} name
-            </label>
-            <input
-              id={createInputId}
-              autoFocus
-              value={createDraft}
-              onChange={(event) => setCreateDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') confirmCreate()
-                if (event.key === 'Escape') setCreatingKind(null)
-              }}
-              onBlur={confirmCreate}
-            />
-          </li>
-        )}
-      </ul>
+          )}
+        </ul>
+      )}
     </div>
   )
 }

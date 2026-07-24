@@ -108,7 +108,14 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-2);
-  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.file-explorer-error {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-accent-error);
 }
 
 .file-explorer-editor label {

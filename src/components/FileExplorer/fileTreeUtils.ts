@@ -50,6 +50,29 @@ export function listDirectoryEntries(
   })
 }
 
+export function fileExists(workingDirectory: FileTree, path: string): boolean {
+  return Object.hasOwn(workingDirectory, path)
+}
+
+export function folderExists(
+  workingDirectory: FileTree,
+  emptyFolderPaths: readonly string[],
+  path: string,
+): boolean {
+  if (path === '') return true
+  if (emptyFolderPaths.includes(path)) return true
+  const prefix = `${path}/`
+  return Object.keys(workingDirectory).some((filePath) => filePath.startsWith(prefix))
+}
+
+export function pathExists(
+  workingDirectory: FileTree,
+  emptyFolderPaths: readonly string[],
+  path: string,
+): boolean {
+  return fileExists(workingDirectory, path) || folderExists(workingDirectory, emptyFolderPaths, path)
+}
+
 export function renamePath(
   workingDirectory: FileTree,
   emptyFolderPaths: readonly string[],

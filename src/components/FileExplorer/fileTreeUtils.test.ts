@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deletePath, listDirectoryEntries, renamePath } from './fileTreeUtils'
+import { deletePath, listDirectoryEntries, pathExists, renamePath } from './fileTreeUtils'
 
 describe('listDirectoryEntries', () => {
   it('lists files and inferred folders at the root', () => {
@@ -93,5 +93,28 @@ describe('deletePath', () => {
   it('removes a matching or nested empty-folder path', () => {
     const result = deletePath({}, ['assets', 'assets/icons', 'other'], 'assets', true)
     expect(result.emptyFolderPaths).toEqual(['other'])
+  })
+})
+
+describe('pathExists', () => {
+  it('is true for a tracked file', () => {
+    expect(pathExists({ 'a.txt': '1' }, [], 'a.txt')).toBe(true)
+  })
+
+  it('is true for a folder derived from a tracked file', () => {
+    expect(pathExists({ 'src/a.txt': '1' }, [], 'src')).toBe(true)
+  })
+
+  it('is true for a user-created empty folder', () => {
+    expect(pathExists({}, ['assets'], 'assets')).toBe(true)
+  })
+
+  it('is false once a file has been deleted and no folder/empty-folder entry backs it', () => {
+    expect(pathExists({}, [], 'a.txt')).toBe(false)
+    expect(pathExists({ 'other.txt': '1' }, [], 'src')).toBe(false)
+  })
+
+  it('treats the root path as always existing', () => {
+    expect(pathExists({}, [], '')).toBe(true)
   })
 })
