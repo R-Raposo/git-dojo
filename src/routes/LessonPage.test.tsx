@@ -230,7 +230,7 @@ describe('LessonPage', () => {
       screen.getByText(gitInitLesson.walkthrough[0].narration),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('nothing to commit, working tree clean'),
+      screen.getByText('error: not a git repository — run git init first'),
     ).toBeInTheDocument()
   })
 
