@@ -3,3 +3,5 @@ node_modules
 pnpm-lock.yaml
 CLAUDE.md
 docs
+test-results
+playwright-report

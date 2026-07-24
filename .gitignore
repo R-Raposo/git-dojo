@@ -26,3 +26,7 @@ dist-ssr
 # Superpowers subagent-driven-development scratch (ledgers, task briefs, review diffs)
 .superpowers/
 .worktrees/
+
+# Playwright e2e output artifacts
+test-results/
+playwright-report/
