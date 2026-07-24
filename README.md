@@ -40,3 +40,26 @@ pnpm dev
 | `pnpm run format:check` | Check formatting without writing changes                   |
 | `pnpm test`             | Run the test suite once                                    |
 | `pnpm run test:watch`   | Run tests in watch mode                                    |
+| `pnpm run test:e2e`     | Run Playwright end-to-end tests (requires the one-time setup below) |
+
+## End-to-end tests
+
+Playwright drives a real Chromium browser against a production build of the
+app. One-time setup (browser binaries aren't installed via `pnpm install`):
+
+```bash
+pnpm exec playwright install chromium
+```
+
+Then run the suite:
+
+```bash
+pnpm run test:e2e
+```
+
+This builds the app and serves it via `vite preview` automatically — no
+need to have `pnpm dev` running first. There is no CI pipeline in this repo
+yet (no `.github/workflows/`), so this suite currently only runs locally;
+wiring it into CI is out of scope until a separate "add CI" effort exists
+(see `docs/superpowers/specs/2026-07-24-playwright-e2e-tests-design.md`,
+open question 1).

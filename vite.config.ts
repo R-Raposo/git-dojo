@@ -9,7 +9,12 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    exclude: [...configDefaults.exclude, '.claude/worktrees/**', '.worktrees/**'],
+    exclude: [
+      ...configDefaults.exclude,
+      '.claude/worktrees/**',
+      '.worktrees/**',
+      'e2e/**',
+    ],
     // Node >=25 exposes a built-in localStorage that shadows jsdom's
     // real Storage but is inert without --localstorage-file.
     execArgv: ['--no-experimental-webstorage'],
