@@ -82,6 +82,21 @@ describe('PlaygroundPage', () => {
     expect(screen.getByText('No commits yet.')).toBeInTheDocument()
   })
 
+  it('blocks commands before git init and unblocks them after', async () => {
+    const user = userEvent.setup()
+    render(<PlaygroundPage />)
+
+    const commandInput = screen.getByLabelText(/git command input/i)
+    await user.type(commandInput, 'git status{Enter}')
+    expect(
+      screen.getByText('error: not a git repository — run git init first'),
+    ).toBeInTheDocument()
+
+    await user.type(commandInput, 'git init{Enter}')
+    await user.type(commandInput, 'git status{Enter}')
+    expect(screen.getByText('nothing to commit, working tree clean')).toBeInTheDocument()
+  })
+
   it('clears the Terminal scrollback when Reset is clicked', async () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)

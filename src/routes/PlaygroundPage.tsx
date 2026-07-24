@@ -8,11 +8,14 @@ import type { FileTree, RepoState } from '../git-engine'
 import './PlaygroundPage.css'
 
 function PlaygroundPage() {
-  const [repoState, setRepoState] = useState<RepoState>(createEmptyRepo())
+  const [repoState, setRepoState] = useState<RepoState>({
+    ...createEmptyRepo(),
+    initialized: false,
+  })
   const [resetCount, setResetCount] = useState(0)
 
   function handleReset() {
-    setRepoState(createEmptyRepo())
+    setRepoState({ ...createEmptyRepo(), initialized: false })
     setResetCount((count) => count + 1)
   }
 
