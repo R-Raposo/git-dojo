@@ -643,7 +643,7 @@ Expected: `1 passed`.
 - [ ] **Step 3: Run the full e2e suite once, all files together**
 
 Run: `pnpm run test:e2e`
-Expected: `7 passed` (3 playground + 1 git-init + 1 git-add + 1 git-commit).
+Expected: `6 passed` (3 playground + 1 git-init + 1 git-add + 1 git-commit).
 
 - [ ] **Step 4: Commit**
 
