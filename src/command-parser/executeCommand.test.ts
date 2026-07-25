@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { executeCommand } from './executeCommand'
-import { createEmptyRepo } from '../git-engine'
+import { add, branch, commit, createEmptyRepo } from '../git-engine'
 import type { RepoState } from '../git-engine'
 
 describe('executeCommand — uninitialized repo gating', () => {
@@ -396,6 +396,116 @@ describe('executeCommand: branch/checkout/merge', () => {
     }
     const result = executeCommand(onOther, { type: 'merge', branchName: 'main' })
     expect(result.output).toEqual(['Already up to date'])
+  })
+})
+
+describe('executeCommand — branch delete', () => {
+  it('deletes an existing non-current branch', () => {
+    let repo = createEmptyRepo()
+    repo = { ...repo, workingDirectory: { 'a.txt': 'x' } }
+    repo = add(repo, ['a.txt'])
+    repo = commit(repo, 'first')
+    repo = branch(repo, 'feature')
+
+    const result = executeCommand(repo, { type: 'branch-delete', branchName: 'feature' })
+    expect(result.output).toEqual([`Deleted branch feature`])
+    expect(result.repoState.branches).not.toHaveProperty('feature')
+  })
+
+  it('errors when the branch does not exist', () => {
+    const repo = createEmptyRepo()
+    const result = executeCommand(repo, { type: 'branch-delete', branchName: 'nope' })
+    expect(result.output).toEqual([`error: branch 'nope' not found`])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('errors when deleting the current branch', () => {
+    let repo = createEmptyRepo()
+    repo = { ...repo, workingDirectory: { 'a.txt': 'x' } }
+    repo = add(repo, ['a.txt'])
+    repo = commit(repo, 'first')
+
+    const result = executeCommand(repo, { type: 'branch-delete', branchName: 'main' })
+    expect(result.output).toEqual([
+      `error: cannot delete branch 'main' — it's the branch you're currently on`,
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('errors during an unresolved merge conflict', () => {
+    let repo = createEmptyRepo()
+    repo = {
+      ...repo,
+      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
+    }
+    const result = executeCommand(repo, { type: 'branch-delete', branchName: 'feature' })
+    expect(result.output).toEqual([
+      'error: finish the merge first (git commit or git merge --abort)',
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+})
+
+describe('executeCommand — branch rename', () => {
+  it('renames an existing branch', () => {
+    let repo = createEmptyRepo()
+    repo = { ...repo, workingDirectory: { 'a.txt': 'x' } }
+    repo = add(repo, ['a.txt'])
+    repo = commit(repo, 'first')
+    repo = branch(repo, 'feature')
+
+    const result = executeCommand(repo, {
+      type: 'branch-rename',
+      oldName: 'feature',
+      newName: 'feature-renamed',
+    })
+    expect(result.output).toEqual([])
+    expect(result.repoState.branches).not.toHaveProperty('feature')
+    expect(result.repoState.branches['feature-renamed']).toBeDefined()
+  })
+
+  it('errors when oldName does not exist', () => {
+    const repo = createEmptyRepo()
+    const result = executeCommand(repo, {
+      type: 'branch-rename',
+      oldName: 'nope',
+      newName: 'whatever',
+    })
+    expect(result.output).toEqual([`error: branch 'nope' not found`])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('errors when newName already exists', () => {
+    let repo = createEmptyRepo()
+    repo = { ...repo, workingDirectory: { 'a.txt': 'x' } }
+    repo = add(repo, ['a.txt'])
+    repo = commit(repo, 'first')
+    repo = branch(repo, 'feature')
+
+    const result = executeCommand(repo, {
+      type: 'branch-rename',
+      oldName: 'feature',
+      newName: 'main',
+    })
+    expect(result.output).toEqual([`a branch named 'main' already exists`])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('errors during an unresolved merge conflict', () => {
+    let repo = createEmptyRepo()
+    repo = {
+      ...repo,
+      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
+    }
+    const result = executeCommand(repo, {
+      type: 'branch-rename',
+      oldName: 'main',
+      newName: 'trunk',
+    })
+    expect(result.output).toEqual([
+      'error: finish the merge first (git commit or git merge --abort)',
+    ])
+    expect(result.repoState).toBe(repo)
   })
 })
 

@@ -50,6 +50,11 @@ const GROWTH_ACCENT_COMMANDS = new Set<ParsedCommand['type']>([
   'checkout-side',
 ])
 
+// branch-delete/branch-rename are intentionally left unaccented: like
+// merge/merge-abort, they're branch-lifecycle-adjacent but administrative
+// (removing/relabeling) rather than "growth" (creating/extending), so
+// neither accent set fits.
+
 function accentClassForCommand(commandType: ParsedCommand['type']): string {
   if (DOCK_ACCENT_COMMANDS.has(commandType)) return 'terminal-accent-dock'
   if (GROWTH_ACCENT_COMMANDS.has(commandType)) return 'terminal-accent-growth'

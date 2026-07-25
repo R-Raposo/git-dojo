@@ -24,6 +24,12 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
       return true
     case 'branch':
       return a.branchName === (b as typeof a).branchName
+    case 'branch-delete':
+      return a.branchName === (b as typeof a).branchName
+    case 'branch-rename': {
+      const other = b as typeof a
+      return a.oldName === other.oldName && a.newName === other.newName
+    }
     case 'checkout': {
       const other = b as typeof a
       return a.target === other.target && a.createBranch === other.createBranch

@@ -6,6 +6,7 @@ import {
   checkoutSide,
   clone,
   commit,
+  deleteBranch,
   diff,
   fetch as fetchOp,
   init,
@@ -19,6 +20,7 @@ import {
   pull,
   push,
   remoteAdd,
+  renameBranch,
   restore,
   status,
   tag,
@@ -154,6 +156,53 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         return { repoState, output: ['cannot create a branch before the first commit'] }
       }
       return { repoState: next, output: [] }
+    }
+    case 'branch-delete': {
+      if (repoState.mergeConflict !== undefined) {
+        return {
+          repoState,
+          output: ['error: finish the merge first (git commit or git merge --abort)'],
+        }
+      }
+      if (!(command.branchName in repoState.branches)) {
+        return { repoState, output: [`error: branch '${command.branchName}' not found`] }
+      }
+      if (
+        repoState.head.type === 'branch' &&
+        repoState.head.branchName === command.branchName
+      ) {
+        return {
+          repoState,
+          output: [
+            `error: cannot delete branch '${command.branchName}' — it's the branch you're currently on`,
+          ],
+        }
+      }
+      return {
+        repoState: deleteBranch(repoState, command.branchName),
+        output: [`Deleted branch ${command.branchName}`],
+      }
+    }
+    case 'branch-rename': {
+      if (repoState.mergeConflict !== undefined) {
+        return {
+          repoState,
+          output: ['error: finish the merge first (git commit or git merge --abort)'],
+        }
+      }
+      if (!(command.oldName in repoState.branches)) {
+        return { repoState, output: [`error: branch '${command.oldName}' not found`] }
+      }
+      if (command.newName in repoState.branches) {
+        return {
+          repoState,
+          output: [`a branch named '${command.newName}' already exists`],
+        }
+      }
+      return {
+        repoState: renameBranch(repoState, command.oldName, command.newName),
+        output: [],
+      }
     }
     case 'checkout': {
       if (repoState.mergeConflict !== undefined) {
