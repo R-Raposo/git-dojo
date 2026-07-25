@@ -402,7 +402,7 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         }
       }
       const next = deleteRemoteBranch(repoState, command.branchName)
-      return { repoState: next, output: [` - [deleted]         ${command.branchName}`] }
+      return { repoState: next, output: [`Deleted branch ${command.branchName} on origin`] }
     }
     case 'pull': {
       if (!('origin' in repoState.remotes)) {

@@ -641,7 +641,21 @@ describe('executeCommand — push-delete', () => {
     const result = executeCommand(repo, { type: 'push-delete', branchName: 'feature-x' })
     expect(result.repoState.remotes['origin'].branches).not.toHaveProperty('feature-x')
     expect(result.repoState.remoteTrackingBranches).not.toHaveProperty('origin/feature-x')
-    expect(result.output).toEqual([' - [deleted]         feature-x'])
+    expect(result.output).toEqual(['Deleted branch feature-x on origin'])
+  })
+
+  it('allows re-pushing a deleted branch as a brand-new remote branch', () => {
+    const repo = repoWithFeatureBranchPushed()
+    const afterDelete = executeCommand(repo, {
+      type: 'push-delete',
+      branchName: 'feature-x',
+    }).repoState
+    const afterRepush = executeCommand(afterDelete, {
+      type: 'push',
+      branchName: 'feature-x',
+    }).repoState
+    expect(afterRepush.remotes['origin'].branches).toHaveProperty('feature-x')
+    expect(afterRepush.remoteTrackingBranches).toHaveProperty('origin/feature-x')
   })
 
   it('errors when there is no remote named origin', () => {
