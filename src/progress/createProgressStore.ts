@@ -1,6 +1,6 @@
 import type { Progress, ProgressStore } from './types'
 
-const STORAGE_KEY = 'git-game:progress'
+const STORAGE_KEY = 'good2git:progress'
 
 function createEmptyProgress(): Progress {
   return { completedLessonIds: [] }

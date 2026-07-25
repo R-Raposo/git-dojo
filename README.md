@@ -1,4 +1,4 @@
-# Git Learning Game
+# Good2Git
 
 A browser-based game that teaches git concepts and commands. Every command or
 concept is taught through a four-beat "Concept Lesson": a metaphor and

@@ -34,7 +34,7 @@ describe('useTheme', () => {
       result.current.toggleTheme()
     })
 
-    expect(window.localStorage.getItem('git-game:theme')).toBe('dark')
+    expect(window.localStorage.getItem('good2git:theme')).toBe('dark')
   })
 
   it('toggling twice returns to the original theme', () => {

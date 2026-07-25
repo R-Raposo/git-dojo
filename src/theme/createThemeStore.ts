@@ -1,6 +1,6 @@
 import type { Theme, ThemeStore } from './types'
 
-const STORAGE_KEY = 'git-game:theme'
+const STORAGE_KEY = 'good2git:theme'
 
 function isTheme(value: unknown): value is Theme {
   return value === 'light' || value === 'dark'
