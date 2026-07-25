@@ -365,3 +365,28 @@ describe('parseCommand — git branch -d/-D/-m', () => {
     expect(result.ok).toBe(false)
   })
 })
+
+describe('parseCommand: git push --delete', () => {
+  it('parses "git push origin --delete <branch>" as push-delete', () => {
+    const result = parseCommand('git push origin --delete feature-x')
+    expect(result).toEqual({ ok: true, command: { type: 'push-delete', branchName: 'feature-x' } })
+  })
+
+  it('parses "git push --delete <branch>" (origin implied) as push-delete', () => {
+    const result = parseCommand('git push --delete feature-x')
+    expect(result).toEqual({ ok: true, command: { type: 'push-delete', branchName: 'feature-x' } })
+  })
+
+  it('rejects --delete with no branch name', () => {
+    const result = parseCommand('git push origin --delete')
+    expect(result.ok).toBe(false)
+  })
+
+  it('still parses a normal "git push origin <branch>" as push', () => {
+    const result = parseCommand('git push origin main')
+    expect(result).toEqual({
+      ok: true,
+      command: { type: 'push', branchName: 'main' },
+    })
+  })
+})

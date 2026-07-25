@@ -18,6 +18,7 @@ export type ParsedCommand =
   | { type: 'clone' }
   | { type: 'fetch' }
   | { type: 'push'; branchName?: string }
+  | { type: 'push-delete'; branchName: string }
   | { type: 'pull' }
   | { type: 'tag'; tagName?: string }
 

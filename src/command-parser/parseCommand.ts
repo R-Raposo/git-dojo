@@ -158,10 +158,25 @@ function parseFetch(args: string[]): ParseResult {
 function parsePush(args: string[]): ParseResult {
   if (args.length === 0) return { ok: true, command: { type: 'push' } }
   if (args[0] === 'origin' && args.length === 1) return { ok: true, command: { type: 'push' } }
+  if (args[0] === 'origin' && args[1] === '--delete' && args[2] !== undefined && args.length === 3) {
+    return { ok: true, command: { type: 'push-delete', branchName: args[2] } }
+  }
+  if (args[0] === 'origin' && args[1] === '--delete' && args.length === 2) {
+    return {
+      ok: false,
+      error: 'Usage: git push [origin [branch]] | git push origin --delete <branch>',
+    }
+  }
+  if (args[0] === '--delete' && args[1] !== undefined && args.length === 2) {
+    return { ok: true, command: { type: 'push-delete', branchName: args[1] } }
+  }
   if (args[0] === 'origin' && args.length === 2) {
     return { ok: true, command: { type: 'push', branchName: args[1] } }
   }
-  return { ok: false, error: 'Usage: git push [origin [branch]]' }
+  return {
+    ok: false,
+    error: 'Usage: git push [origin [branch]] | git push origin --delete <branch>',
+  }
 }
 
 function parsePull(args: string[]): ParseResult {
