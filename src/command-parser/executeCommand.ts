@@ -22,6 +22,9 @@ import {
 } from '../git-engine'
 import type { Commit, FileDiff, RepoState, StatusMap } from '../git-engine'
 import type { ParsedCommand } from './types'
+// Deliberately imported directly, not from '../git-engine': isIgnored is an
+// internal helper (same convention as resolveHead) and is not barrel-exported.
+import { isIgnored } from '../git-engine/operations/isIgnored'
 
 export interface ExecuteResult {
   repoState: RepoState
@@ -66,7 +69,7 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
     }
     case 'add': {
       const filePaths = command.filePaths.includes('.')
-        ? Object.keys(repoState.workingDirectory)
+        ? Object.keys(repoState.workingDirectory).filter((path) => !isIgnored(repoState, path))
         : command.filePaths
       return { repoState: add(repoState, filePaths), output: [] }
     }

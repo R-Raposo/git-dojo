@@ -82,6 +82,26 @@ describe('executeCommand — add', () => {
     const result = executeCommand(repo, { type: 'add', filePaths: ['.'] })
     expect(result.repoState.stagingArea).toEqual({ 'a.txt': 'hello', 'b.txt': 'world' })
   })
+
+  it('skips .gitignore-matched files when wildcard-adding with "git add ."', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { '.gitignore': '*.log\n', 'debug.log': 'oops', 'menu.txt': 'latte' },
+    }
+    const result = executeCommand(repo, { type: 'add', filePaths: ['.'] })
+    // .gitignore itself is never ignored (Task 1), so a bare "git add ." still
+    // stages it alongside menu.txt, while debug.log is skipped.
+    expect(result.repoState.stagingArea).toEqual({ '.gitignore': '*.log\n', 'menu.txt': 'latte' })
+  })
+
+  it('still force-adds an ignored file when it is named exactly', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { '.gitignore': '*.log\n', 'debug.log': 'oops' },
+    }
+    const result = executeCommand(repo, { type: 'add', filePaths: ['debug.log'] })
+    expect(result.repoState.stagingArea).toEqual({ 'debug.log': 'oops' })
+  })
 })
 
 describe('executeCommand — commit', () => {
