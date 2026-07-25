@@ -40,6 +40,23 @@ function parseRestore(args: string[]): ParseResult {
 }
 
 function parseCommit(args: string[]): ParseResult {
+  const amendIndex = args.indexOf('--amend')
+  if (amendIndex !== -1) {
+    const rest = [...args.slice(0, amendIndex), ...args.slice(amendIndex + 1)]
+    const flagIndex = rest.indexOf('-m')
+    if (flagIndex === -1) {
+      return { ok: true, command: { type: 'commit-amend' } }
+    }
+    const message = rest[flagIndex + 1]
+    if (message === undefined || message.trim().length === 0) {
+      return {
+        ok: false,
+        error: 'Commit message cannot be empty. Usage: git commit --amend [-m "<message>"]',
+      }
+    }
+    return { ok: true, command: { type: 'commit-amend', message } }
+  }
+
   const flagIndex = args.indexOf('-m')
   if (flagIndex === -1) {
     return { ok: false, error: 'Usage: git commit -m "<message>"' }

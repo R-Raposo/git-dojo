@@ -51,6 +51,27 @@ describe('parseCommand — valid input', () => {
     })
   })
 
+  it('parses "git commit --amend" with no message', () => {
+    expect(parseCommand('git commit --amend')).toEqual({
+      ok: true,
+      command: { type: 'commit-amend' },
+    })
+  })
+
+  it('parses "git commit --amend -m "<message>""', () => {
+    expect(parseCommand('git commit --amend -m "new"')).toEqual({
+      ok: true,
+      command: { type: 'commit-amend', message: 'new' },
+    })
+  })
+
+  it('parses "git commit -m "<message>" --amend" (flag order reversed)', () => {
+    expect(parseCommand('git commit -m "new" --amend')).toEqual({
+      ok: true,
+      command: { type: 'commit-amend', message: 'new' },
+    })
+  })
+
   it('parses "git status" with no args', () => {
     expect(parseCommand('git status')).toEqual({
       ok: true,
@@ -122,6 +143,14 @@ describe('parseCommand — invalid input', () => {
     expect(result).toEqual({
       ok: false,
       error: 'Commit message cannot be empty. Usage: git commit -m "<message>"',
+    })
+  })
+
+  it('rejects "git commit --amend -m" with an empty message', () => {
+    const result = parseCommand('git commit --amend -m ""')
+    expect(result).toEqual({
+      ok: false,
+      error: 'Commit message cannot be empty. Usage: git commit --amend [-m "<message>"]',
     })
   })
 

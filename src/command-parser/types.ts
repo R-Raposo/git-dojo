@@ -3,6 +3,7 @@ export type ParsedCommand =
   | { type: 'add'; filePaths: string[] }
   | { type: 'restore'; filePaths: string[] }
   | { type: 'commit'; message: string }
+  | { type: 'commit-amend'; message?: string }
   | { type: 'status' }
   | { type: 'log' }
   | { type: 'diff' }
