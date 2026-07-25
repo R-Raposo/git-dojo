@@ -444,6 +444,19 @@ describe('executeCommand — branch delete', () => {
     ])
     expect(result.repoState).toBe(repo)
   })
+
+  it('reports the conflict, not "not found", when deleting a nonexistent branch mid-conflict', () => {
+    let repo = createEmptyRepo()
+    repo = {
+      ...repo,
+      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
+    }
+    const result = executeCommand(repo, { type: 'branch-delete', branchName: 'nonexistent' })
+    expect(result.output).toEqual([
+      'error: finish the merge first (git commit or git merge --abort)',
+    ])
+    expect(result.repoState).toBe(repo)
+  })
 })
 
 describe('executeCommand — branch rename', () => {
@@ -505,6 +518,37 @@ describe('executeCommand — branch rename', () => {
     expect(result.output).toEqual([
       'error: finish the merge first (git commit or git merge --abort)',
     ])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('reports "not found", not "already exists", when renaming a nonexistent branch to an existing name', () => {
+    let repo = createEmptyRepo()
+    repo = { ...repo, workingDirectory: { 'a.txt': 'x' } }
+    repo = add(repo, ['a.txt'])
+    repo = commit(repo, 'first')
+
+    const result = executeCommand(repo, {
+      type: 'branch-rename',
+      oldName: 'nonexistent',
+      newName: 'main',
+    })
+    expect(result.output).toEqual([`error: branch 'nonexistent' not found`])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('errors on an empty new branch name instead of silently no-opping', () => {
+    let repo = createEmptyRepo()
+    repo = { ...repo, workingDirectory: { 'a.txt': 'x' } }
+    repo = add(repo, ['a.txt'])
+    repo = commit(repo, 'first')
+    repo = branch(repo, 'feature')
+
+    const result = executeCommand(repo, {
+      type: 'branch-rename',
+      oldName: 'feature',
+      newName: '',
+    })
+    expect(result.output).toEqual(['error: new branch name cannot be empty'])
     expect(result.repoState).toBe(repo)
   })
 })

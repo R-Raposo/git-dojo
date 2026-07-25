@@ -193,6 +193,9 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
       if (!(command.oldName in repoState.branches)) {
         return { repoState, output: [`error: branch '${command.oldName}' not found`] }
       }
+      if (command.newName.length === 0) {
+        return { repoState, output: ['error: new branch name cannot be empty'] }
+      }
       if (command.newName in repoState.branches) {
         return {
           repoState,

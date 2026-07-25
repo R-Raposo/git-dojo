@@ -52,7 +52,14 @@ describe('deleteBranch', () => {
     let repo = repoWithTwoBranches()
     repo = { ...repo, remoteTrackingBranches: { 'origin/feature': repo.branches.feature } }
     const next = deleteBranch(repo, 'feature')
-    expect(next.remoteTrackingBranches).toEqual({ 'origin/feature': repo.branches.feature })
+    expect(next.remoteTrackingBranches).toBe(repo.remoteTrackingBranches)
+  })
+
+  it('does not touch remotes', () => {
+    let repo = repoWithTwoBranches()
+    repo = { ...repo, remotes: { origin: { commits: {}, branches: {} } } }
+    const next = deleteBranch(repo, 'feature')
+    expect(next.remotes).toBe(repo.remotes)
   })
 
   it('leaves other RepoState fields structurally shared', () => {
