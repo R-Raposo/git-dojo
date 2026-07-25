@@ -10,7 +10,7 @@ export function amend(repoState: RepoState, message?: string): RepoState {
   const tip = repoState.commits[tipId]
   const newCommit: Commit = {
     id: crypto.randomUUID(),
-    parents: tip.parents,
+    parents: [...tip.parents],
     message: message ?? tip.message,
     timestamp: Date.now(),
     tree: { ...repoState.stagingArea },

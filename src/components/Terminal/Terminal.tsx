@@ -28,10 +28,14 @@ const DEFAULT_SUPPORTED_COMMANDS = new Set<SupportedCommandName>(
   SUPPORTED_COMMAND_NAMES,
 )
 
+// Not an exhaustive switch, so TypeScript can't flag this set going stale
+// when ParsedCommand gains a variant — update it by hand alongside any new
+// command type that should carry an accent (see also GROWTH_ACCENT_COMMANDS).
 const DOCK_ACCENT_COMMANDS = new Set<ParsedCommand['type']>([
   'add',
   'restore',
   'commit',
+  'commit-amend',
   'remote',
   'clone',
   'fetch',
