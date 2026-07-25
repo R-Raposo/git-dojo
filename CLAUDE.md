@@ -77,6 +77,10 @@ gh-pages build.
 - To switch to a custom domain later: stop using `build:gh-pages`/the Pages workflow and
   use the plain `build` script instead (base defaults to `/`, no code changes needed).
 
+**Issue #48 (`.gitignore` lesson) is also closed.** `src/lesson-content/lessons/gitignoreLesson.ts` (`id: 'gitignore'`, no `git-` prefix since the artifact is a file, not a command) is slotted into Unit 1 between `git-status` and `git-log` — bringing World 1 to 7 lessons and the total to 15 — reusing `commandName: 'add'` since there's no dedicated "gitignore" command (same reasoning as `git-detached-head` reusing `checkout`). Content-only: the `isIgnored`/`isIgnoredAndUntracked`/status/`git add .` engine work it teaches already landed with issue #47.
+
+Issues #49 (`git commit --amend`), #51 (`git tag`), #54 (branch delete/rename), and #56 (remote branch delete) have all landed engine + command-parser support with no lesson content yet — those are tracked separately as issues #50/#52/#55/#57.
+
 ## Current known gaps (open GitHub issues, as of 2026-07-24)
 
 The engine/content build-out and visual design pass are both done and the game is fully playable end to end, but dogfooding surfaced a backlog of usability/polish issues, still open:

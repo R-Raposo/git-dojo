@@ -98,7 +98,7 @@ export const gitignoreLesson: ConceptLesson = {
     walkthroughCompleteText:
       "You wrote a .gitignore pattern to keep noisy files out of both git status and git add . automatically, committed it alongside real work, watched status stay quiet even with an ignored file still sitting in the working directory, and proved that naming a file exactly still force-adds it despite the pattern. Now set the whole thing up yourself.",
     promptText:
-      "Another log file has turned up: till-report.log, and there'll be a new one every night. Create a .gitignore containing exactly the line *.log so files like it stop cluttering git status and git add . for good, then save today's seasonal menu — leave the till report out of the commit entirely.",
+      "Another log file has turned up: till-report.log, and there'll be a new one every night. Create a .gitignore whose only line reads *.log — type it and press Enter so the line is properly terminated — so files like it stop cluttering git status and git add . for good, then save today's seasonal menu. Leave the till report out of the commit entirely.",
     startingState: challengeStartingState,
     target: {
       branches: {
