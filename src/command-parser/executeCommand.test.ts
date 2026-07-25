@@ -102,6 +102,30 @@ describe('executeCommand — add', () => {
     const result = executeCommand(repo, { type: 'add', filePaths: ['debug.log'] })
     expect(result.repoState.stagingArea).toEqual({ 'debug.log': 'oops' })
   })
+
+  it('still wildcard-adds a file that was force-added/committed before .gitignore grew a matching pattern', () => {
+    let repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'debug.log': 'v1' },
+    }
+    repo = executeCommand(repo, { type: 'add', filePaths: ['debug.log'] }).repoState
+    repo = executeCommand(repo, {
+      type: 'commit',
+      message: 'force-added before .gitignore existed',
+    }).repoState
+    repo = {
+      ...repo,
+      workingDirectory: { ...repo.workingDirectory, '.gitignore': '*.log\n', 'debug.log': 'v2' },
+    }
+    const result = executeCommand(repo, { type: 'add', filePaths: ['.'] })
+    // debug.log is already tracked (staged/committed before the ignore pattern
+    // existed), so git status calls it "modified" and "git add ." must still
+    // stage it — matching the tracked-file exemption in status.test.ts.
+    expect(result.repoState.stagingArea).toEqual({
+      '.gitignore': '*.log\n',
+      'debug.log': 'v2',
+    })
+  })
 })
 
 describe('executeCommand — commit', () => {

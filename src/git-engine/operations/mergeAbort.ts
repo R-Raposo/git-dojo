@@ -1,3 +1,4 @@
+import { withPreservedIgnoredFiles } from './isIgnored'
 import { resolveHeadTree } from './resolveHead'
 import type { RepoState } from '../types'
 
@@ -6,7 +7,7 @@ export function mergeAbort(repoState: RepoState): RepoState {
   const headTree = resolveHeadTree(repoState)
   const next: RepoState = {
     ...repoState,
-    workingDirectory: { ...headTree },
+    workingDirectory: withPreservedIgnoredFiles(repoState, headTree),
     stagingArea: { ...headTree },
   }
   delete next.mergeConflict

@@ -1,5 +1,5 @@
 import { resolveHeadTree } from './resolveHead'
-import { isIgnored } from './isIgnored'
+import { isIgnoredAndUntracked } from './isIgnored'
 import type { FileStatus, RepoState, StatusMap } from '../types'
 
 export function status(repoState: RepoState): StatusMap {
@@ -29,7 +29,7 @@ export function status(repoState: RepoState): StatusMap {
       fileStatus = 'committed'
     }
 
-    if (fileStatus === 'untracked' && isIgnored(repoState, path)) continue
+    if (fileStatus === 'untracked' && isIgnoredAndUntracked(repoState, path)) continue
     result[path] = fileStatus
   }
 

@@ -60,4 +60,14 @@ describe('isIgnored', () => {
     const repo = repoWithGitignore('.gitignore\n')
     expect(isIgnored(repo, '.gitignore')).toBe(false)
   })
+
+  it('matches a multi-segment exact-path pattern against that exact path', () => {
+    const repo = repoWithGitignore('notes/draft.txt\n')
+    expect(isIgnored(repo, 'notes/draft.txt')).toBe(true)
+  })
+
+  it('does not match a multi-segment exact-path pattern at deeper nesting', () => {
+    const repo = repoWithGitignore('notes/draft.txt\n')
+    expect(isIgnored(repo, 'a/notes/draft.txt')).toBe(false)
+  })
 })

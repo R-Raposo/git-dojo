@@ -85,4 +85,27 @@ describe('checkout', () => {
     checkout(repo, 'feature')
     expect(repo).toEqual(before)
   })
+
+  it('preserves an ignored, untracked file across a wholesale tree replacement', () => {
+    const base = repoWithTwoBranches()
+    const repo: RepoState = {
+      ...base,
+      commits: {
+        c1: { ...base.commits['c1'], tree: { 'a.txt': 'v1', '.gitignore': '*.log\n' } },
+        c2: { ...base.commits['c2'], tree: { 'a.txt': 'v2', '.gitignore': '*.log\n' } },
+      },
+      stagingArea: { 'a.txt': 'v1', '.gitignore': '*.log\n' },
+      workingDirectory: {
+        'a.txt': 'v1',
+        '.gitignore': '*.log\n',
+        'debug.log': 'leftover debug output',
+      },
+    }
+    const result = checkout(repo, 'feature')
+    expect(result.workingDirectory).toEqual({
+      'a.txt': 'v2',
+      '.gitignore': '*.log\n',
+      'debug.log': 'leftover debug output',
+    })
+  })
 })

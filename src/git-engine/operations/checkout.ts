@@ -1,4 +1,5 @@
 import { isWorkingTreeClean } from './isClean'
+import { withPreservedIgnoredFiles } from './isIgnored'
 import { resolveHeadCommitId } from './resolveHead'
 import type { Head, RepoState } from '../types'
 
@@ -29,7 +30,7 @@ export function checkout(repoState: RepoState, target: string): RepoState {
   return {
     ...repoState,
     head,
-    workingDirectory: { ...targetCommit.tree },
+    workingDirectory: withPreservedIgnoredFiles(repoState, targetCommit.tree),
     stagingArea: { ...targetCommit.tree },
   }
 }

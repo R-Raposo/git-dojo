@@ -1,4 +1,5 @@
 import { isWorkingTreeClean } from './isClean'
+import { withPreservedIgnoredFiles } from './isIgnored'
 import type {
   Commit,
   CommitId,
@@ -84,7 +85,7 @@ export function mergeHeadWithCommit(
     return {
       ...repoState,
       branches: { ...repoState.branches, [currentBranch]: theirsId },
-      workingDirectory: { ...theirsCommit.tree },
+      workingDirectory: withPreservedIgnoredFiles(repoState, theirsCommit.tree),
       stagingArea: { ...theirsCommit.tree },
     }
   }
@@ -131,12 +132,12 @@ export function mergeHeadWithCommit(
       ...repoState,
       commits: { ...repoState.commits, [mergeCommit.id]: mergeCommit },
       branches: { ...repoState.branches, [currentBranch]: mergeCommit.id },
-      workingDirectory: { ...mergedTree },
+      workingDirectory: withPreservedIgnoredFiles(repoState, mergedTree),
       stagingArea: { ...mergedTree },
     }
   }
 
-  const workingDirectory: FileTree = { ...mergedTree }
+  const workingDirectory: FileTree = withPreservedIgnoredFiles(repoState, mergedTree)
   const stagingArea: FileTree = { ...mergedTree }
   for (const path of conflictedPaths) {
     const ours = oursTree[path] ?? ''

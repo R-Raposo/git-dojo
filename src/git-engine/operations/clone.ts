@@ -1,3 +1,4 @@
+import { withPreservedIgnoredFiles } from './isIgnored'
 import type { CommitId, RepoState } from '../types'
 
 export function clone(repoState: RepoState): RepoState {
@@ -23,7 +24,7 @@ export function clone(repoState: RepoState): RepoState {
     commits: { ...origin.commits },
     branches: { [defaultBranch]: tipId },
     head: { type: 'branch', branchName: defaultBranch },
-    workingDirectory: { ...tipCommit.tree },
+    workingDirectory: withPreservedIgnoredFiles(repoState, tipCommit.tree),
     stagingArea: { ...tipCommit.tree },
     remoteTrackingBranches,
   }

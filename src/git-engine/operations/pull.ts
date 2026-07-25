@@ -1,5 +1,6 @@
 import { fetch } from './fetch'
 import { isWorkingTreeClean } from './isClean'
+import { withPreservedIgnoredFiles } from './isIgnored'
 import { mergeHeadWithCommit } from './merge'
 import type { RepoState } from '../types'
 
@@ -20,7 +21,7 @@ export function pull(repoState: RepoState): RepoState {
     return {
       ...fetched,
       branches: { ...fetched.branches, [branchName]: trackingId },
-      workingDirectory: { ...tip.tree },
+      workingDirectory: withPreservedIgnoredFiles(fetched, tip.tree),
       stagingArea: { ...tip.tree },
     }
   }
