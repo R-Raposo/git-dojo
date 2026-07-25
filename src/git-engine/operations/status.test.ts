@@ -60,3 +60,30 @@ describe('status', () => {
     expect(status(repo)).toEqual({ 'a.txt': 'staged' })
   })
 })
+
+describe('status: .gitignore', () => {
+  it('excludes an untracked file matched by .gitignore', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { '.gitignore': '*.log\n', 'debug.log': 'oops', 'menu.txt': 'latte' },
+    }
+    expect(status(repo)).toEqual({
+      '.gitignore': 'untracked',
+      'menu.txt': 'untracked',
+    })
+  })
+
+  it('still reports an ignored-pattern file if it was already staged or committed', () => {
+    let repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'debug.log': 'v1' },
+    }
+    repo = add(repo, ['debug.log'])
+    repo = commit(repo, 'force-added before .gitignore existed')
+    repo = {
+      ...repo,
+      workingDirectory: { ...repo.workingDirectory, '.gitignore': '*.log\n', 'debug.log': 'v2' },
+    }
+    expect(status(repo)).toEqual({ '.gitignore': 'untracked', 'debug.log': 'modified' })
+  })
+})
