@@ -67,8 +67,31 @@ const commitStepLesson: ConceptLesson = {
   ],
 }
 
+const fileEditingLesson: ConceptLesson = {
+  id: 'test-lesson-file-editing',
+  unitId: 'unit-1',
+  title: 'Test Lesson With File Editing',
+  commandName: 'add',
+  allowsFileEditing: true,
+  explainer: {
+    explainerText: 'Explainer text.',
+    metaphorText: 'Metaphor text.',
+  },
+  walkthroughStartingState: {
+    ...createEmptyRepo(),
+    workingDirectory: { 'notes.txt': 'draft' },
+  },
+  walkthrough: [
+    {
+      narration: 'Stage notes.txt.',
+      accepted: [{ type: 'add', filePaths: ['notes.txt'] }],
+    },
+  ],
+}
+
 LESSONS[challengeLesson.id] = challengeLesson
 LESSONS[commitStepLesson.id] = commitStepLesson
+LESSONS[fileEditingLesson.id] = fileEditingLesson
 
 // Mirrors RootLayout's key={location.pathname} Outlet: forces LessonPage to
 // remount when navigating between the walkthrough and challenge routes,
@@ -301,6 +324,18 @@ describe('LessonPage', () => {
     await user.dblClick(screen.getByRole('button', { name: 'notes.txt' }))
 
     expect(screen.queryByLabelText('Editing notes.txt')).not.toBeInTheDocument()
+  })
+
+  it('enables the FileExplorer controls for a lesson that opts into file editing', async () => {
+    const user = userEvent.setup()
+    renderLessonPage(fileEditingLesson.id)
+
+    expect(screen.getByRole('button', { name: '+ File' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Folder' })).not.toBeDisabled()
+
+    await user.dblClick(screen.getByRole('button', { name: 'notes.txt' }))
+
+    expect(screen.getByLabelText('Editing notes.txt')).toBeInTheDocument()
   })
 
   describe('"Skip to Challenge" link during the walkthrough', () => {

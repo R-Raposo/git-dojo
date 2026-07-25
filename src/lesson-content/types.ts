@@ -10,6 +10,14 @@ export interface ConceptLesson {
   walkthroughStartingState: RepoState
   walkthrough: WalkthroughStep[]
   challenge?: GoalStateChallenge
+  /**
+   * Set when the walkthrough or challenge requires the player to create or
+   * edit a file directly (e.g. authoring a .gitignore) rather than only
+   * issuing terminal commands. Defaults to false/absent — most lessons teach
+   * exclusively through the Terminal, and `LessonPage` keeps its
+   * `FileExplorer` read-only in that case.
+   */
+  allowsFileEditing?: boolean
 }
 
 export interface LessonExplainer {

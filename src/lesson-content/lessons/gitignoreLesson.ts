@@ -49,6 +49,7 @@ export const gitignoreLesson: ConceptLesson = {
   unitId: 'unit-1',
   title: '.gitignore',
   commandName: 'add',
+  allowsFileEditing: true,
   explainer: {
     explainerText:
       "git status and git add . both have to decide what counts as \"new\" — but some files are never meant to be tracked at all: scratch notes, logs, anything regenerated every time. A .gitignore file is a do-not-track list: one pattern per line. A file matching a pattern stops showing up as untracked in git status, and git add . stops picking it up automatically. Naming that file exactly still works though — .gitignore only affects auto-selection, never an explicit git add <file>.",
