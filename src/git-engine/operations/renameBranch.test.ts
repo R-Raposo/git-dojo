@@ -3,7 +3,6 @@ import { createEmptyRepo } from '../createEmptyRepo'
 import { commit } from './commit'
 import { add } from './add'
 import { branch } from './branch'
-import { checkout } from './checkout'
 import { renameBranch } from './renameBranch'
 
 function repoWithTwoBranches() {
