@@ -7,23 +7,31 @@ import PlaygroundPage from './routes/PlaygroundPage'
 import WhatIsGitPage from './routes/WhatIsGitPage'
 import DevCommitGraphPage from './routes/DevCommitGraphPage'
 
-export const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <RootLayout />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'learn', element: <UnitListPage /> },
-      { path: 'learn/:lessonId', element: <LessonPage /> },
-      {
-        path: 'learn/:lessonId/challenge',
-        element: <LessonPage startInChallenge />,
-      },
-      { path: 'playground', element: <PlaygroundPage /> },
-      { path: 'what-is-git', element: <WhatIsGitPage /> },
-      ...(import.meta.env.DEV
-        ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
-        : []),
-    ],
-  },
-])
+// Vite derives BASE_URL from the configured `base` (see vite.config.ts), so this
+// stays in sync automatically whether the app is built for root (custom domain)
+// or a sub-path (GitHub Pages project site) — no separate config to update.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+export const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <RootLayout />,
+      children: [
+        { index: true, element: <HomePage /> },
+        { path: 'learn', element: <UnitListPage /> },
+        { path: 'learn/:lessonId', element: <LessonPage /> },
+        {
+          path: 'learn/:lessonId/challenge',
+          element: <LessonPage startInChallenge />,
+        },
+        { path: 'playground', element: <PlaygroundPage /> },
+        { path: 'what-is-git', element: <WhatIsGitPage /> },
+        ...(import.meta.env.DEV
+          ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
+          : []),
+      ],
+    },
+  ],
+  { basename: basename || '/' },
+)
