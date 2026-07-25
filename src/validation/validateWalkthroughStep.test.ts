@@ -66,6 +66,27 @@ describe('validateWalkthroughStep: commit message is not gated', () => {
   })
 })
 
+describe('validateWalkthroughStep: commit-amend message is not gated', () => {
+  const step: WalkthroughStep = {
+    narration: 'Fix up the last commit with git commit --amend -m "Reworded".',
+    accepted: [{ type: 'commit-amend', message: 'Reworded' }],
+  }
+
+  it('matches any amend message, or no message at all', () => {
+    expect(
+      validateWalkthroughStep(step, { type: 'commit-amend', message: 'reworded' }),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(step, { type: 'commit-amend', message: 'anything at all' }),
+    ).toBe(true)
+    expect(validateWalkthroughStep(step, { type: 'commit-amend' })).toBe(true)
+  })
+
+  it('still rejects a non-amend command', () => {
+    expect(validateWalkthroughStep(step, { type: 'commit', message: 'Reworded' })).toBe(false)
+  })
+})
+
 describe('validateWalkthroughStep: restore', () => {
   const step: WalkthroughStep = {
     narration: 'Unstage recipes.txt.',

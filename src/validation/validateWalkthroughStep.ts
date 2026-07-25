@@ -14,6 +14,7 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
     case 'restore':
       return arraysEqual(a.filePaths, (b as typeof a).filePaths)
     case 'commit':
+    case 'commit-amend':
       // The message is free-form player input, not something to gate a
       // walkthrough step on — only that a commit (of this shape) happened.
       return true
