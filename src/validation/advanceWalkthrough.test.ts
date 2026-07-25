@@ -111,6 +111,25 @@ describe('advanceWalkthrough', () => {
     expect(result).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: true })
   })
 
+  it('advances a tag-listing step (no tagName) even though state never changes', () => {
+    const steps: WalkthroughStep[] = [
+      { narration: 'List tags.', accepted: [{ type: 'tag' }] },
+    ]
+    const result = advanceWalkthrough(steps, 0, { type: 'tag' }, false)
+    expect(result).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: true })
+  })
+
+  it('does not advance a tag-create step that matched but made no change', () => {
+    const steps: WalkthroughStep[] = [
+      {
+        narration: 'Tag the release.',
+        accepted: [{ type: 'tag', tagName: 'v1' }],
+      },
+    ]
+    const result = advanceWalkthrough(steps, 0, { type: 'tag', tagName: 'v1' }, false)
+    expect(result).toEqual({ outcome: 'mismatch' })
+  })
+
   it('advances a no-op mutating step when the step explicitly allows it', () => {
     const steps: WalkthroughStep[] = [
       {

@@ -16,6 +16,8 @@ function isQueryCommand(command: ParsedCommand): boolean {
       return command.branchName === undefined
     case 'remote':
       return command.addName === undefined
+    case 'tag':
+      return command.tagName === undefined
     default:
       return false
   }
