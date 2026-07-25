@@ -467,3 +467,39 @@ describe('executeCommand: remote commands', () => {
     expect(result.output).toEqual(['Fetched from origin — remote-tracking branches updated'])
   })
 })
+
+describe('executeCommand: tag', () => {
+  function taggedRepo(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'a' } },
+      },
+      branches: { main: 'c1' },
+      stagingArea: { 'a.txt': 'a' },
+      workingDirectory: { 'a.txt': 'a' },
+    }
+  }
+
+  it('lists tags sorted by name', () => {
+    const repo: RepoState = { ...taggedRepo(), tags: { v2: 'c1', v1: 'c1' } }
+    expect(executeCommand(repo, { type: 'tag' }).output).toEqual(['v1', 'v2'])
+  })
+
+  it('reports no tags when there are none', () => {
+    expect(executeCommand(taggedRepo(), { type: 'tag' }).output).toEqual(['no tags yet'])
+  })
+
+  it('creates a tag at HEAD silently and reports duplicates', () => {
+    const created = executeCommand(taggedRepo(), { type: 'tag', tagName: 'v1' })
+    expect(created.repoState.tags).toEqual({ v1: 'c1' })
+    expect(created.output).toEqual([])
+    const dup = executeCommand(created.repoState, { type: 'tag', tagName: 'v1' })
+    expect(dup.output).toEqual(["a tag named 'v1' already exists"])
+  })
+
+  it('reports being unable to tag before the first commit', () => {
+    const result = executeCommand(createEmptyRepo(), { type: 'tag', tagName: 'v1' })
+    expect(result.output).toEqual(['cannot create a tag before the first commit'])
+  })
+})

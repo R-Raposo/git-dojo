@@ -12,6 +12,7 @@ import {
   isAncestor,
   listBranches,
   listRemotes,
+  listTags,
   log,
   merge,
   mergeAbort,
@@ -20,6 +21,7 @@ import {
   remoteAdd,
   restore,
   status,
+  tag,
 } from '../git-engine'
 import type { Commit, FileDiff, RepoState, StatusMap } from '../git-engine'
 import type { ParsedCommand } from './types'
@@ -388,6 +390,23 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         return { repoState: next, output: [`Merge branch 'origin/${pullBranch}'`] }
       }
       return { repoState: next, output: ['Fast-forward'] }
+    }
+    case 'tag': {
+      if (command.tagName === undefined) {
+        const entries = listTags(repoState)
+        return {
+          repoState,
+          output: entries.length === 0 ? ['no tags yet'] : entries.map((entry) => entry.name),
+        }
+      }
+      if (repoState.tags !== undefined && command.tagName in repoState.tags) {
+        return { repoState, output: [`a tag named '${command.tagName}' already exists`] }
+      }
+      const next = tag(repoState, command.tagName)
+      if (next === repoState) {
+        return { repoState, output: ['cannot create a tag before the first commit'] }
+      }
+      return { repoState: next, output: [] }
     }
   }
 }

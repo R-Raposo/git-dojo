@@ -193,3 +193,20 @@ describe('validateWalkthroughStep: remote commands', () => {
     ).toBe(false)
   })
 })
+
+describe('validateWalkthroughStep: tag', () => {
+  it('matches tag commands on tagName', () => {
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'tag', tagName: 'v1' }] },
+        { type: 'tag', tagName: 'v1' },
+      ),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(
+        { narration: '', accepted: [{ type: 'tag' }] },
+        { type: 'tag', tagName: 'v1' },
+      ),
+    ).toBe(false)
+  })
+})

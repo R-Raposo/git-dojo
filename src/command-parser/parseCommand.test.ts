@@ -309,3 +309,18 @@ describe('parseCommand: remote commands', () => {
     expect(parseCommand('git pull upstream').ok).toBe(false)
   })
 })
+
+describe('parseCommand: tag', () => {
+  it('parses git tag (list) and git tag <name> (create)', () => {
+    expect(parseCommand('git tag')).toEqual({ ok: true, command: { type: 'tag' } })
+    expect(parseCommand('git tag v1')).toEqual({
+      ok: true,
+      command: { type: 'tag', tagName: 'v1' },
+    })
+  })
+
+  it('rejects malformed forms with a usage error', () => {
+    expect(parseCommand('git tag a b').ok).toBe(false)
+    expect(parseCommand('git tag -f v1').ok).toBe(false)
+  })
+})

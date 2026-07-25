@@ -17,6 +17,7 @@ export type ParsedCommand =
   | { type: 'fetch' }
   | { type: 'push'; branchName?: string }
   | { type: 'pull' }
+  | { type: 'tag'; tagName?: string }
 
 export type ParseResult =
   | { ok: true; command: ParsedCommand }
@@ -39,6 +40,7 @@ export const SUPPORTED_COMMAND_NAMES = [
   'fetch',
   'push',
   'pull',
+  'tag',
 ] as const
 
 export type SupportedCommandName = (typeof SUPPORTED_COMMAND_NAMES)[number]

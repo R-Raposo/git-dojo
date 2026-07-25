@@ -159,6 +159,14 @@ function parsePull(args: string[]): ParseResult {
   return { ok: false, error: 'Usage: git pull [origin] — origin is the only remote here' }
 }
 
+function parseTag(args: string[]): ParseResult {
+  if (args.length === 0) return { ok: true, command: { type: 'tag' } }
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'tag', tagName: args[0] } }
+  }
+  return { ok: false, error: 'Usage: git tag [<tag-name>]' }
+}
+
 function parseNoArgCommand(
   subcommand: 'status' | 'log' | 'diff',
   args: string[],
@@ -228,5 +236,7 @@ export function parseCommand(
       return parsePush(args)
     case 'pull':
       return parsePull(args)
+    case 'tag':
+      return parseTag(args)
   }
 }

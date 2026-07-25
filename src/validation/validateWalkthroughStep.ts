@@ -44,6 +44,8 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
     case 'fetch':
     case 'pull':
       return true
+    case 'tag':
+      return a.tagName === (b as typeof a).tagName
   }
 }
 
