@@ -2,6 +2,7 @@ import { gitInitLesson } from './lessons/gitInitLesson'
 import { gitAddLesson } from './lessons/gitAddLesson'
 import { gitCommitLesson } from './lessons/gitCommitLesson'
 import { gitStatusLesson } from './lessons/gitStatusLesson'
+import { gitignoreLesson } from './lessons/gitignoreLesson'
 import { gitLogLesson } from './lessons/gitLogLesson'
 import { gitDiffLesson } from './lessons/gitDiffLesson'
 import { gitBranchLesson } from './lessons/gitBranchLesson'
@@ -32,6 +33,7 @@ export const UNITS: Unit[] = [
       gitAddLesson,
       gitCommitLesson,
       gitStatusLesson,
+      gitignoreLesson,
       gitLogLesson,
       gitDiffLesson,
     ],
