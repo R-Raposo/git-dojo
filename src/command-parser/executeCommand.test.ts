@@ -622,6 +622,46 @@ describe('executeCommand: remote commands', () => {
   })
 })
 
+describe('executeCommand — push-delete', () => {
+  function repoWithFeatureBranchPushed(): RepoState {
+    let state: RepoState = {
+      ...createEmptyRepo(),
+      remotes: { origin: { commits: {}, branches: {} } },
+    }
+    state = add({ ...state, workingDirectory: { 'a.txt': 'a1\n' } }, ['a.txt'])
+    state = commit(state, 'first')
+    state = executeCommand(state, { type: 'push' }).repoState
+    state = branch(state, 'feature-x')
+    state = executeCommand(state, { type: 'push', branchName: 'feature-x' }).repoState
+    return state
+  }
+
+  it('deletes an existing remote branch and its tracking ref', () => {
+    const repo = repoWithFeatureBranchPushed()
+    const result = executeCommand(repo, { type: 'push-delete', branchName: 'feature-x' })
+    expect(result.repoState.remotes['origin'].branches).not.toHaveProperty('feature-x')
+    expect(result.repoState.remoteTrackingBranches).not.toHaveProperty('origin/feature-x')
+    expect(result.output).toEqual([' - [deleted]         feature-x'])
+  })
+
+  it('errors when there is no remote named origin', () => {
+    const repo: RepoState = { ...createEmptyRepo(), remotes: {} }
+    const result = executeCommand(repo, { type: 'push-delete', branchName: 'feature-x' })
+    expect(result.output).toEqual(['error: no remote named origin'])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('errors when the branch does not exist on origin', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      remotes: { origin: { commits: {}, branches: {} } },
+    }
+    const result = executeCommand(repo, { type: 'push-delete', branchName: 'nonexistent' })
+    expect(result.output).toEqual(["error: remote branch 'nonexistent' not found on origin"])
+    expect(result.repoState).toBe(repo)
+  })
+})
+
 describe('executeCommand: tag', () => {
   function taggedRepo(): RepoState {
     return {

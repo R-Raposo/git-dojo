@@ -7,6 +7,7 @@ import {
   clone,
   commit,
   deleteBranch,
+  deleteRemoteBranch,
   diff,
   fetch as fetchOp,
   init,
@@ -389,6 +390,19 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         }
       }
       return { repoState: next, output: [`Pushed ${pushBranch} to origin`] }
+    }
+    case 'push-delete': {
+      if (!('origin' in repoState.remotes)) {
+        return { repoState, output: ['error: no remote named origin'] }
+      }
+      if (!(command.branchName in repoState.remotes['origin'].branches)) {
+        return {
+          repoState,
+          output: [`error: remote branch '${command.branchName}' not found on origin`],
+        }
+      }
+      const next = deleteRemoteBranch(repoState, command.branchName)
+      return { repoState: next, output: [` - [deleted]         ${command.branchName}`] }
     }
     case 'pull': {
       if (!('origin' in repoState.remotes)) {

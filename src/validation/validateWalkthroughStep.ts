@@ -46,6 +46,8 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
       return a.addName === (b as typeof a).addName
     case 'push':
       return a.branchName === (b as typeof a).branchName
+    case 'push-delete':
+      return a.branchName === (b as typeof a).branchName
     case 'clone':
     case 'fetch':
     case 'pull':
