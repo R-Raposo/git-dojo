@@ -399,6 +399,12 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
           output: entries.length === 0 ? ['no tags yet'] : entries.map((entry) => entry.name),
         }
       }
+      if (repoState.mergeConflict !== undefined) {
+        return {
+          repoState,
+          output: ['error: finish the merge first (git commit or git merge --abort)'],
+        }
+      }
       if (repoState.tags !== undefined && command.tagName in repoState.tags) {
         return { repoState, output: [`a tag named '${command.tagName}' already exists`] }
       }

@@ -502,4 +502,25 @@ describe('executeCommand: tag', () => {
     const result = executeCommand(createEmptyRepo(), { type: 'tag', tagName: 'v1' })
     expect(result.output).toEqual(['cannot create a tag before the first commit'])
   })
+
+  it('reports needing to finish the merge first when tagging mid-conflict', () => {
+    const repo: RepoState = {
+      ...taggedRepo(),
+      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+    }
+    const result = executeCommand(repo, { type: 'tag', tagName: 'v1' })
+    expect(result.output).toEqual([
+      'error: finish the merge first (git commit or git merge --abort)',
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('still allows listing tags mid-conflict', () => {
+    const repo: RepoState = {
+      ...taggedRepo(),
+      tags: { v1: 'c1' },
+      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+    }
+    expect(executeCommand(repo, { type: 'tag' }).output).toEqual(['v1'])
+  })
 })
