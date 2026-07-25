@@ -303,3 +303,38 @@ describe('validateGoalState: remotes', () => {
     ).toBe(true)
   })
 })
+
+describe('validateGoalState: tags', () => {
+  function baseRepo(): RepoState {
+    let repo = init(createEmptyRepo())
+    repo = { ...repo, workingDirectory: { 'readme.md': 'hello' } }
+    repo = add(repo, ['readme.md'])
+    return commit(repo, 'add readme')
+  }
+
+  function baseTarget(): TargetStateDescriptor {
+    return {
+      branches: { main: { tree: { 'readme.md': 'hello' } } },
+      head: { type: 'branch', branchName: 'main' },
+    }
+  }
+
+  it('passes when every listed tag exists, regardless of what it points at', () => {
+    const commitId = Object.keys(baseRepo().commits)[0]
+    const repo: RepoState = { ...baseRepo(), tags: { v1: commitId } }
+    const target: TargetStateDescriptor = { ...baseTarget(), tags: ['v1'] }
+    expect(validateGoalState(repo, target)).toBe(true)
+  })
+
+  it('fails when a listed tag does not exist', () => {
+    const repo = baseRepo()
+    const target: TargetStateDescriptor = { ...baseTarget(), tags: ['v1'] }
+    expect(validateGoalState(repo, target)).toBe(false)
+  })
+
+  it('ignores tags not listed in the target', () => {
+    const commitId = Object.keys(baseRepo().commits)[0]
+    const repo: RepoState = { ...baseRepo(), tags: { unrelated: commitId } }
+    expect(validateGoalState(repo, baseTarget())).toBe(true)
+  })
+})

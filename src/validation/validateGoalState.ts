@@ -51,5 +51,12 @@ export const validateGoalState: ValidateGoalState = (repoState, target) => {
     }
   }
 
+  if (target.tags !== undefined) {
+    const tags = repoState.tags ?? {}
+    for (const name of target.tags) {
+      if (tags[name] === undefined) return false
+    }
+  }
+
   return true
 }

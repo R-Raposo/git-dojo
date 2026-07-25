@@ -46,6 +46,8 @@ export interface TargetStateDescriptor {
   remoteBranches?: Record<string, TargetBranchDescriptor>
   /** Names that must exist in repoState.remotes; existence only, contents are not checked. */
   remotes?: string[]
+  /** Names that must exist in repoState.tags; existence only — which commit it points at is not checked. */
+  tags?: string[]
 }
 
 export interface TargetBranchDescriptor {
