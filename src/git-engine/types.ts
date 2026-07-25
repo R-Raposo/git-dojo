@@ -58,6 +58,8 @@ export interface RepoState {
   mergeConflict?: MergeConflict
   /** Set to false only for a repo that hasn't run `git init` yet. Absent or true means a real repo. */
   initialized?: boolean
+  /** Tag name -> commit id. Absent means no tags exist yet; a separate namespace from branches (real git keeps them separate too). */
+  tags?: Record<BranchName, CommitId>
 }
 
 export type DiffStatus = 'modified' | 'removed'
