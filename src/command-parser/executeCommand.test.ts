@@ -148,6 +148,68 @@ describe('executeCommand — commit', () => {
   })
 })
 
+describe('executeCommand — commit-amend', () => {
+  it('amends the tip commit message, keeping the same tree/parents', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      stagingArea: { 'a.txt': 'hello' },
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'original', timestamp: 1, tree: { 'a.txt': 'hello' } },
+      },
+      branches: { main: 'c1' },
+      head: { type: 'branch', branchName: 'main' },
+    }
+    const result = executeCommand(repo, { type: 'commit-amend', message: 'reworded' })
+    expect(result.output).toEqual(['[main] reworded'])
+    const newTipId = result.repoState.branches['main']
+    const newTip = result.repoState.commits[newTipId]
+    expect(newTip.message).toBe('reworded')
+    expect(newTip.tree).toEqual({ 'a.txt': 'hello' })
+    expect(newTip.parents).toEqual([])
+  })
+
+  it('amends with a further staged change and no message, keeping the message unchanged', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      workingDirectory: { 'a.txt': 'hello', 'b.txt': 'new' },
+      stagingArea: { 'a.txt': 'hello', 'b.txt': 'new' },
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'original', timestamp: 1, tree: { 'a.txt': 'hello' } },
+      },
+      branches: { main: 'c1' },
+      head: { type: 'branch', branchName: 'main' },
+    }
+    const result = executeCommand(repo, { type: 'commit-amend' })
+    const newTipId = result.repoState.branches['main']
+    const newTip = result.repoState.commits[newTipId]
+    expect(newTip.message).toBe('original')
+    expect(newTip.tree).toEqual({ 'a.txt': 'hello', 'b.txt': 'new' })
+    expect(result.output).toEqual(['[main] original'])
+  })
+
+  it('reports an error and no-ops when there are no commits yet', () => {
+    const repo = createEmptyRepo()
+    const result = executeCommand(repo, { type: 'commit-amend', message: 'x' })
+    expect(result.repoState).toBe(repo)
+    expect(result.output).toEqual(['error: nothing to amend — make a commit first'])
+  })
+
+  it('reports an error and no-ops mid-merge-conflict', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'original', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'c1' },
+      head: { type: 'branch', branchName: 'main' },
+      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'c2', conflictedPaths: ['a.txt'] },
+    }
+    const result = executeCommand(repo, { type: 'commit-amend', message: 'x' })
+    expect(result.repoState).toBe(repo)
+    expect(result.output).toEqual(['error: unresolved conflicts — fix the files and git add them first'])
+  })
+})
+
 describe('executeCommand — status', () => {
   it('reports a clean tree for an empty repo', () => {
     const repo = createEmptyRepo()

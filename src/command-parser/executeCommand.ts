@@ -1,5 +1,6 @@
 import {
   add,
+  amend,
   branch,
   checkout,
   checkoutSide,
@@ -95,6 +96,28 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
       return {
         repoState: nextRepoState,
         output: [`[${resolveBranchLabel(nextRepoState)}] ${command.message}`],
+      }
+    }
+    case 'commit-amend': {
+      const nextRepoState = amend(repoState, command.message)
+      if (nextRepoState === repoState) {
+        if (repoState.mergeConflict !== undefined) {
+          return {
+            repoState,
+            output: ['error: unresolved conflicts — fix the files and git add them first'],
+          }
+        }
+        return { repoState, output: ['error: nothing to amend — make a commit first'] }
+      }
+      const newTipId =
+        nextRepoState.head.type === 'detached'
+          ? nextRepoState.head.commitId
+          : nextRepoState.branches[nextRepoState.head.branchName]
+      return {
+        repoState: nextRepoState,
+        output: [
+          `[${resolveBranchLabel(nextRepoState)}] ${nextRepoState.commits[newTipId].message}`,
+        ],
       }
     }
     case 'status':
