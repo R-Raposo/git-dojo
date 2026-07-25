@@ -54,11 +54,10 @@ const GROWTH_ACCENT_COMMANDS = new Set<ParsedCommand['type']>([
 // branch-delete/branch-rename are intentionally left unaccented: like
 // merge/merge-abort, they're branch-lifecycle-adjacent but administrative
 // (removing/relabeling) rather than "growth" (creating/extending), so
-// neither accent set fits. push-delete is different: it's a remote-sync
-// operation (mutates origin's branches + remoteTrackingBranches, same as
-// push/pull/fetch/clone) rather than a local-branch-lifecycle one, so it
-// belongs in DOCK_ACCENT_COMMANDS alongside push despite also being a
-// deletion.
+// neither accent set fits. push-delete is different: DOCK_ACCENT_COMMANDS
+// already covers undo-shaped commands (restore undoes add), and push-delete
+// is the same shape — it undoes a prior push — so it belongs alongside
+// push/pull/fetch/clone/restore despite also being a deletion.
 
 function accentClassForCommand(commandType: ParsedCommand['type']): string {
   if (DOCK_ACCENT_COMMANDS.has(commandType)) return 'terminal-accent-dock'
