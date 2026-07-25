@@ -8,6 +8,8 @@ export type ParsedCommand =
   | { type: 'log' }
   | { type: 'diff' }
   | { type: 'branch'; branchName?: string }
+  | { type: 'branch-delete'; branchName: string }
+  | { type: 'branch-rename'; oldName: string; newName: string }
   | { type: 'checkout'; target: string; createBranch: boolean }
   | { type: 'checkout-side'; side: 'ours' | 'theirs'; filePaths: string[] }
   | { type: 'merge'; branchName: string }

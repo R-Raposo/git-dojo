@@ -324,3 +324,44 @@ describe('parseCommand: tag', () => {
     expect(parseCommand('git tag -f v1').ok).toBe(false)
   })
 })
+
+describe('parseCommand — git branch -d/-D/-m', () => {
+  it('parses "git branch -d <name>" as a branch-delete command', () => {
+    const result = parseCommand('git branch -d feature')
+    expect(result).toEqual({
+      ok: true,
+      command: { type: 'branch-delete', branchName: 'feature' },
+    })
+  })
+
+  it('parses "git branch -D <name>" as the same branch-delete command', () => {
+    const result = parseCommand('git branch -D feature')
+    expect(result).toEqual({
+      ok: true,
+      command: { type: 'branch-delete', branchName: 'feature' },
+    })
+  })
+
+  it('parses "git branch -m <old> <new>" as a branch-rename command', () => {
+    const result = parseCommand('git branch -m feature feature-renamed')
+    expect(result).toEqual({
+      ok: true,
+      command: { type: 'branch-rename', oldName: 'feature', newName: 'feature-renamed' },
+    })
+  })
+
+  it('rejects "git branch -d" with no branch name', () => {
+    const result = parseCommand('git branch -d')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git branch -m" with only one name', () => {
+    const result = parseCommand('git branch -m feature')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects "git branch -d" with more than one branch name', () => {
+    const result = parseCommand('git branch -d one two')
+    expect(result.ok).toBe(false)
+  })
+})

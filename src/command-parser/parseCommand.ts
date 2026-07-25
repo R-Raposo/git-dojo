@@ -73,10 +73,22 @@ function parseCommit(args: string[]): ParseResult {
 
 function parseBranch(args: string[]): ParseResult {
   if (args.length === 0) return { ok: true, command: { type: 'branch' } }
+  if ((args[0] === '-d' || args[0] === '-D') && args.length === 2) {
+    return { ok: true, command: { type: 'branch-delete', branchName: args[1] } }
+  }
+  if (args[0] === '-m' && args.length === 3) {
+    return {
+      ok: true,
+      command: { type: 'branch-rename', oldName: args[1], newName: args[2] },
+    }
+  }
   if (args.length === 1 && !args[0].startsWith('-')) {
     return { ok: true, command: { type: 'branch', branchName: args[0] } }
   }
-  return { ok: false, error: 'Usage: git branch [<branch-name>]' }
+  return {
+    ok: false,
+    error: 'Usage: git branch [<branch-name>] | git branch -d|-D <branch-name> | git branch -m <old-name> <new-name>',
+  }
 }
 
 function parseCheckout(args: string[]): ParseResult {
