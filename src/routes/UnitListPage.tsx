@@ -49,9 +49,6 @@ function UnitListPage() {
           )}
         </section>
       ))}
-      <p className="unit-list-dev-link">
-        <Link to="/playground">Playground (dev)</Link>
-      </p>
       {import.meta.env.DEV && (
         <p className="unit-list-dev-link">
           <Link to="/dev/commit-graph">Commit Graph Gallery (dev)</Link>

@@ -4,7 +4,6 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import UnitListPage from './UnitListPage'
 import LessonPage from './LessonPage'
-import PlaygroundPage from './PlaygroundPage'
 import { createEmptyRepo } from '../git-engine'
 import { gitInitLesson, LESSONS, UNITS } from '../lesson-content'
 import type { ConceptLesson } from '../lesson-content'
@@ -29,7 +28,6 @@ function renderUnitList() {
     [
       { path: '/', element: <UnitListPage /> },
       { path: '/learn/:lessonId', element: <LessonPage /> },
-      { path: '/playground', element: <PlaygroundPage /> },
     ],
     { initialEntries: ['/'] },
   )
@@ -118,14 +116,6 @@ describe('UnitListPage', () => {
     expect(
       screen.getByRole('link', { name: /test branch lesson/i }),
     ).toHaveAttribute('href', '/learn/test-branch-lesson')
-  })
-
-  it('renders a dev-labeled link to the playground', () => {
-    renderUnitList()
-
-    expect(
-      screen.getByRole('link', { name: /playground \(dev\)/i }),
-    ).toBeInTheDocument()
   })
 
   it('renders a dev-labeled link to the commit-graph gallery', () => {
