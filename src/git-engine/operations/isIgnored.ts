@@ -1,14 +1,13 @@
+// Supported `.gitignore` pattern shapes: exact filename/path match (matched at
+// any depth by basename, or the full path), a `*.ext` glob, and a `dir/`
+// prefix (matches anything under that directory name at any depth).
+// NOT supported: `**` globs, `!`-negation, mid-pattern wildcards other than a
+// leading `*.`, `#` comments, leading-slash anchoring, or a bare directory
+// name without a trailing slash.
+
 import { resolveHeadTree } from './resolveHead'
 import type { FilePath, FileTree, RepoState } from '../types'
 
-/**
- * Supported `.gitignore` pattern shapes: exact filename/path match (matched at
- * any depth by basename, or the full path), a `*.ext` glob, and a `dir/`
- * prefix (matches anything under that directory name at any depth).
- * NOT supported: `**` globs, `!`-negation, mid-pattern wildcards other than a
- * leading `*.`, `#` comments, leading-slash anchoring, or a bare directory
- * name without a trailing slash.
- */
 const GITIGNORE_PATH = '.gitignore'
 
 function parsePatterns(gitignoreContent: string): string[] {
@@ -71,7 +70,7 @@ export function isIgnoredAndUntracked(repoState: RepoState, path: FilePath): boo
 export function withPreservedIgnoredFiles(repoState: RepoState, targetTree: FileTree): FileTree {
   const preserved: FileTree = { ...targetTree }
   for (const [path, content] of Object.entries(repoState.workingDirectory)) {
-    if (!(path in targetTree) && isIgnored(repoState, path)) {
+    if (!(path in targetTree) && isIgnoredAndUntracked(repoState, path)) {
       preserved[path] = content
     }
   }

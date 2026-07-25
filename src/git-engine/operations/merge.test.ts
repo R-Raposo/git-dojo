@@ -151,6 +151,28 @@ describe('merge: conflict', () => {
     const repo = conflictRepo()
     expect(mergeAbort(repo)).toBe(repo)
   })
+
+  it('preserves an ignored, untracked file across a merge that produces a conflict', () => {
+    const base = conflictRepo()
+    const repo: RepoState = {
+      ...base,
+      commits: {
+        ...base.commits,
+        c1: { ...base.commits['c1'], tree: { ...base.commits['c1'].tree, '.gitignore': '*.log\n' } },
+        c2: { ...base.commits['c2'], tree: { ...base.commits['c2'].tree, '.gitignore': '*.log\n' } },
+        c3: { ...base.commits['c3'], tree: { ...base.commits['c3'].tree, '.gitignore': '*.log\n' } },
+      },
+      stagingArea: { ...base.stagingArea, '.gitignore': '*.log\n' },
+      workingDirectory: {
+        ...base.workingDirectory,
+        '.gitignore': '*.log\n',
+        'debug.log': 'leftover debug output',
+      },
+    }
+    const result = merge(repo, 'other')
+    expect(result.mergeConflict).toBeDefined()
+    expect(result.workingDirectory['debug.log']).toBe('leftover debug output')
+  })
 })
 
 describe('merge: no-ops', () => {

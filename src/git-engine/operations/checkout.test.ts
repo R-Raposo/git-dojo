@@ -108,4 +108,29 @@ describe('checkout', () => {
       'debug.log': 'leftover debug output',
     })
   })
+
+  it('deletes a tracked-then-ignored file when switching to a branch whose tree lacks it', () => {
+    const base = repoWithTwoBranches()
+    const repo: RepoState = {
+      ...base,
+      commits: {
+        c1: {
+          ...base.commits['c1'],
+          tree: { 'a.txt': 'v1', '.gitignore': '*.log\n', 'debug.log': 'force-added' },
+        },
+        c2: { ...base.commits['c2'], tree: { 'a.txt': 'v2', '.gitignore': '*.log\n' } },
+      },
+      stagingArea: { 'a.txt': 'v1', '.gitignore': '*.log\n', 'debug.log': 'force-added' },
+      workingDirectory: {
+        'a.txt': 'v1',
+        '.gitignore': '*.log\n',
+        'debug.log': 'force-added',
+      },
+    }
+    const result = checkout(repo, 'feature')
+    expect(result.workingDirectory).toEqual({
+      'a.txt': 'v2',
+      '.gitignore': '*.log\n',
+    })
+  })
 })
