@@ -32,6 +32,10 @@
   text-decoration: underline;
 }
 
+.commit-graph-label-tag {
+  font-style: italic;
+}
+
 .commit-graph-node-merge {
   stroke: var(--color-accent-rail);
   stroke-width: 3;

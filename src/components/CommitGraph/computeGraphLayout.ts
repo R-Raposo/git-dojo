@@ -1,6 +1,6 @@
 import type { CommitId, RepoState } from '../../git-engine'
 
-export type GraphLabelKind = 'branch' | 'head' | 'remote-tracking'
+export type GraphLabelKind = 'branch' | 'head' | 'remote-tracking' | 'tag'
 
 export interface GraphNode {
   commitId: CommitId
@@ -33,10 +33,11 @@ export interface GraphLayout {
 }
 
 export function computeGraphLayout(repoState: RepoState): GraphLayout {
-  const { commits, branches, head, remoteTrackingBranches } = repoState
+  const { commits, branches, head, remoteTrackingBranches, tags } = repoState
 
   // Ref tips in deterministic, priority order: local branches (alphabetical),
-  // then a detached HEAD, then remote-tracking branches (alphabetical).
+  // then a detached HEAD, then remote-tracking branches (alphabetical), then
+  // tags (alphabetical).
   const tips: CommitId[] = []
   for (const name of Object.keys(branches).sort()) {
     tips.push(branches[name])
@@ -46,6 +47,9 @@ export function computeGraphLayout(repoState: RepoState): GraphLayout {
   }
   for (const name of Object.keys(remoteTrackingBranches).sort()) {
     tips.push(remoteTrackingBranches[name])
+  }
+  for (const name of Object.keys(tags ?? {}).sort()) {
+    tips.push((tags ?? {})[name])
   }
 
   // Reachability: every ancestor of every tip.
@@ -152,6 +156,11 @@ export function computeGraphLayout(repoState: RepoState): GraphLayout {
       kind: 'remote-tracking',
       lane: lanes.get(commitId)!,
     })
+  }
+
+  for (const name of Object.keys(tags ?? {}).sort()) {
+    const commitId = (tags ?? {})[name]
+    labels.push({ text: name, commitId, kind: 'tag', lane: lanes.get(commitId)! })
   }
 
   return {

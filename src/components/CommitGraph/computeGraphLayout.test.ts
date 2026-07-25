@@ -237,3 +237,28 @@ describe('computeGraphLayout', () => {
     expect(layout.nodes).toHaveLength(2)
   })
 })
+
+describe('computeGraphLayout: tag labels', () => {
+  it('emits a label for each tag, sorted by name, pointing at its commit', () => {
+    const repo = repoWith({
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'c1' },
+      tags: { v2: 'c1', v1: 'c1' },
+    })
+    const layout = computeGraphLayout(repo)
+    const tagLabels = layout.labels.filter((label) => label.kind === 'tag')
+    expect(tagLabels.map((label) => label.text)).toEqual(['v1', 'v2'])
+    expect(tagLabels.every((label) => label.commitId === 'c1')).toBe(true)
+  })
+
+  it('emits no tag labels when tags is absent', () => {
+    const repo = repoWith({
+      commits: { c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: {} } },
+      branches: { main: 'c1' },
+    })
+    const layout = computeGraphLayout(repo)
+    expect(layout.labels.some((label) => label.kind === 'tag')).toBe(false)
+  })
+})
