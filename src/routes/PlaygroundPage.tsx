@@ -38,7 +38,7 @@ function PlaygroundPage() {
       <ResizablePanels
         dividerLabel="Resize explorer/terminal and commit graph columns"
         defaultFirstPercent={70}
-        minFirstPercent={60}
+        minFirstPercent={65}
         first={
           <div className="playground-terminal">
             <ResizablePanels

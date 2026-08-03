@@ -105,7 +105,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
       <ResizablePanels
         dividerLabel="Resize lesson panel and commit graph columns"
         defaultFirstPercent={70}
-        minFirstPercent={60}
+        minFirstPercent={65}
         first={
           <div className="lesson-page-left-group">
             <header className="lesson-page-header">
@@ -116,6 +116,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
             </header>
             <ResizablePanels
               dividerLabel="Resize lesson content and terminal columns"
+              maxFirstPercent={60}
               first={
                 <div className="lesson-page-content">
                   <p>
