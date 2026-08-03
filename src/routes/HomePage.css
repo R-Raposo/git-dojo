@@ -15,9 +15,9 @@
 }
 
 .home-logo {
-  width: 6rem;
-  height: 6rem;
-  border-radius: 1.25rem;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 2rem;
   margin-bottom: var(--space-4);
 }
 
