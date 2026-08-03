@@ -48,6 +48,11 @@
   overflow: hidden;
   cursor: grab;
   touch-action: none;
+  user-select: none;
+}
+
+.commit-graph-viewport .commit-graph-label {
+  user-select: text;
 }
 
 .commit-graph-viewport-dragging {
