@@ -16,6 +16,7 @@ export const gitInitLesson: ConceptLesson = {
   walkthrough: [
     {
       narration: 'Turn this folder into a Git repository.',
+      command: 'git init',
       accepted: [{ type: 'init' }],
     },
   ],

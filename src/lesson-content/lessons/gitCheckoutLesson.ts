@@ -53,34 +53,37 @@ export const gitCheckoutLesson: ConceptLesson = {
   commandName: 'checkout',
   explainer: {
     explainerText:
-      "git checkout moves HEAD — your \"you are here\" marker — to another branch, and your working directory reshapes itself to that timeline's contents. git switch is the modern, branches-only spelling of the same move, and checkout -b (or switch -c) creates a new branch and steps onto it in one go.",
+      "`git checkout` moves HEAD — your \"you are here\" marker — to another branch, and your working directory reshapes itself to that timeline's contents. `git switch` is the modern, branches-only spelling of the same move, and `checkout -b` (or `switch -c`) creates a new branch and steps onto it in one go.",
     metaphorText:
       'Switching branches is stepping through a door into the alternate workshop: same building, but the benches rearrange themselves to exactly how that timeline left them.',
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration: 'Two timelines exist here. See them — git branch.',
+      narration: 'Two timelines exist here. See them.',
+      command: 'git branch',
       accepted: [{ type: 'branch' }],
     },
     {
       narration:
-        'Step into the other one — git checkout weekend-menu. Watch the HEAD label move in the graph, and menu.txt change under you.',
+        'Step into the other one. Watch the HEAD label move in the graph, and menu.txt change under you.',
+      command: 'git checkout weekend-menu',
       accepted: [{ type: 'checkout', target: 'weekend-menu', createBranch: false }],
     },
     {
-      narration:
-        'This timeline has a save point main never made. See it — git log.',
+      narration: 'This timeline has a save point main never made. See it.',
+      command: 'git log',
       accepted: [{ type: 'log' }],
     },
     {
-      narration:
-        'Walk back with the modern spelling — git switch main. Same move, newer door.',
+      narration: 'Walk back with the modern spelling. Same move, newer door.',
+      command: 'git switch main',
       accepted: [{ type: 'checkout', target: 'main', createBranch: false }],
     },
     {
       narration:
-        'Now do both at once: create a timeline and step onto it — git checkout -b espresso-experiments (or git switch -c espresso-experiments).',
+        'Now do both at once: create a timeline and step onto it (or use the newer `git switch -c` form).',
+      command: 'git checkout -b espresso-experiments',
       accepted: [
         { type: 'checkout', target: 'espresso-experiments', createBranch: true },
       ],
@@ -88,7 +91,7 @@ export const gitCheckoutLesson: ConceptLesson = {
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've stepped between timelines with git checkout, tried the modern git switch spelling, and created-and-switched in one move with checkout -b. Now combine what you know.",
+      "You've stepped between timelines with `git checkout`, tried the modern `git switch` spelling, and created-and-switched in one move with `checkout -b`. Now combine what you know.",
     promptText:
       "The holiday-menu branch has a draft you want to build on — but not on that branch directly. End up on a new branch named spring-menu that starts from holiday-menu's latest save point. main must stay where it is.",
     startingState: challengeStartingState,

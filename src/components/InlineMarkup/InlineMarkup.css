@@ -1,0 +1,8 @@
+.inline-command {
+  font-family: var(--font-code);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  padding: 0 0.3em;
+  font-size: 0.9em;
+}

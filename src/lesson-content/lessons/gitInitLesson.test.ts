@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitInitLesson } from './gitInitLesson'
 
 describe('gitInitLesson', () => {
@@ -11,6 +12,12 @@ describe('gitInitLesson', () => {
     expect(gitInitLesson.walkthrough.length).toBeGreaterThan(0)
     for (const step of gitInitLesson.walkthrough) {
       expect(step.accepted.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('has a command field on every walkthrough step that matches one of its accepted commands', () => {
+    for (const step of gitInitLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
     }
   })
 

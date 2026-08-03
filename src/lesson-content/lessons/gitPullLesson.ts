@@ -94,7 +94,7 @@ export const gitPullLesson: ConceptLesson = {
   commandName: 'pull',
   explainer: {
     explainerText:
-      "git pull is fetch-and-merge in one command: it brings down what's new on the remote, then combines it into your branch exactly the way git merge would — fast-forward, a merge commit, or, if you and the remote both changed the same thing, a conflict you resolve the same way you would any other merge.",
+      "`git pull` is fetch-and-merge in one command: it brings down what's new on the remote, then combines it into your branch exactly the way `git merge` would — fast-forward, a merge commit, or, if you and the remote both changed the same thing, a conflict you resolve the same way you would any other merge.",
     metaphorText:
       "It's checking the shared mailbox and folding whatever's new straight into your own notes — sometimes it slots right in, sometimes you have to reconcile it with what you already wrote.",
   },
@@ -102,26 +102,31 @@ export const gitPullLesson: ConceptLesson = {
   walkthrough: [
     {
       narration:
-        "You noted oat milk locally; head office added a flat white — both changed menu.txt since you last synced. See it coming — git status won't show it, but git pull will tell you plainly.",
+        "You noted oat milk locally; head office added a flat white — both changed menu.txt since you last synced. `git status` won't show it coming, but this will.",
+      command: 'git pull',
       accepted: [{ type: 'pull' }],
     },
     {
-      narration: 'CONFLICT: same file, two different changes — exactly like a branch merge. Check it — git status.',
+      narration: 'CONFLICT: same file, two different changes — exactly like a branch merge. Check it.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
-      narration: "Take head office's version — git checkout --theirs menu.txt.",
+      narration: "Take head office's version.",
+      command: 'git checkout --theirs menu.txt',
       accepted: [{ type: 'checkout-side', side: 'theirs', filePaths: ['menu.txt'] }],
     },
     {
-      narration: 'Mark it resolved — git add menu.txt.',
+      narration: 'Mark it resolved.',
+      command: 'git add menu.txt',
       accepted: [
         { type: 'add', filePaths: ['menu.txt'] },
         { type: 'add', filePaths: ['.'] },
       ],
     },
     {
-      narration: 'Finish the pull like any merge — git commit -m "Merge origin/main".',
+      narration: 'Finish the pull like any merge.',
+      command: 'git commit -m "Merge origin/main"',
       accepted: [{ type: 'commit', message: 'Merge origin/main' }],
     },
   ],

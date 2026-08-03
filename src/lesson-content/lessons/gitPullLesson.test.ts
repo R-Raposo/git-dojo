@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { executeCommand, parseCommand } from '../../command-parser'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough, validateGoalState } from '../../validation'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitPullLesson } from './gitPullLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -21,6 +22,12 @@ const canonicalWalkthroughInputs = [
 ]
 
 describe('gitPullLesson walkthrough', () => {
+  it('has a command field on every step that matches one of its accepted commands', () => {
+    for (const step of gitPullLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
+    }
+  })
+
   it('completes when the canonical commands are typed in order', () => {
     let state = gitPullLesson.walkthroughStartingState
     let stepIndex = 0

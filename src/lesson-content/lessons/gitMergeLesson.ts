@@ -103,44 +103,48 @@ export const gitMergeLesson: ConceptLesson = {
   commandName: 'merge',
   explainer: {
     explainerText:
-      "git merge brings another branch's work into yours. Three things can happen: a fast-forward (your branch was simply behind, so it catches up), a merge commit (both sides changed different things — git combines them into a commit with two parents), or a conflict (both sides changed the same thing — git stops and asks you to choose).",
+      "`git merge` brings another branch's work into yours. Three things can happen: a fast-forward (your branch was simply behind, so it catches up), a merge commit (both sides changed different things — git combines them into a commit with two parents), or a conflict (both sides changed the same thing — git stops and asks you to choose).",
     metaphorText:
       'Merging is weaving two timelines back into one rope. A conflict is two writers editing the same sentence of the story — git refuses to guess, and someone has to pick the final wording.',
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration:
-        'Three branches split off main while you were away. Start easy: git merge recipes-update.',
+      narration: 'Three branches split off main while you were away. Start easy.',
+      command: 'git merge recipes-update',
       accepted: [{ type: 'merge', branchName: 'recipes-update' }],
     },
     {
-      narration:
-        'Fast-forward: main was simply behind, so it caught up — no new commit. Check with git log.',
+      narration: 'Fast-forward: main was simply behind, so it caught up — no new commit. Check it.',
+      command: 'git log',
       accepted: [{ type: 'log' }],
     },
     {
-      narration:
-        'Now a real weave: weekend-menu changed a different file than we did. Run git merge weekend-menu.',
+      narration: 'Now a real weave: weekend-menu changed a different file than we did.',
+      command: 'git merge weekend-menu',
       accepted: [{ type: 'merge', branchName: 'weekend-menu' }],
     },
     {
       narration:
-        'A merge commit with two parents appeared — git combined both changes itself. One branch left: git merge price-hike.',
+        'A merge commit with two parents appeared — git combined both changes itself. One branch left.',
+      command: 'git merge price-hike',
       accepted: [{ type: 'merge', branchName: 'price-hike' }],
     },
     {
       narration:
-        'CONFLICT: both timelines rewrote recipes.txt. Git wrote both versions into the file between <<<<<<< and >>>>>>> markers. See where things stand — git status.',
+        'CONFLICT: both timelines rewrote recipes.txt. Git wrote both versions into the file between <<<<<<< and >>>>>>> markers. See where things stand.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
       narration:
-        'recipes.txt is conflicted. Keep our espresso timing — git checkout --ours recipes.txt (git checkout --theirs would take the other side instead).',
+        'recipes.txt is conflicted. Keep our espresso timing (`git checkout --theirs` would take the other side instead).',
+      command: 'git checkout --ours recipes.txt',
       accepted: [{ type: 'checkout-side', side: 'ours', filePaths: ['recipes.txt'] }],
     },
     {
-      narration: 'Mark it resolved by staging it — git add recipes.txt.',
+      narration: 'Mark it resolved by staging it.',
+      command: 'git add recipes.txt',
       accepted: [
         { type: 'add', filePaths: ['recipes.txt'] },
         { type: 'add', filePaths: ['.'] },
@@ -148,15 +152,16 @@ export const gitMergeLesson: ConceptLesson = {
     },
     {
       narration:
-        'Finish the weave — git commit -m "Merge price-hike". (If a merge ever goes sideways, git merge --abort rewinds to before it started.)',
+        'Finish the weave. (If a merge ever goes sideways, `git merge --abort` rewinds to before it started.)',
+      command: 'git commit -m "Merge price-hike"',
       accepted: [{ type: 'commit', message: 'Merge price-hike' }],
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've seen all three merge outcomes: fast-forward, a clean merge commit, and a conflict resolved with git checkout --ours/--theirs, git add, then git commit. Now weave one together yourself.",
+      "You've seen all three merge outcomes: fast-forward, a clean merge commit, and a conflict resolved with `git checkout --ours`/`--theirs`, `git add`, then `git commit`. Now weave one together yourself.",
     promptText:
-      'The holiday-menu branch and main have both rewritten menu.txt since they split. Merge holiday-menu into main and resolve the conflict keeping the holiday version, then finish the merge with any commit message. If it goes wrong, git merge --abort resets the attempt.',
+      'The holiday-menu branch and main have both rewritten menu.txt since they split. Merge holiday-menu into main and resolve the conflict keeping the holiday version, then finish the merge with any commit message. If it goes wrong, `git merge --abort` resets the attempt.',
     startingState: challengeStartingState,
     target: {
       branches: {

@@ -35,6 +35,7 @@ const challengeLesson: ConceptLesson = {
   walkthrough: [
     {
       narration: 'Run init to begin.',
+      command: 'git init',
       accepted: [{ type: 'init' }],
     },
   ],
@@ -58,10 +59,12 @@ const commitStepLesson: ConceptLesson = {
   walkthrough: [
     {
       narration: 'Ship it with git commit -m "Save it".',
+      command: 'git commit -m "Save it"',
       accepted: [{ type: 'commit', message: 'Save it' }],
     },
     {
       narration: 'Ship a second save point.',
+      command: 'git commit -m "Save it again"',
       accepted: [{ type: 'commit', message: 'Save it again' }],
     },
   ],
@@ -84,6 +87,7 @@ const fileEditingLesson: ConceptLesson = {
   walkthrough: [
     {
       narration: 'Stage notes.txt.',
+      command: 'git add notes.txt',
       accepted: [{ type: 'add', filePaths: ['notes.txt'] }],
     },
   ],

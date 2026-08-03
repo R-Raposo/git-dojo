@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { executeCommand, parseCommand } from '../../command-parser'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough, validateGoalState } from '../../validation'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitignoreLesson } from './gitignoreLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -23,6 +24,12 @@ function createGitignore(state: RepoState): RepoState {
 }
 
 describe('gitignoreLesson walkthrough', () => {
+  it('has a command field on every step that matches one of its accepted commands', () => {
+    for (const step of gitignoreLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
+    }
+  })
+
   it('completes when the canonical commands are typed in order, with .gitignore creation spliced in before step 2', () => {
     let state = gitignoreLesson.walkthroughStartingState
     let stepIndex = 0

@@ -75,30 +75,31 @@ export const gitFetchLesson: ConceptLesson = {
   commandName: 'fetch',
   explainer: {
     explainerText:
-      "git fetch downloads what's new on the remote without touching your branches or working directory at all — it only updates the remote-tracking bookmark (origin/main), a record of where origin was as of your last look. You inspect it, then decide: git merge origin/main to bring it in, or git pull, which does both steps for you.",
+      "`git fetch` downloads what's new on the remote without touching your branches or working directory at all — it only updates the remote-tracking bookmark (origin/main), a record of where origin was as of your last look. You inspect it, then decide: `git merge origin/main` to bring it in, or `git pull`, which does both steps for you.",
     metaphorText:
       "It's peeking in the mailbox without taking anything out yet: you now know what's there, but your own desk hasn't changed.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration: 'Head office added something. Check it out — git fetch.',
+      narration: 'Head office added something. Check it out.',
+      command: 'git fetch',
       accepted: [{ type: 'fetch' }],
     },
     {
-      narration:
-        'Look at your history — git log. Still just your own save point: fetch never merges anything.',
+      narration: 'Look at your history. Still just your own save point: fetch never merges anything.',
+      command: 'git log',
       accepted: [{ type: 'log' }],
     },
     {
-      narration:
-        'Now bring it in on purpose — git merge origin/main. (git pull would have done both steps in one command.)',
+      narration: 'Now bring it in on purpose. (`git pull` would have done both steps in one command.)',
+      command: 'git merge origin/main',
       accepted: [{ type: 'merge', branchName: 'origin/main' }],
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've seen git fetch update the remote-tracking bookmark without touching your own branch, and git merge origin/main bring it in on purpose afterward. Try the look-first half on your own.",
+      "You've seen `git fetch` update the remote-tracking bookmark without touching your own branch, and `git merge origin/main` bring it in on purpose afterward. Try the look-first half on your own.",
     promptText:
       "Head office has moved ahead by two save points. Look, but don't bring anything in yet — fetch only, and leave your branch exactly where it is.",
     startingState: challengeStartingState,

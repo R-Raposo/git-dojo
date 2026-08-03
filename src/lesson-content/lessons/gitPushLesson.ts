@@ -75,29 +75,32 @@ export const gitPushLesson: ConceptLesson = {
   commandName: 'push',
   explainer: {
     explainerText:
-      "git push sends your local commits to the remote, moving its branch to match yours — the remote learns about work it didn't have. It only succeeds if the remote is a straight ancestor of what you're sending; if it isn't, push is rejected and you fetch or pull first.",
+      "`git push` sends your local commits to the remote, moving its branch to match yours — the remote learns about work it didn't have. It only succeeds if the remote is a straight ancestor of what you're sending; if it isn't, push is rejected and you fetch or pull first.",
     metaphorText:
       "It's dropping a filled-in ledger page into the shared mailbox for head office to file — as long as nobody else's page is already sitting where yours would go.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration: 'You added a flat white locally. Check the state — git status.',
+      narration: 'You added a flat white locally. Check the state.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
-      narration: 'Ship it to head office — git push.',
+      narration: 'Ship it to head office.',
+      command: 'git push',
       accepted: [{ type: 'push' }],
     },
     {
-      narration: 'Push again — git push. Nothing new to send, so nothing happens.',
+      narration: 'Push again. Nothing new to send, so nothing happens.',
+      command: 'git push',
       accepted: [{ type: 'push' }],
       allowNoOp: true,
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've sent your commits to origin with git push, and seen a second push with nothing new do nothing. Now send some of your own.",
+      "You've sent your commits to origin with `git push`, and seen a second push with nothing new do nothing. Now send some of your own.",
     promptText:
       'Two new save points exist only on your laptop. Send them to origin so head office is caught up.',
     startingState: challengeStartingState,

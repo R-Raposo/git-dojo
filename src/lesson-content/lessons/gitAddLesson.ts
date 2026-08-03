@@ -43,29 +43,31 @@ export const gitAddLesson: ConceptLesson = {
   commandName: 'add',
   explainer: {
     explainerText:
-      "A commit saves a snapshot of your project, but you choose what goes into it. git add copies a file's current contents into the staging area — the draft of your next save point. Files you don't add stay out of the next commit.",
+      "A commit saves a snapshot of your project, but you choose what goes into it. `git add` copies a file's current contents into the staging area — the draft of your next save point. Files you don't add stay out of the next commit.",
     metaphorText:
-      "Think of the staging area as a loading dock behind your workshop. git add carries a box onto the dock. Nothing ships until the truck leaves — that's a commit — and only what's on the dock goes with it. Put a box on by mistake? git restore --staged takes it back off, and the box itself is never damaged.",
+      "Think of the staging area as a loading dock behind your workshop. `git add` carries a box onto the dock. Nothing ships until the truck leaves — that's a commit — and only what's on the dock goes with it. Put a box on by mistake? `git restore --staged` takes it back off, and the box itself is never damaged.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration:
-        'Two new files are sitting in your working directory. See where they stand — run git status.',
+      narration: 'Two new files are sitting in your working directory. See where they stand.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
-      narration:
-        "Both are untracked: Git sees them but isn't tracking them yet. Stage the menu — run git add menu.txt.",
+      narration: "Both are untracked: Git sees them but isn't tracking them yet. Stage the menu.",
+      command: 'git add menu.txt',
       accepted: [{ type: 'add', filePaths: ['menu.txt'] }],
     },
     {
-      narration: 'Look again — run git status.',
+      narration: 'Look again.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
       narration:
-        'menu.txt is on the dock; recipes.txt is still untracked. Stage the rest — git add . stages everything in the working directory.',
+        'menu.txt is on the dock; recipes.txt is still untracked. Stage the rest — `git add .` stages everything in the working directory.',
+      command: 'git add .',
       accepted: [
         { type: 'add', filePaths: ['.'] },
         { type: 'add', filePaths: ['recipes.txt'] },
@@ -74,21 +76,22 @@ export const gitAddLesson: ConceptLesson = {
       ],
     },
     {
-      narration:
-        'Changed your mind about the recipes — take that box back off the dock with git restore --staged recipes.txt.',
+      narration: 'Changed your mind about the recipes — take that box back off the dock.',
+      command: 'git restore --staged recipes.txt',
       accepted: [{ type: 'restore', filePaths: ['recipes.txt'] }],
     },
     {
       narration:
-        'One last look — run git status. recipes.txt is untracked again, and its contents were never touched.',
+        'One last look. recipes.txt is untracked again, and its contents were never touched.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've seen the full loop: git status to see what's out there, git add to load boxes onto the dock, and git restore --staged to take one back off without touching its contents. Now put it together yourself.",
+      "You've seen the full loop: `git status` to see what's out there, `git add` to load boxes onto the dock, and `git restore --staged` to take one back off without touching its contents. Now put it together yourself.",
     promptText:
-      "The menu changed and today's specials are ready to publish. Stage the updated menu.txt and the new specials.txt for the next save — but leave scratch.txt out. Staged something by mistake? git restore --staged <file> takes it back off the dock.",
+      "The menu changed and today's specials are ready to publish. Stage the updated menu.txt and the new specials.txt for the next save — but leave scratch.txt out. Staged something by mistake? `git restore --staged <file>` takes it back off the dock.",
     startingState: challengeStartingState,
     target: {
       branches: {

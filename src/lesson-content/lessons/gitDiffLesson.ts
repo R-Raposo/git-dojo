@@ -29,30 +29,31 @@ export const gitDiffLesson: ConceptLesson = {
   commandName: 'diff',
   explainer: {
     explainerText:
-      'git status tells you which files changed; git diff shows what changed inside them — the difference between your working directory and the staging area. Like status, it only reads: nothing moves.',
+      '`git status` tells you which files changed; `git diff` shows what changed inside them — the difference between your working directory and the staging area. Like status, it only reads: nothing moves.',
     metaphorText:
       "It's holding the box up against the packing list: before anything goes on the dock, you compare what's in your hands with what the list says — and spot every difference.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration:
-        "You've edited the menu since it was last staged. See the difference — run git diff.",
+      narration: "You've edited the menu since it was last staged. See the difference.",
+      command: 'git diff',
       accepted: [{ type: 'diff' }],
     },
     {
-      narration:
-        'menu.txt differs from what is on the dock. Happy with the change? Stage it — git add menu.txt.',
+      narration: 'menu.txt differs from what is on the dock. Happy with the change? Stage it.',
+      command: 'git add menu.txt',
       accepted: [{ type: 'add', filePaths: ['menu.txt'] }],
     },
     {
-      narration:
-        'Compare again — git diff. No differences: the workshop matches the dock.',
+      narration: 'Compare again. No differences: the workshop matches the dock.',
+      command: 'git diff',
       accepted: [{ type: 'diff' }],
     },
     {
       narration:
-        "Careful, though — a clean diff doesn't mean saved. Run git status: menu.txt is staged, still waiting for a commit.",
+        "Careful, though — a clean diff doesn't mean saved. menu.txt is staged, still waiting for a commit.",
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
   ],

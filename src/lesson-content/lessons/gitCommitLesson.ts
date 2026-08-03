@@ -24,30 +24,32 @@ export const gitCommitLesson: ConceptLesson = {
   commandName: 'commit',
   explainer: {
     explainerText:
-      'Staging chooses what goes into the snapshot; git commit takes it. A commit is a permanent save point: the staged contents, a message describing them, and a link to the save point before it.',
+      'Staging chooses what goes into the snapshot; `git commit` takes it. A commit is a permanent save point: the staged contents, a message describing them, and a link to the save point before it.',
     metaphorText:
       "A commit is a save point in a game. Once it's written, you can always get back to it — the truck leaves the loading dock, and the shipment is on the record for good.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration:
-        'Two files are already sitting on the dock, staged and ready. Check with git status.',
+      narration: 'Two files are already sitting on the dock, staged and ready.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
       narration:
-        'Ship them — take the snapshot with git commit -m "First save". The message is how future-you finds this save point.',
+        'Ship them — take the snapshot. The message is how future-you finds this save point.',
+      command: 'git commit -m "First save"',
       accepted: [{ type: 'commit', message: 'First save' }],
     },
     {
-      narration: "It's on the record. See your save point with git log.",
+      narration: "It's on the record. See your save point.",
+      command: 'git log',
       accepted: [{ type: 'log' }],
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've staged and shipped a save point with git commit -m. Now do the whole loop yourself, from staging through commit.",
+      "You've staged and shipped a save point with `git commit -m`. Now do the whole loop yourself, from staging through commit.",
     promptText:
       'A fresh repository with two brand-new files: menu.txt and specials.txt. Make your first save point containing both of them — any message you like. Remember: only what you stage goes in.',
     startingState: challengeStartingState,

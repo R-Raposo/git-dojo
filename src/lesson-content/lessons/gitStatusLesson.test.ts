@@ -3,6 +3,7 @@ import { executeCommand, parseCommand } from '../../command-parser'
 import { status } from '../../git-engine'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough, validateGoalState } from '../../validation'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitStatusLesson } from './gitStatusLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -22,6 +23,12 @@ const canonicalWalkthroughInputs = [
 ]
 
 describe('gitStatusLesson walkthrough', () => {
+  it('has a command field on every step that matches one of its accepted commands', () => {
+    for (const step of gitStatusLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
+    }
+  })
+
   it('starts with all three visible states present at once', () => {
     const statuses = status(gitStatusLesson.walkthroughStartingState)
     expect(statuses['menu.txt']).toBe('modified')

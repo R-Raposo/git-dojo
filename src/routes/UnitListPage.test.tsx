@@ -15,7 +15,9 @@ const unit2Lesson: ConceptLesson = {
   commandName: 'init',
   explainer: { explainerText: 'Explainer.', metaphorText: 'Metaphor.' },
   walkthroughStartingState: createEmptyRepo('fixture-start'),
-  walkthrough: [{ narration: 'Run init.', accepted: [{ type: 'init' }] }],
+  walkthrough: [
+    { narration: 'Run init.', command: 'git init', accepted: [{ type: 'init' }] },
+  ],
 }
 
 function injectUnit2Lesson() {

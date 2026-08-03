@@ -3,6 +3,7 @@ import { executeCommand, parseCommand } from '../../command-parser'
 import { diff, status } from '../../git-engine'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough } from '../../validation'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitDiffLesson } from './gitDiffLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -21,6 +22,12 @@ const canonicalWalkthroughInputs = [
 ]
 
 describe('gitDiffLesson', () => {
+  it('has a command field on every step that matches one of its accepted commands', () => {
+    for (const step of gitDiffLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
+    }
+  })
+
   it('has no challenge — diff is read-only', () => {
     expect(gitDiffLesson.challenge).toBeUndefined()
   })

@@ -43,24 +43,26 @@ export const gitBranchLesson: ConceptLesson = {
   walkthroughStartingState: startingState,
   walkthrough: [
     {
-      narration:
-        'Every repository starts with one timeline. See yours — run git branch.',
+      narration: 'Every repository starts with one timeline. See yours.',
+      command: 'git branch',
       accepted: [{ type: 'branch' }],
     },
     {
       narration:
-        'One branch, and the star marks where you are. Start a parallel timeline for weekend experiments — git branch weekend-menu.',
+        'One branch, and the star marks where you are. Start a parallel timeline for weekend experiments.',
+      command: 'git branch weekend-menu',
       accepted: [{ type: 'branch', branchName: 'weekend-menu' }],
     },
     {
       narration:
-        'List them again — git branch. Two names now, but the star never moved: creating a branch is not the same as switching to it.',
+        'List them again. Two names now, but the star never moved: creating a branch is not the same as switching to it.',
+      command: 'git branch',
       accepted: [{ type: 'branch' }],
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've seen git branch list your timelines and git branch <name> start a new one without switching to it. Try it on your own.",
+      "You've seen `git branch` list your timelines and `git branch <name>` start a new one without switching to it. Try it on your own.",
     promptText:
       'Create a branch named experiment for trying out a new menu layout. Stay on main — just create the timeline.',
     startingState,

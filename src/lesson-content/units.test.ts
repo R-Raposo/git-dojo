@@ -11,7 +11,9 @@ function makeLesson(id: string, unitId: string): ConceptLesson {
     commandName: 'init',
     explainer: { explainerText: 'Explainer.', metaphorText: 'Metaphor.' },
     walkthroughStartingState: createEmptyRepo(),
-    walkthrough: [{ narration: 'Run init.', accepted: [{ type: 'init' }] }],
+    walkthrough: [
+      { narration: 'Run init.', command: 'git init', accepted: [{ type: 'init' }] },
+    ],
   }
 }
 

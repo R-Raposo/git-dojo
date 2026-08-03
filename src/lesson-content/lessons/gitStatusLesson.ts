@@ -64,42 +64,45 @@ export const gitStatusLesson: ConceptLesson = {
   commandName: 'status',
   explainer: {
     explainerText:
-      'git status answers "where is everything right now?" Every file is in one of four states: untracked (Git has never been told about it), modified (changed since it was last staged), staged (on the dock, going into the next commit), or clean (identical to the last save — status stays quiet about those).',
+      '`git status` answers "where is everything right now?" Every file is in one of four states: untracked (Git has never been told about it), modified (changed since it was last staged), staged (on the dock, going into the next commit), or clean (identical to the last save — status stays quiet about those).',
     metaphorText:
       "It's the packing checklist for the loading dock: before anything ships, you check what's new on the workshop floor, what's been changed since you packed it, and what's already boxed up on the dock.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration:
-        'This repository is mid-workday. Run git status and read the checklist.',
+      narration: 'This repository is mid-workday. Read the checklist.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
       narration:
-        "Three states at once: menu.txt is modified (changed since it was staged), recipes.txt is staged (on the dock), specials.txt is untracked (new on the floor) — and prices.txt is clean, so it isn't listed at all. Put the new menu on the dock: git add menu.txt.",
+        "Three states at once: menu.txt is modified (changed since it was staged), recipes.txt is staged (on the dock), specials.txt is untracked (new on the floor) — and prices.txt is clean, so it isn't listed at all. Put the new menu on the dock.",
+      command: 'git add menu.txt',
       accepted: [{ type: 'add', filePaths: ['menu.txt'] }],
     },
     {
-      narration: 'Check the list again — git status.',
+      narration: 'Check the list again.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
     {
-      narration:
-        'menu.txt moved to staged. Ship everything on the dock: git commit -m "Ship the dock".',
+      narration: 'menu.txt moved to staged. Ship everything on the dock.',
+      command: 'git commit -m "Ship the dock"',
       accepted: [{ type: 'commit', message: 'Ship the dock' }],
     },
     {
       narration:
-        'One last check — git status. Only untracked specials.txt is left; everything else is saved and clean.',
+        'One last check. Only untracked specials.txt is left; everything else is saved and clean.',
+      command: 'git status',
       accepted: [{ type: 'status' }],
     },
   ],
   challenge: {
     walkthroughCompleteText:
-      "You've read the checklist through untracked, modified, staged, and clean files. Now use git status to work out what's out of sync here.",
+      "You've read the checklist through untracked, modified, staged, and clean files. Now use `git status` to work out what's out of sync here.",
     promptText:
-      "Something's out of sync in this repository, but nobody will tell you what. Use git status to find out, then get every file saved — status should end up reporting a completely clean tree.",
+      "Something's out of sync in this repository, but nobody will tell you what. Use `git status` to find out, then get every file saved — status should end up reporting a completely clean tree.",
     startingState: challengeStartingState,
     target: {
       branches: { main: { tree: CHALLENGE_CLEAN_TREE } },

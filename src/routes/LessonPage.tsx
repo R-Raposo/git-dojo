@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import CommandLine from '../components/CommandLine/CommandLine'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
+import InlineMarkup from '../components/InlineMarkup/InlineMarkup'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
 import { createEmptyRepo } from '../git-engine'
@@ -108,19 +110,28 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
           <div className="lesson-page-left-group">
             <header className="lesson-page-header">
               <h1>{lesson.title}</h1>
-              <p className="lesson-page-goal">{lesson.explainer.metaphorText}</p>
+              <p className="lesson-page-goal">
+                <InlineMarkup text={lesson.explainer.metaphorText} />
+              </p>
             </header>
             <ResizablePanels
               dividerLabel="Resize lesson content and terminal columns"
               first={
                 <div className="lesson-page-content">
-                  <p>{lesson.explainer.explainerText}</p>
+                  <p>
+                    <InlineMarkup text={lesson.explainer.explainerText} />
+                  </p>
                   {phase === 'walkthrough' && (
                     <div>
                       <h2>Walkthrough</h2>
                       <p>
-                        {lesson.walkthrough[walkthroughStepIndex].narration}
+                        <InlineMarkup
+                          text={lesson.walkthrough[walkthroughStepIndex].narration}
+                        />
                       </p>
+                      <CommandLine
+                        command={lesson.walkthrough[walkthroughStepIndex].command}
+                      />
                       {lesson.challenge && (
                         <Link to={`/learn/${lesson.id}/challenge`}>
                           Skip to Challenge
@@ -131,7 +142,9 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
                   {phase === 'walkthroughComplete' && lesson.challenge && (
                     <div>
                       <h2>Walkthrough Complete!</h2>
-                      <p>{lesson.challenge.walkthroughCompleteText}</p>
+                      <p>
+                        <InlineMarkup text={lesson.challenge.walkthroughCompleteText} />
+                      </p>
                       <button
                         type="button"
                         className="btn btn-primary"
@@ -144,7 +157,9 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
                   {phase === 'challenge' && lesson.challenge && (
                     <div>
                       <h2>Your Challenge</h2>
-                      <p>{lesson.challenge.promptText}</p>
+                      <p>
+                        <InlineMarkup text={lesson.challenge.promptText} />
+                      </p>
                     </div>
                   )}
                   {phase === 'complete' && <h2>Lesson Complete!</h2>}

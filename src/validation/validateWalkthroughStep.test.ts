@@ -6,6 +6,7 @@ describe('validateWalkthroughStep', () => {
   it('matches when the typed command is the sole accepted command', () => {
     const step: WalkthroughStep = {
       narration: 'Turn this folder into a Git repository.',
+      command: 'git init',
       accepted: [{ type: 'init' }],
     }
     expect(validateWalkthroughStep(step, { type: 'init' })).toBe(true)
@@ -14,6 +15,7 @@ describe('validateWalkthroughStep', () => {
   it('matches a whitelisted equivalent command', () => {
     const step: WalkthroughStep = {
       narration: 'Initialize the repository, optionally naming the default branch.',
+      command: 'git init',
       accepted: [{ type: 'init' }, { type: 'init', initialBranchName: 'main' }],
     }
     expect(
@@ -24,6 +26,7 @@ describe('validateWalkthroughStep', () => {
   it('does not match a command of a different type', () => {
     const step: WalkthroughStep = {
       narration: 'Stage the readme file.',
+      command: 'git add readme.md',
       accepted: [{ type: 'add', filePaths: ['readme.md'] }],
     }
     expect(validateWalkthroughStep(step, { type: 'status' })).toBe(false)
@@ -32,6 +35,7 @@ describe('validateWalkthroughStep', () => {
   it('does not match when array-valued fields differ in order', () => {
     const step: WalkthroughStep = {
       narration: 'Stage the readme and notes files.',
+      command: 'git add readme.md notes.md',
       accepted: [{ type: 'add', filePaths: ['readme.md', 'notes.md'] }],
     }
     expect(
@@ -45,7 +49,8 @@ describe('validateWalkthroughStep', () => {
 
 describe('validateWalkthroughStep: commit message is not gated', () => {
   const step: WalkthroughStep = {
-    narration: 'Ship it with git commit -m "First save".',
+    narration: 'Ship it.',
+    command: 'git commit -m "First save"',
     accepted: [{ type: 'commit', message: 'First save' }],
   }
 
@@ -68,7 +73,8 @@ describe('validateWalkthroughStep: commit message is not gated', () => {
 
 describe('validateWalkthroughStep: commit-amend message is not gated', () => {
   const step: WalkthroughStep = {
-    narration: 'Fix up the last commit with git commit --amend -m "Reworded".',
+    narration: 'Fix up the last commit.',
+    command: 'git commit --amend -m "Reworded"',
     accepted: [{ type: 'commit-amend', message: 'Reworded' }],
   }
 
@@ -90,6 +96,7 @@ describe('validateWalkthroughStep: commit-amend message is not gated', () => {
 describe('validateWalkthroughStep: restore', () => {
   const step: WalkthroughStep = {
     narration: 'Unstage recipes.txt.',
+    command: 'git restore --staged recipes.txt',
     accepted: [{ type: 'restore', filePaths: ['recipes.txt'] }],
   }
 
@@ -116,43 +123,43 @@ describe('validateWalkthroughStep: unit-2 commands', () => {
   it('matches branch/checkout/merge commands on their fields', () => {
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'branch', branchName: 'x' }] },
+        { narration: '', command: '', accepted: [{ type: 'branch', branchName: 'x' }] },
         { type: 'branch', branchName: 'x' },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'branch' }] },
+        { narration: '', command: '', accepted: [{ type: 'branch' }] },
         { type: 'branch', branchName: 'x' },
       ),
     ).toBe(false)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'checkout', target: 'x', createBranch: true }] },
+        { narration: '', command: '', accepted: [{ type: 'checkout', target: 'x', createBranch: true }] },
         { type: 'checkout', target: 'x', createBranch: true },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'checkout', target: 'x', createBranch: false }] },
+        { narration: '', command: '', accepted: [{ type: 'checkout', target: 'x', createBranch: false }] },
         { type: 'checkout', target: 'x', createBranch: true },
       ),
     ).toBe(false)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'checkout-side', side: 'ours', filePaths: ['a'] }] },
+        { narration: '', command: '', accepted: [{ type: 'checkout-side', side: 'ours', filePaths: ['a'] }] },
         { type: 'checkout-side', side: 'ours', filePaths: ['a'] },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'merge', branchName: 'x' }] },
+        { narration: '', command: '', accepted: [{ type: 'merge', branchName: 'x' }] },
         { type: 'merge', branchName: 'x' },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'merge-abort' }] },
+        { narration: '', command: '', accepted: [{ type: 'merge-abort' }] },
         { type: 'merge-abort' },
       ),
     ).toBe(true)
@@ -163,31 +170,31 @@ describe('validateWalkthroughStep: remote commands', () => {
   it('matches remote/push on fields and clone/fetch/pull as singletons', () => {
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'remote', addName: 'origin' }] },
+        { narration: '', command: '', accepted: [{ type: 'remote', addName: 'origin' }] },
         { type: 'remote', addName: 'origin' },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'remote' }] },
+        { narration: '', command: '', accepted: [{ type: 'remote' }] },
         { type: 'remote', addName: 'origin' },
       ),
     ).toBe(false)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'push' }] },
+        { narration: '', command: '', accepted: [{ type: 'push' }] },
         { type: 'push' },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'clone' }] },
+        { narration: '', command: '', accepted: [{ type: 'clone' }] },
         { type: 'clone' },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'fetch' }] },
+        { narration: '', command: '', accepted: [{ type: 'fetch' }] },
         { type: 'pull' },
       ),
     ).toBe(false)
@@ -198,13 +205,13 @@ describe('validateWalkthroughStep: tag', () => {
   it('matches tag commands on tagName', () => {
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'tag', tagName: 'v1' }] },
+        { narration: '', command: '', accepted: [{ type: 'tag', tagName: 'v1' }] },
         { type: 'tag', tagName: 'v1' },
       ),
     ).toBe(true)
     expect(
       validateWalkthroughStep(
-        { narration: '', accepted: [{ type: 'tag' }] },
+        { narration: '', command: '', accepted: [{ type: 'tag' }] },
         { type: 'tag', tagName: 'v1' },
       ),
     ).toBe(false)

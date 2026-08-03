@@ -11,9 +11,10 @@ describe('advanceWalkthrough', () => {
 
   it('walks a multi-step sequence: match, mismatch (stays put), then equivalent match to complete', () => {
     const steps: WalkthroughStep[] = [
-      { narration: 'Initialize the repo.', accepted: [{ type: 'init' }] },
+      { narration: 'Initialize the repo.', command: 'git init', accepted: [{ type: 'init' }] },
       {
         narration: 'Check what changed.',
+        command: 'git status',
         accepted: [{ type: 'status' }, { type: 'log' }],
       },
     ]
@@ -30,7 +31,7 @@ describe('advanceWalkthrough', () => {
 
   it('returns a mismatch when called past the end of an already-complete walkthrough', () => {
     const steps: WalkthroughStep[] = [
-      { narration: 'Initialize the repo.', accepted: [{ type: 'init' }] },
+      { narration: 'Initialize the repo.', command: 'git init', accepted: [{ type: 'init' }] },
     ]
     expect(advanceWalkthrough(steps, 1, { type: 'status' }, true)).toEqual({
       outcome: 'mismatch',
@@ -41,6 +42,7 @@ describe('advanceWalkthrough', () => {
     const steps: WalkthroughStep[] = [
       {
         narration: 'Ship it.',
+        command: 'git commit -m "First save"',
         accepted: [{ type: 'commit', message: 'First save' }],
       },
     ]
@@ -59,6 +61,7 @@ describe('advanceWalkthrough', () => {
     const steps: WalkthroughStep[] = [
       {
         narration: 'Ship it.',
+        command: 'git commit -m "First save"',
         accepted: [{ type: 'commit', message: 'First save' }],
       },
     ]
@@ -73,7 +76,7 @@ describe('advanceWalkthrough', () => {
 
   it('advances a read-only step (status/log/diff) even though state never changes', () => {
     const steps: WalkthroughStep[] = [
-      { narration: 'Check status.', accepted: [{ type: 'status' }] },
+      { narration: 'Check status.', command: 'git status', accepted: [{ type: 'status' }] },
     ]
     const result = advanceWalkthrough(steps, 0, { type: 'status' }, false)
     expect(result).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: true })
@@ -81,7 +84,7 @@ describe('advanceWalkthrough', () => {
 
   it('advances a branch-listing step (no branchName) even though state never changes', () => {
     const steps: WalkthroughStep[] = [
-      { narration: 'List branches.', accepted: [{ type: 'branch' }] },
+      { narration: 'List branches.', command: 'git branch', accepted: [{ type: 'branch' }] },
     ]
     const result = advanceWalkthrough(steps, 0, { type: 'branch' }, false)
     expect(result).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: true })
@@ -91,6 +94,7 @@ describe('advanceWalkthrough', () => {
     const steps: WalkthroughStep[] = [
       {
         narration: 'Create a branch.',
+        command: 'git branch weekend-menu',
         accepted: [{ type: 'branch', branchName: 'weekend-menu' }],
       },
     ]
@@ -105,7 +109,7 @@ describe('advanceWalkthrough', () => {
 
   it('advances a remote-listing step (no addName) even though state never changes', () => {
     const steps: WalkthroughStep[] = [
-      { narration: 'List remotes.', accepted: [{ type: 'remote' }] },
+      { narration: 'List remotes.', command: 'git remote', accepted: [{ type: 'remote' }] },
     ]
     const result = advanceWalkthrough(steps, 0, { type: 'remote' }, false)
     expect(result).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: true })
@@ -113,7 +117,7 @@ describe('advanceWalkthrough', () => {
 
   it('advances a tag-listing step (no tagName) even though state never changes', () => {
     const steps: WalkthroughStep[] = [
-      { narration: 'List tags.', accepted: [{ type: 'tag' }] },
+      { narration: 'List tags.', command: 'git tag', accepted: [{ type: 'tag' }] },
     ]
     const result = advanceWalkthrough(steps, 0, { type: 'tag' }, false)
     expect(result).toEqual({ outcome: 'matched', nextStepIndex: 1, complete: true })
@@ -123,6 +127,7 @@ describe('advanceWalkthrough', () => {
     const steps: WalkthroughStep[] = [
       {
         narration: 'Tag the release.',
+        command: 'git tag v1',
         accepted: [{ type: 'tag', tagName: 'v1' }],
       },
     ]
@@ -134,6 +139,7 @@ describe('advanceWalkthrough', () => {
     const steps: WalkthroughStep[] = [
       {
         narration: 'Push again — nothing new to send, so nothing happens.',
+        command: 'git push',
         accepted: [{ type: 'push' }],
         allowNoOp: true,
       },

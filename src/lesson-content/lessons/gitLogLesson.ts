@@ -45,25 +45,25 @@ export const gitLogLesson: ConceptLesson = {
   commandName: 'log',
   explainer: {
     explainerText:
-      'git log lists your save points, newest first. Each entry is one commit: its identifier and the message that was written when it was saved. It reads history — it never changes anything.',
+      '`git log` lists your save points, newest first. Each entry is one commit: its identifier and the message that was written when it was saved. It reads history — it never changes anything.',
     metaphorText:
       "It's the shipping ledger: a record of every truck that ever left the dock, in order, with what the shipping note said. Flip it open any time; nothing in the warehouse moves.",
   },
   walkthroughStartingState,
   walkthrough: [
     {
-      narration:
-        'This repository already has some history. Open the ledger — run git log.',
+      narration: 'This repository already has some history. Open the ledger.',
+      command: 'git log',
       accepted: [{ type: 'log' }],
     },
     {
-      narration:
-        'Two save points, newest first. There\'s a staged change waiting — write a new entry with git commit -m "Add the specials".',
+      narration: "Two save points, newest first. There's a staged change waiting — write a new entry.",
+      command: 'git commit -m "Add the specials"',
       accepted: [{ type: 'commit', message: 'Add the specials' }],
     },
     {
-      narration:
-        'Read the ledger again — git log. Three entries now, and the newest one is yours.',
+      narration: 'Read the ledger again. Three entries now, and the newest one is yours.',
+      command: 'git log',
       accepted: [{ type: 'log' }],
     },
   ],

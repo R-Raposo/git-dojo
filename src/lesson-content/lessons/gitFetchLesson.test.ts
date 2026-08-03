@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { executeCommand, parseCommand } from '../../command-parser'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough, validateGoalState } from '../../validation'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitFetchLesson } from './gitFetchLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -15,6 +16,12 @@ function run(state: RepoState, input: string): RepoState {
 const canonicalWalkthroughInputs = ['git fetch', 'git log', 'git merge origin/main']
 
 describe('gitFetchLesson walkthrough', () => {
+  it('has a command field on every step that matches one of its accepted commands', () => {
+    for (const step of gitFetchLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
+    }
+  })
+
   it('completes when the canonical commands are typed in order', () => {
     let state = gitFetchLesson.walkthroughStartingState
     let stepIndex = 0

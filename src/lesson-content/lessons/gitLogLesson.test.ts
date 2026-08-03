@@ -3,6 +3,7 @@ import { executeCommand, parseCommand } from '../../command-parser'
 import { log } from '../../git-engine'
 import type { RepoState } from '../../git-engine'
 import { advanceWalkthrough } from '../../validation'
+import { assertCommandMatchesAccepted } from '../testHelpers/assertCommandMatchesAccepted'
 import { gitLogLesson } from './gitLogLesson'
 
 function run(state: RepoState, input: string): RepoState {
@@ -20,6 +21,12 @@ const canonicalWalkthroughInputs = [
 ]
 
 describe('gitLogLesson', () => {
+  it('has a command field on every step that matches one of its accepted commands', () => {
+    for (const step of gitLogLesson.walkthrough) {
+      assertCommandMatchesAccepted(step)
+    }
+  })
+
   it('has no challenge — log is read-only', () => {
     expect(gitLogLesson.challenge).toBeUndefined()
   })
