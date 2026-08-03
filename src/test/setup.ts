@@ -21,3 +21,22 @@ if (!HTMLDialogElement.prototype.close) {
     if (wasOpen) this.dispatchEvent(new Event('close'))
   }
 }
+
+// jsdom does not implement window.matchMedia at all. Default every query to
+// "not matching" so components that call useIsMobile() render their desktop
+// branch during tests unless a test explicitly stubs matchMedia to simulate
+// a mobile viewport (see src/hooks/useIsMobile.test.ts for the pattern).
+if (!window.matchMedia) {
+  window.matchMedia = function matchMedia(query: string): MediaQueryList {
+    return {
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    } as MediaQueryList
+  }
+}
