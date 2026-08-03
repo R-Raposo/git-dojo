@@ -26,15 +26,27 @@ function ResizablePanels({
 }: ResizablePanelsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [firstPercent, setFirstPercent] = useState(defaultFirstPercent)
+  const [isDragging, setIsDragging] = useState(false)
   const isVertical = orientation === 'vertical'
 
   function startDrag(startEvent: React.MouseEvent) {
     const containerEl = containerRef.current
     if (!containerEl) return
+    // Stops the browser's native drag-to-select from kicking in as the
+    // mouse moves — without this, dragging the divider selects whatever
+    // text/buttons happen to be under the cursor's path.
+    startEvent.preventDefault()
+
     const rect = containerEl.getBoundingClientRect()
     const containerSize = isVertical ? rect.height : rect.width
     const startPos = isVertical ? startEvent.clientY : startEvent.clientX
     const startFirst = firstPercent
+
+    const previousUserSelect = document.body.style.userSelect
+    const previousCursor = document.body.style.cursor
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = isVertical ? 'row-resize' : 'col-resize'
+    setIsDragging(true)
 
     function handleMove(moveEvent: MouseEvent) {
       const pos = isVertical ? moveEvent.clientY : moveEvent.clientX
@@ -50,6 +62,9 @@ function ResizablePanels({
     function handleUp() {
       window.removeEventListener('mousemove', handleMove)
       window.removeEventListener('mouseup', handleUp)
+      document.body.style.userSelect = previousUserSelect
+      document.body.style.cursor = previousCursor
+      setIsDragging(false)
     }
 
     window.addEventListener('mousemove', handleMove)
@@ -74,7 +89,11 @@ function ResizablePanels({
         {first}
       </div>
       <div
-        className="resizable-panels-divider"
+        className={
+          isDragging
+            ? 'resizable-panels-divider resizable-panels-divider-dragging'
+            : 'resizable-panels-divider'
+        }
         role="separator"
         aria-orientation={isVertical ? 'horizontal' : 'vertical'}
         aria-label={dividerLabel}

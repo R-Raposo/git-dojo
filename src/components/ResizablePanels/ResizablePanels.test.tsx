@@ -124,6 +124,58 @@ describe('ResizablePanels', () => {
     expect(columns[0]).toHaveStyle({ width: '55%' })
     expect(columns[1]).toHaveStyle({ width: '45%' })
   })
+
+  it('disables text selection on the page while dragging, and restores it after', () => {
+    const { container } = renderPanels()
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    expect(document.body.style.userSelect).toBe('')
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    expect(document.body.style.userSelect).toBe('none')
+
+    fireEvent.mouseMove(window, { clientX: 600 })
+    expect(document.body.style.userSelect).toBe('none')
+
+    fireEvent.mouseUp(window)
+    expect(document.body.style.userSelect).toBe('')
+  })
+
+  it('applies a resize cursor to the page while dragging, and restores it after', () => {
+    const { container } = renderPanels()
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    expect(document.body.style.cursor).toBe('col-resize')
+
+    fireEvent.mouseUp(window)
+    expect(document.body.style.cursor).toBe('')
+  })
+
+  it('marks the divider as dragging while the mouse is held, and clears it on release', () => {
+    const { container } = renderPanels()
+    const containerEl = container.querySelector(
+      '.resizable-panels',
+    ) as HTMLDivElement
+    containerEl.getBoundingClientRect = () => ({ width: 1000 }) as DOMRect
+
+    const divider = screen.getByLabelText('Resize first and second columns')
+    expect(divider.className).not.toContain('resizable-panels-divider-dragging')
+
+    fireEvent.mouseDown(divider, { clientX: 500 })
+    expect(divider.className).toContain('resizable-panels-divider-dragging')
+
+    fireEvent.mouseUp(window)
+    expect(divider.className).not.toContain('resizable-panels-divider-dragging')
+  })
 })
 
 describe('vertical orientation', () => {

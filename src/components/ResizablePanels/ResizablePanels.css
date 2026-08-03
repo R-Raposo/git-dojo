@@ -13,10 +13,12 @@
   flex: 0 0 6px;
   cursor: col-resize;
   background: var(--color-border);
+  transition: background-color 0.12s ease;
 }
 
 .resizable-panels-divider:hover,
-.resizable-panels-divider:active {
+.resizable-panels-divider:active,
+.resizable-panels-divider-dragging {
   background: var(--color-accent-rail);
 }
 
