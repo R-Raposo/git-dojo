@@ -66,7 +66,7 @@ describe('PlaygroundPage', () => {
 
   it('resets the repo to a fresh empty state when Reset is clicked', async () => {
     const user = userEvent.setup()
-    const { container } = render(<PlaygroundPage />)
+    render(<PlaygroundPage />)
 
     await writeFileViaExplorer(user, 'readme.md', 'hello world')
 
@@ -76,8 +76,7 @@ describe('PlaygroundPage', () => {
     await user.type(commandInput, 'git commit -m "add readme"{Enter}')
     expect(screen.getByText('trunk')).toBeInTheDocument()
 
-    const resetButton = container.querySelector('.playground-reset-button') as HTMLButtonElement
-    await user.click(resetButton)
+    await user.click(screen.getByRole('button', { name: /^reset$/i }))
 
     expect(screen.queryByText('trunk')).not.toBeInTheDocument()
     expect(screen.getByText('No commits yet.')).toBeInTheDocument()
