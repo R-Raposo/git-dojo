@@ -10,16 +10,59 @@
 }
 
 .resizable-panels-divider {
-  flex: 0 0 6px;
+  position: relative;
+  flex: 0 0 10px;
   cursor: col-resize;
+  background: transparent;
+}
+
+/* The hairline seam between panels — visible at rest, not just on hover,
+   so the divider reads as a distinct control rather than fusing into
+   whichever panel happens to sit against it (an issue especially in dark
+   mode, where the old flat 6px bar nearly matched the surface color). */
+.resizable-panels-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
   background: var(--color-border);
+  border-radius: 1px;
   transition: background-color 0.12s ease;
 }
 
-.resizable-panels-divider:hover,
-.resizable-panels-divider:active,
-.resizable-panels-divider-dragging {
+/* A pill-shaped grip at the midpoint gives an obvious, discoverable
+   grab handle independent of the divider's overall contrast against
+   its neighbors. */
+.resizable-panels-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: var(--color-text-muted);
+  opacity: 0.7;
+  transition:
+    background-color 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.resizable-panels-divider:hover::before,
+.resizable-panels-divider:active::before,
+.resizable-panels-divider-dragging::before {
   background: var(--color-accent-rail);
+}
+
+.resizable-panels-divider:hover::after,
+.resizable-panels-divider:active::after,
+.resizable-panels-divider-dragging::after {
+  background: var(--color-accent-rail);
+  opacity: 1;
 }
 
 .resizable-panels-vertical {
@@ -27,5 +70,21 @@
 }
 
 .resizable-panels-vertical > .resizable-panels-divider {
+  flex-basis: 10px;
   cursor: row-resize;
+}
+
+.resizable-panels-vertical > .resizable-panels-divider::before {
+  top: 50%;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.resizable-panels-vertical > .resizable-panels-divider::after {
+  width: 28px;
+  height: 4px;
 }
