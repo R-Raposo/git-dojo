@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { computeGraphLayout } from './computeGraphLayout'
 import type { GraphLabel } from './computeGraphLayout'
 import type { RepoState } from '../../git-engine'
+import { MAX_SCALE, MIN_SCALE, clampPan, zoomIn, zoomOut } from './zoomPan'
 import './CommitGraph.css'
 
 interface CommitGraphProps {
   repoState: RepoState
+  interactive?: boolean
 }
 
 const LANE_COLORS = [
@@ -41,8 +44,17 @@ function nodeY(row: number, topOffset: number): number {
   return topOffset + row * ROW_HEIGHT
 }
 
-function CommitGraph({ repoState }: CommitGraphProps) {
+interface ViewState {
+  scale: number
+  tx: number
+  ty: number
+}
+
+const DEFAULT_VIEW: ViewState = { scale: MIN_SCALE, tx: 0, ty: 0 }
+
+function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const layout = computeGraphLayout(repoState)
+  const [view, setView] = useState<ViewState>(DEFAULT_VIEW)
 
   if (layout.nodes.length === 0) {
     return <p className="commit-graph-empty">No commits yet.</p>
@@ -75,15 +87,28 @@ function CommitGraph({ repoState }: CommitGraphProps) {
 
   const nodesById = new Map(layout.nodes.map((node) => [node.commitId, node]))
 
-  return (
-    <svg
-      className="commit-graph"
-      role="img"
-      aria-label="Commit graph"
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="xMinYMax meet"
-      style={{ aspectRatio: `${width} / ${height}` }}
-    >
+  function handleZoomIn() {
+    setView((prev) => {
+      const scale = zoomIn(prev.scale)
+      const { tx, ty } = clampPan(prev.tx, prev.ty, scale, width, height)
+      return { scale, tx, ty }
+    })
+  }
+
+  function handleZoomOut() {
+    setView((prev) => {
+      const scale = zoomOut(prev.scale)
+      const { tx, ty } = clampPan(prev.tx, prev.ty, scale, width, height)
+      return { scale, tx, ty }
+    })
+  }
+
+  function handleReset() {
+    setView(DEFAULT_VIEW)
+  }
+
+  const graphContent = (
+    <>
       {layout.edges.map((edge) => {
         const child = nodesById.get(edge.childId)!
         const parent = nodesById.get(edge.parentId)!
@@ -138,7 +163,67 @@ function CommitGraph({ repoState }: CommitGraphProps) {
           </g>
         )
       })}
+    </>
+  )
+
+  const svg = (
+    <svg
+      className="commit-graph"
+      role="img"
+      aria-label="Commit graph"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="xMinYMax meet"
+      style={{ aspectRatio: `${width} / ${height}` }}
+    >
+      {interactive ? (
+        <g
+          className="commit-graph-transform"
+          transform={`translate(${view.tx},${view.ty}) scale(${view.scale})`}
+        >
+          {graphContent}
+        </g>
+      ) : (
+        graphContent
+      )}
     </svg>
+  )
+
+  if (!interactive) {
+    return svg
+  }
+
+  return (
+    <div className="commit-graph-viewport">
+      {svg}
+      <div className="commit-graph-controls">
+        <button
+          type="button"
+          className="btn btn-secondary commit-graph-control-button"
+          aria-label="Zoom in"
+          onClick={handleZoomIn}
+          disabled={view.scale >= MAX_SCALE}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary commit-graph-control-button"
+          aria-label="Zoom out"
+          onClick={handleZoomOut}
+          disabled={view.scale <= MIN_SCALE}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary commit-graph-control-button"
+          aria-label="Reset view"
+          onClick={handleReset}
+        >
+          Reset
+        </button>
+      </div>
+    </div>
   )
 }
 

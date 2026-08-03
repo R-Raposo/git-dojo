@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import CommitGraph from './CommitGraph'
 import type { RepoState } from '../../git-engine'
@@ -173,5 +174,78 @@ describe('CommitGraph', () => {
       'circle.commit-graph-node:not(.commit-graph-node-merge)',
     )
     expect(regularCircles).toHaveLength(3)
+  })
+
+  function repoWithOneCommit(): RepoState {
+    return repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+    })
+  }
+
+  it('renders no viewport wrapper or controls when interactive is omitted', () => {
+    const { container } = render(<CommitGraph repoState={repoWithOneCommit()} />)
+    expect(container.querySelector('.commit-graph-viewport')).toBeNull()
+    expect(container.querySelector('.commit-graph-controls')).toBeNull()
+  })
+
+  it('renders no viewport wrapper or controls when interactive is explicitly false', () => {
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive={false} />,
+    )
+    expect(container.querySelector('.commit-graph-viewport')).toBeNull()
+    expect(container.querySelector('.commit-graph-controls')).toBeNull()
+  })
+
+  it('renders viewport and zoom/reset controls when interactive', () => {
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    expect(container.querySelector('.commit-graph-viewport')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset view' })).toBeInTheDocument()
+  })
+
+  it('zoom out is disabled and zoom in is enabled at the default scale', () => {
+    render(<CommitGraph repoState={repoWithOneCommit()} interactive />)
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled()
+  })
+
+  it('clicking zoom in updates the transform scale and enables zoom out', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+    const g = container.querySelector('.commit-graph-transform')
+    expect(g?.getAttribute('transform')).toBe('translate(0,0) scale(1.25)')
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeEnabled()
+  })
+
+  it('zoom in disables once scale reaches the maximum', async () => {
+    const user = userEvent.setup()
+    render(<CommitGraph repoState={repoWithOneCommit()} interactive />)
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    for (let i = 0; i < 8; i++) {
+      await user.click(zoomIn)
+    }
+    expect(zoomIn).toBeDisabled()
+  })
+
+  it('reset restores the default scale after zooming', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+    await user.click(screen.getByRole('button', { name: 'Zoom in' }))
+    await user.click(screen.getByRole('button', { name: 'Reset view' }))
+    const g = container.querySelector('.commit-graph-transform')
+    expect(g?.getAttribute('transform')).toBe('translate(0,0) scale(1)')
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
   })
 })
