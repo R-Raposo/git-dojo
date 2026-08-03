@@ -441,3 +441,62 @@ describe('FileExplorer name collisions', () => {
     expect(screen.getByText(/already exists/i)).toBeInTheDocument()
   })
 })
+
+describe('tap-to-open (touch-friendly single-tap-twice)', () => {
+  it('a single click on an unselected entry only selects it, without opening', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer workingDirectory={{ 'readme.md': 'hi' }} onWorkingDirectoryChange={() => {}} />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'readme.md' }))
+
+    expect(screen.queryByLabelText('Editing readme.md')).not.toBeInTheDocument()
+  })
+
+  it('opens a folder on a second click after it is already selected', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'src/index.ts': 'code' }}
+        onWorkingDirectoryChange={() => {}}
+      />,
+    )
+
+    const folderButton = screen.getByRole('button', { name: 'src' })
+    await user.click(folderButton)
+    await user.click(folderButton)
+
+    expect(screen.getByRole('button', { name: 'index.ts' })).toBeInTheDocument()
+  })
+
+  it("opens a file's editor on a second click after it is already selected", async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer workingDirectory={{ 'readme.md': 'hi' }} onWorkingDirectoryChange={() => {}} />,
+    )
+
+    const fileButton = screen.getByRole('button', { name: 'readme.md' })
+    await user.click(fileButton)
+    await user.click(fileButton)
+
+    expect(screen.getByLabelText('Editing readme.md')).toBeInTheDocument()
+  })
+
+  it('does not open a read-only file on a second click', async () => {
+    const user = userEvent.setup()
+    render(
+      <FileExplorer
+        workingDirectory={{ 'readme.md': 'hi' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+      />,
+    )
+
+    const fileButton = screen.getByRole('button', { name: 'readme.md' })
+    await user.click(fileButton)
+    await user.click(fileButton)
+
+    expect(screen.queryByLabelText('Editing readme.md')).not.toBeInTheDocument()
+  })
+})

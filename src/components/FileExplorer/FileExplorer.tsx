@@ -297,7 +297,17 @@ function FileExplorer({
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                onClick={() => setSelection({ path: entry.path, isFolder: entry.isFolder })}
+                onClick={() => {
+                  if (selection?.path === entry.path) {
+                    if (entry.isFolder) {
+                      navigateTo(entry.path)
+                    } else if (!readOnly) {
+                      openEditor(entry.path)
+                    }
+                  } else {
+                    setSelection({ path: entry.path, isFolder: entry.isFolder })
+                  }
+                }}
                 onDoubleClick={() => {
                   if (entry.isFolder) {
                     navigateTo(entry.path)
