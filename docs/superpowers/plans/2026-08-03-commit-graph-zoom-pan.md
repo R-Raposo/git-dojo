@@ -573,8 +573,10 @@ Append to the same `describe('CommitGraph', ...)` block in `src/components/Commi
 
     const g = container.querySelector('.commit-graph-transform')!
     // jsdom reports clientWidth 0, so the component's px->viewBox-unit
-    // ratio falls back to 1:1 — dx=-50, dy=20 map straight onto tx/ty.
-    expect(g.getAttribute('transform')).toBe('translate(-50,20) scale(2)')
+    // ratio falls back to 1:1 — dx=-50 applies, but dy=20 is a downward
+    // drag with nothing to reveal (clampPan always forces ty <= 0 at
+    // tx=ty=0 rest), so only the leftward component survives clamping.
+    expect(g.getAttribute('transform')).toBe('translate(-50,0) scale(2)')
   })
 
   it('clamps a drag so content cannot be pulled fully out of view', async () => {
@@ -636,7 +638,14 @@ import { useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 ```
 
-Add drag state and handlers, right after the existing `handleReset` function:
+Add drag state and handlers. Place the three new hooks (`dragPointerId`,
+`dragOriginRef`, `viewportRef`) up next to the existing `view` `useState` —
+**before** the component's early-return for an empty repo
+(`if (layout.nodes.length === 0) return <p>...</p>`), not after
+`handleReset`, since hooks can never be declared conditionally/after an
+early return (Rules of Hooks). The handler functions themselves
+(`handlePointerDown`/`Move`/`Up`) can stay below the early return, next to
+`handleReset`, since they're plain functions, not hooks:
 
 ```tsx
   const [dragPointerId, setDragPointerId] = useState<number | null>(null)
