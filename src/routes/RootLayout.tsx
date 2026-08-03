@@ -11,6 +11,11 @@ function RootLayout() {
       <AppBackground />
       <header className="root-layout-header">
         <Link to="/" className="root-layout-title">
+          <img
+            src={`${import.meta.env.BASE_URL}gitdojo.png`}
+            alt=""
+            className="root-layout-logo"
+          />
           GitDojo
         </Link>
         <div className="root-layout-header-right">

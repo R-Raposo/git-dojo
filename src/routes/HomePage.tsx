@@ -5,6 +5,11 @@ function HomePage() {
   return (
     <section className="home-page">
       <div className="home-hero">
+        <img
+          src={`${import.meta.env.BASE_URL}gitdojo.png`}
+          alt="GitDojo logo"
+          className="home-logo"
+        />
         <h1>GitDojo</h1>
         <p className="home-tagline">Learn git by actually using it.</p>
         <div className="home-cta-group">

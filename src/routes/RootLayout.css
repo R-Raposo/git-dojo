@@ -15,11 +15,20 @@
 }
 
 .root-layout-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-family: var(--font-ui);
   font-weight: 700;
   font-size: 1.125rem;
   color: var(--color-text);
   text-decoration: none;
+}
+
+.root-layout-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.375rem;
 }
 
 .root-layout-header-right {

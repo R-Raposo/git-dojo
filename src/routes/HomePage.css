@@ -14,6 +14,13 @@
   padding: var(--space-8);
 }
 
+.home-logo {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 1.25rem;
+  margin-bottom: var(--space-4);
+}
+
 .home-hero h1 {
   font-family: var(--font-ui);
   font-size: 2rem;
