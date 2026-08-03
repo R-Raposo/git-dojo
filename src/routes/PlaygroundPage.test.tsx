@@ -105,7 +105,7 @@ describe('PlaygroundPage', () => {
     await user.type(input, 'git init -b trunk{Enter}')
     expect(screen.getByText('git init -b trunk')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /reset/i }))
+    await user.click(screen.getByRole('button', { name: /^reset$/i }))
 
     expect(screen.queryByText('git init -b trunk')).not.toBeInTheDocument()
   })
@@ -166,7 +166,7 @@ describe('PlaygroundPage', () => {
     await writeFileViaExplorer(user, 'readme.md', 'hello world')
     expect(screen.getByRole('button', { name: 'readme.md' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /reset/i }))
+    await user.click(screen.getByRole('button', { name: /^reset$/i }))
 
     expect(
       screen.queryByRole('button', { name: 'readme.md' }),
@@ -177,8 +177,8 @@ describe('PlaygroundPage', () => {
     const user = userEvent.setup()
     render(<PlaygroundPage />)
 
-    await user.click(screen.getByRole('button', { name: /reset/i }))
-    await user.click(screen.getByRole('button', { name: /reset/i }))
+    await user.click(screen.getByRole('button', { name: /^reset$/i }))
+    await user.click(screen.getByRole('button', { name: /^reset$/i }))
 
     expect(screen.getAllByRole('button', { name: '+ File' })).toHaveLength(1)
     expect(screen.getAllByLabelText(/git command input/i)).toHaveLength(1)

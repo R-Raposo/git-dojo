@@ -63,7 +63,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
     startTx: number
     startTy: number
   } | null>(null)
-  const viewportRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
 
   if (layout.nodes.length === 0) {
     return <p className="commit-graph-empty">No commits yet.</p>
@@ -94,6 +94,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   const height = topOffset + MARGIN + (layout.rowCount - 1) * ROW_HEIGHT
 
+  const clampedView = {
+    scale: view.scale,
+    ...clampPan(view.tx, view.ty, view.scale, width, height),
+  }
+
   const nodesById = new Map(layout.nodes.map((node) => [node.commitId, node]))
 
   function handleZoomIn() {
@@ -117,6 +122,12 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if ((event.target as HTMLElement).closest('.commit-graph-controls')) {
+      return
+    }
+    if (event.button !== 0) {
+      return
+    }
     dragOriginRef.current = {
       startX: event.clientX,
       startY: event.clientY,
@@ -136,8 +147,8 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
     if (dragPointerId === null || event.pointerId !== dragPointerId || !origin) {
       return
     }
-    const viewportWidth = viewportRef.current?.clientWidth || width
-    const ratio = width / viewportWidth
+    const ctm = svgRef.current?.getScreenCTM?.()
+    const ratio = ctm ? 1 / ctm.a : 1
     const dx = (event.clientX - origin.startX) * ratio
     const dy = (event.clientY - origin.startY) * ratio
     setView((prev) => {
@@ -219,6 +230,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   const svg = (
     <svg
+      ref={svgRef}
       className="commit-graph"
       role="img"
       aria-label="Commit graph"
@@ -229,7 +241,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
       {interactive ? (
         <g
           className="commit-graph-transform"
-          transform={`translate(${view.tx},${view.ty}) scale(${view.scale})`}
+          transform={`translate(${clampedView.tx},${clampedView.ty}) scale(${clampedView.scale})`}
         >
           {graphContent}
         </g>
@@ -245,7 +257,6 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   return (
     <div
-      ref={viewportRef}
       className={
         dragPointerId !== null
           ? 'commit-graph-viewport commit-graph-viewport-dragging'

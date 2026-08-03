@@ -189,6 +189,7 @@ describe('CommitGraph', () => {
     const { container } = render(<CommitGraph repoState={repoWithOneCommit()} />)
     expect(container.querySelector('.commit-graph-viewport')).toBeNull()
     expect(container.querySelector('.commit-graph-controls')).toBeNull()
+    expect(container.querySelector('.commit-graph-transform')).toBeNull()
   })
 
   it('renders no viewport wrapper or controls when interactive is explicitly false', () => {
@@ -197,6 +198,7 @@ describe('CommitGraph', () => {
     )
     expect(container.querySelector('.commit-graph-viewport')).toBeNull()
     expect(container.querySelector('.commit-graph-controls')).toBeNull()
+    expect(container.querySelector('.commit-graph-transform')).toBeNull()
   })
 
   it('renders viewport and zoom/reset controls when interactive', () => {
@@ -265,12 +267,13 @@ describe('CommitGraph', () => {
     fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 150, clientY: 220 })
 
     const g = container.querySelector('.commit-graph-transform')!
-    // jsdom reports clientWidth 0, so the component's px->viewBox-unit
-    // ratio falls back to 1:1 — dx=-50, dy=+20 map straight onto tx/ty
-    // before clamping. clampPan forces both tx and ty <= 0 (content's
-    // top-left is already flush with the viewport at rest), so the
-    // downward (+20) component of the drag is clamped back to 0 while
-    // the leftward (-50) component is within bounds and applies as-is.
+    // jsdom doesn't implement getScreenCTM (returns null), so the
+    // component's px->viewBox-unit ratio falls back to 1:1 — dx=-50,
+    // dy=+20 map straight onto tx/ty before clamping. clampPan forces
+    // both tx and ty <= 0 (content's top-left is already flush with the
+    // viewport at rest), so the downward (+20) component of the drag is
+    // clamped back to 0 while the leftward (-50) component is within
+    // bounds and applies as-is.
     expect(g.getAttribute('transform')).toBe('translate(-50,0) scale(2)')
   })
 
