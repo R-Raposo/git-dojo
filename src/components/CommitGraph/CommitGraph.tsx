@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { computeGraphLayout } from './computeGraphLayout'
 import type { GraphLabel } from './computeGraphLayout'
 import type { RepoState } from '../../git-engine'
@@ -55,6 +56,14 @@ const DEFAULT_VIEW: ViewState = { scale: MIN_SCALE, tx: 0, ty: 0 }
 function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const layout = computeGraphLayout(repoState)
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW)
+  const [dragPointerId, setDragPointerId] = useState<number | null>(null)
+  const dragOriginRef = useRef<{
+    startX: number
+    startY: number
+    startTx: number
+    startTy: number
+  } | null>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
 
   if (layout.nodes.length === 0) {
     return <p className="commit-graph-empty">No commits yet.</p>
@@ -105,6 +114,48 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   function handleReset() {
     setView(DEFAULT_VIEW)
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    dragOriginRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      startTx: view.tx,
+      startTy: view.ty,
+    }
+    setDragPointerId(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // jsdom doesn't implement pointer capture — harmless in tests.
+    }
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const origin = dragOriginRef.current
+    if (dragPointerId === null || event.pointerId !== dragPointerId || !origin) {
+      return
+    }
+    const viewportWidth = viewportRef.current?.clientWidth || width
+    const ratio = width / viewportWidth
+    const dx = (event.clientX - origin.startX) * ratio
+    const dy = (event.clientY - origin.startY) * ratio
+    setView((prev) => {
+      const { tx, ty } = clampPan(
+        origin.startTx + dx,
+        origin.startTy + dy,
+        prev.scale,
+        width,
+        height,
+      )
+      return { ...prev, tx, ty }
+    })
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerId !== dragPointerId) return
+    setDragPointerId(null)
+    dragOriginRef.current = null
   }
 
   const graphContent = (
@@ -193,7 +244,18 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   }
 
   return (
-    <div className="commit-graph-viewport">
+    <div
+      ref={viewportRef}
+      className={
+        dragPointerId !== null
+          ? 'commit-graph-viewport commit-graph-viewport-dragging'
+          : 'commit-graph-viewport'
+      }
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
       {svg}
       <div className="commit-graph-controls">
         <button

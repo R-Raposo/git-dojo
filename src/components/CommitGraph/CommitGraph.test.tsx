@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import CommitGraph from './CommitGraph'
@@ -247,5 +247,66 @@ describe('CommitGraph', () => {
     const g = container.querySelector('.commit-graph-transform')
     expect(g?.getAttribute('transform')).toBe('translate(0,0) scale(1)')
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+  })
+
+  it('drags the transform via pointer events once zoomed in, clamped to bounds', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    // 4 clicks: 1 -> 1.25 -> 1.5 -> 1.75 -> 2
+    for (let i = 0; i < 4; i++) {
+      await user.click(zoomIn)
+    }
+
+    const viewport = container.querySelector('.commit-graph-viewport')!
+    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 200, clientY: 200 })
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 150, clientY: 220 })
+
+    const g = container.querySelector('.commit-graph-transform')!
+    // jsdom reports clientWidth 0, so the component's px->viewBox-unit
+    // ratio falls back to 1:1 — dx=-50, dy=+20 map straight onto tx/ty
+    // before clamping. clampPan forces both tx and ty <= 0 (content's
+    // top-left is already flush with the viewport at rest), so the
+    // downward (+20) component of the drag is clamped back to 0 while
+    // the leftward (-50) component is within bounds and applies as-is.
+    expect(g.getAttribute('transform')).toBe('translate(-50,0) scale(2)')
+  })
+
+  it('clamps a drag so content cannot be pulled fully out of view', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    for (let i = 0; i < 4; i++) {
+      await user.click(zoomIn)
+    }
+
+    const viewport = container.querySelector('.commit-graph-viewport')!
+    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 5000, clientY: 5000 })
+
+    const g = container.querySelector('.commit-graph-transform')!
+    expect(g.getAttribute('transform')).toBe('translate(0,0) scale(2)')
+  })
+
+  it('toggles the dragging class between pointerdown and pointerup', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    await user.click(zoomIn)
+
+    const viewport = container.querySelector('.commit-graph-viewport')!
+    expect(viewport.className).not.toContain('commit-graph-viewport-dragging')
+
+    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
+    expect(viewport.className).toContain('commit-graph-viewport-dragging')
+
+    fireEvent.pointerUp(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
+    expect(viewport.className).not.toContain('commit-graph-viewport-dragging')
   })
 })
