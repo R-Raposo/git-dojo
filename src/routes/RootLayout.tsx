@@ -11,7 +11,7 @@ function RootLayout() {
       <AppBackground />
       <header className="root-layout-header">
         <Link to="/" className="root-layout-title">
-          Good2Git
+          GitDojo
         </Link>
         <div className="root-layout-header-right">
           <nav className="root-layout-nav">

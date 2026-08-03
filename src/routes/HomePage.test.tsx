@@ -20,7 +20,7 @@ describe('HomePage', () => {
     renderHomePage()
 
     expect(
-      screen.getByRole('heading', { name: /good2git/i }),
+      screen.getByRole('heading', { name: /gitdojo/i }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: /start learning/i }),

@@ -5,7 +5,7 @@ function HomePage() {
   return (
     <section className="home-page">
       <div className="home-hero">
-        <h1>Good2Git</h1>
+        <h1>GitDojo</h1>
         <p className="home-tagline">Learn git by actually using it.</p>
         <div className="home-cta-group">
           <Link to="/learn" className="btn btn-primary">

@@ -62,15 +62,15 @@ gh-pages build.
 
 - `vite.config.ts` sets `base` from a `VITE_BASE_PATH` env var (via Vite's `mode`/`loadEnv`
   mechanism), defaulting to `/` — correct for a custom domain or a GitHub user/org Pages
-  site. `.env.gh-pages` sets `VITE_BASE_PATH=/good2git/`, matching this repo's GitHub Pages
-  project-site URL (`https://r-raposo.github.io/good2git/`) — only read when building with
+  site. `.env.gh-pages` sets `VITE_BASE_PATH=/git-dojo/`, matching this repo's GitHub Pages
+  project-site URL (`https://r-raposo.github.io/git-dojo/`) — only read when building with
   `--mode gh-pages`.
 - `src/router.tsx` derives `createBrowserRouter`'s `basename` from `import.meta.env.BASE_URL`
   rather than hardcoding it, so routing always matches whatever `base` the build used.
 - `pnpm run build:gh-pages` (`package.json`) builds with `--mode gh-pages` and then copies
   `dist/index.html` to `dist/404.html` — the standard SPA-fallback trick GitHub Pages needs
   since it has no server-side rewrite rules, so a direct load/refresh of a nested route
-  (e.g. `/good2git/learn/git-add`) doesn't 404.
+  (e.g. `/git-dojo/learn/git-add`) doesn't 404.
 - `.github/workflows/deploy.yml` runs `build:gh-pages` and deploys `dist/` to GitHub Pages
   (via `actions/upload-pages-artifact` + `actions/deploy-pages`) on every push to `main`.
   Repo setting required: **Settings → Pages → Source: GitHub Actions**.

@@ -74,7 +74,7 @@ describe('UnitListPage', () => {
 
   it('marks a completed lesson with a checkmark and leaves others unmarked', () => {
     window.localStorage.setItem(
-      'good2git:progress',
+      'git-dojo:progress',
       JSON.stringify({
         completedLessonIds: [gitInitLesson.id],
       }),
