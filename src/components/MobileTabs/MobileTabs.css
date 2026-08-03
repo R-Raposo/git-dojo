@@ -1,0 +1,36 @@
+.mobile-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.mobile-tabs-list {
+  flex-shrink: 0;
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-tabs-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-3) var(--space-2);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.mobile-tabs-tab-active {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent-rail);
+}
+
+.mobile-tabs-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
