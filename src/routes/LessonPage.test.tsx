@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import LessonPage from './LessonPage'
 import { LESSONS } from '../lesson-content'
 import { gitInitLesson } from '../lesson-content'
@@ -141,6 +141,18 @@ function renderLessonChallengePage(lessonId: string) {
     { initialEntries: [`/learn/${lessonId}/challenge`] },
   )
   render(<RouterProvider router={router} />)
+}
+
+function stubMobileViewport() {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockReturnValue({
+      matches: true,
+      media: '',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
+  )
 }
 
 describe('LessonPage', () => {
@@ -424,5 +436,40 @@ describe('LessonPage', () => {
         screen.queryByRole('heading', { name: /your challenge/i }),
       ).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('LessonPage mobile layout', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('renders a Lesson/Workspace/Graph tab switcher instead of the resizable desktop layout', () => {
+    stubMobileViewport()
+    renderLessonPage(gitInitLesson.id)
+
+    expect(screen.getByRole('tab', { name: 'Lesson' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Workspace' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Graph' })).toBeInTheDocument()
+    expect(screen.queryByTestId('resizable-panels-column')).not.toBeInTheDocument()
+  })
+
+  it('shows the Lesson tab by default, with the walkthrough narration visible', () => {
+    stubMobileViewport()
+    renderLessonPage(gitInitLesson.id)
+
+    expect(screen.getByText(gitInitLesson.walkthrough[0].narration)).toBeVisible()
+  })
+
+  it('still lets a typed command in the Terminal (under the Workspace tab) advance the walkthrough', async () => {
+    stubMobileViewport()
+    const user = userEvent.setup()
+    renderLessonPage(gitInitLesson.id)
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git init{Enter}')
+
+    await user.click(screen.getByRole('tab', { name: 'Lesson' }))
+    expect(screen.getByRole('heading', { name: /lesson complete/i })).toBeInTheDocument()
   })
 })

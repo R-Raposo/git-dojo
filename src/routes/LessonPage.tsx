@@ -4,8 +4,10 @@ import CommandLine from '../components/CommandLine/CommandLine'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import InlineMarkup from '../components/InlineMarkup/InlineMarkup'
+import MobileTabs from '../components/MobileTabs/MobileTabs'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
+import { useIsMobile } from '../hooks/useIsMobile'
 import { createEmptyRepo } from '../git-engine'
 import type { FileTree, RepoState } from '../git-engine'
 import { LESSONS } from '../lesson-content'
@@ -25,6 +27,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
   const { lessonId } = useParams<{ lessonId: string }>()
   const maybeLesson = lessonId ? LESSONS[lessonId] : undefined
   const startInChallengeReady = startInChallenge && maybeLesson?.challenge !== undefined
+  const isMobile = useIsMobile()
 
   const [repoState, setRepoState] = useState<RepoState>(() => {
     if (startInChallengeReady) {
@@ -100,6 +103,99 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
     setTerminalResetKey((key) => key + 1)
   }
 
+  const lessonContent = (
+    <div className="lesson-page-content">
+      <p>
+        <InlineMarkup text={lesson.explainer.explainerText} />
+      </p>
+      {phase === 'walkthrough' && (
+        <div>
+          <h2>Walkthrough</h2>
+          <p>
+            <InlineMarkup text={lesson.walkthrough[walkthroughStepIndex].narration} />
+          </p>
+          <CommandLine command={lesson.walkthrough[walkthroughStepIndex].command} />
+          {lesson.challenge && <Link to={`/learn/${lesson.id}/challenge`}>Skip to Challenge</Link>}
+        </div>
+      )}
+      {phase === 'walkthroughComplete' && lesson.challenge && (
+        <div>
+          <h2>Walkthrough Complete!</h2>
+          <p>
+            <InlineMarkup text={lesson.challenge.walkthroughCompleteText} />
+          </p>
+          <button type="button" className="btn btn-primary" onClick={handleStartChallenge}>
+            Start Challenge
+          </button>
+        </div>
+      )}
+      {phase === 'challenge' && lesson.challenge && (
+        <div>
+          <h2>Your Challenge</h2>
+          <p>
+            <InlineMarkup text={lesson.challenge.promptText} />
+          </p>
+        </div>
+      )}
+      {phase === 'complete' && <h2>Lesson Complete!</h2>}
+      <Link to="/learn">Back to units</Link>
+    </div>
+  )
+
+  const explorerElement = (
+    <FileExplorer
+      key={terminalResetKey}
+      workingDirectory={repoState.workingDirectory}
+      onWorkingDirectoryChange={handleWorkingDirectoryChange}
+      readOnly={!lesson.allowsFileEditing}
+    />
+  )
+
+  const terminalElement = (
+    <Terminal
+      key={terminalResetKey}
+      repoState={repoState}
+      onRepoStateChange={setRepoState}
+      onCommandExecuted={handleCommandExecuted}
+    />
+  )
+
+  const graphElement = (
+    <div className="lesson-page-graph">
+      <CommitGraph repoState={repoState} interactive />
+    </div>
+  )
+
+  if (isMobile) {
+    return (
+      <section className="lesson-page lesson-page-mobile">
+        <header className="lesson-page-header">
+          <h1>{lesson.title}</h1>
+          <p className="lesson-page-goal">
+            <InlineMarkup text={lesson.explainer.metaphorText} />
+          </p>
+        </header>
+        <MobileTabs
+          defaultTabId="lesson"
+          tabs={[
+            { id: 'lesson', label: 'Lesson', content: lessonContent },
+            {
+              id: 'workspace',
+              label: 'Workspace',
+              content: (
+                <div className="lesson-page-workspace-mobile">
+                  <div className="lesson-page-workspace-mobile-explorer">{explorerElement}</div>
+                  <div className="lesson-page-workspace-mobile-terminal">{terminalElement}</div>
+                </div>
+              ),
+            },
+            { id: 'graph', label: 'Graph', content: graphElement },
+          ]}
+        />
+      </section>
+    )
+  }
+
   return (
     <section className="lesson-page">
       <ResizablePanels
@@ -117,89 +213,22 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
             <ResizablePanels
               dividerLabel="Resize lesson content and terminal columns"
               maxFirstPercent={60}
-              first={
-                <div className="lesson-page-content">
-                  <p>
-                    <InlineMarkup text={lesson.explainer.explainerText} />
-                  </p>
-                  {phase === 'walkthrough' && (
-                    <div>
-                      <h2>Walkthrough</h2>
-                      <p>
-                        <InlineMarkup
-                          text={lesson.walkthrough[walkthroughStepIndex].narration}
-                        />
-                      </p>
-                      <CommandLine
-                        command={lesson.walkthrough[walkthroughStepIndex].command}
-                      />
-                      {lesson.challenge && (
-                        <Link to={`/learn/${lesson.id}/challenge`}>
-                          Skip to Challenge
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                  {phase === 'walkthroughComplete' && lesson.challenge && (
-                    <div>
-                      <h2>Walkthrough Complete!</h2>
-                      <p>
-                        <InlineMarkup text={lesson.challenge.walkthroughCompleteText} />
-                      </p>
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={handleStartChallenge}
-                      >
-                        Start Challenge
-                      </button>
-                    </div>
-                  )}
-                  {phase === 'challenge' && lesson.challenge && (
-                    <div>
-                      <h2>Your Challenge</h2>
-                      <p>
-                        <InlineMarkup text={lesson.challenge.promptText} />
-                      </p>
-                    </div>
-                  )}
-                  {phase === 'complete' && <h2>Lesson Complete!</h2>}
-                  <Link to="/learn">Back to units</Link>
-                </div>
-              }
+              first={lessonContent}
               second={
                 <div className="lesson-page-terminal">
                   <ResizablePanels
                     orientation="vertical"
                     dividerLabel="Resize file explorer and terminal rows"
                     defaultFirstPercent={35}
-                    first={
-                      <FileExplorer
-                        key={terminalResetKey}
-                        workingDirectory={repoState.workingDirectory}
-                        onWorkingDirectoryChange={handleWorkingDirectoryChange}
-                        readOnly={!lesson.allowsFileEditing}
-                      />
-                    }
-                    second={
-                      <Terminal
-                        key={terminalResetKey}
-                        repoState={repoState}
-                        onRepoStateChange={setRepoState}
-                        onCommandExecuted={handleCommandExecuted}
-                      />
-                    }
+                    first={explorerElement}
+                    second={terminalElement}
                   />
                 </div>
               }
             />
           </div>
         }
-        second={
-          <div className="lesson-page-graph">
-            <CommitGraph repoState={repoState} interactive />
-          </div>
-        }
+        second={graphElement}
       />
     </section>
   )
