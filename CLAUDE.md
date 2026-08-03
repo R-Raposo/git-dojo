@@ -81,7 +81,9 @@ gh-pages build.
 
 Issues #49 (`git commit --amend`), #51 (`git tag`), #54 (branch delete/rename), and #56 (remote branch delete) have all landed engine + command-parser support with no lesson content yet — those are tracked separately as issues #50/#52/#55/#57.
 
-## Current known gaps (open GitHub issues, as of 2026-07-24)
+**Issue #58 (walkthrough command formatting) is also closed.** `WalkthroughStep` (`src/lesson-content/types.ts`) gained a required `command` field — the literal command a player needs to type next is now structured data instead of being embedded inline in `narration` prose. Two new small components render it: `src/components/CommandLine/` (the next-command line, monospace/Consolas, visually separated from prose) and `src/components/InlineMarkup/` (wraps `` `git ...` ``-shaped inline references within narration/explainer/metaphor text in the same monospace style). `LessonPage.tsx` renders both. All 15 shipped lessons' `WalkthroughStep`s were backfilled with `command` and had their narration prose reformatted to drop the redundant inline command text now that `CommandLine` shows it separately; `src/lesson-content/testHelpers/assertCommandMatchesAccepted.ts` is a new shared test helper asserting a lesson's `command` is itself accepted by `validateWalkthroughStep`. Design spec: `docs/superpowers/specs/2026-07-28-walkthrough-command-formatting-design.md`; plan: `docs/superpowers/plans/2026-07-28-walkthrough-command-formatting.md`.
+
+## Current known gaps (open GitHub issues, as of 2026-08-03)
 
 The engine/content build-out and visual design pass are both done and the game is fully playable end to end, but dogfooding surfaced a backlog of usability/polish issues, still open:
 
@@ -90,6 +92,9 @@ The engine/content build-out and visual design pass are both done and the game i
 - **#40** — `UnitListPage` (renamed from `WorldListPage` by #43) shows only per-lesson ✓ marks, no aggregate "N of M complete" count per unit.
 - **#29** (`priority:low`) — Playwright e2e infra and initial coverage (`/playground`, plus `git-init`/`git-add`/`git-commit` lesson happy paths) exist; the remaining 11 lessons, error paths, and merge-conflict flows still need specs.
 - **#45** — no two-pane diff comparison modal exists yet for conflicted files during a merge; users only see inline `<<<<<<<`/`=======`/`>>>>>>>` markers in the working-tree file. Depends on the now-closed #44 for the shared `Modal` shell.
+- **#59** (`priority:high`) — `CommitGraph` has no zoom, pan, or reset controls; found via dogfooding, large/deep repo graphs can outgrow the viewport with no way to navigate them.
+
+Content-only gaps also remain open, tracked separately from the usability backlog above: **#50** (`git commit --amend` lesson), **#52** (`git tag` lesson), **#53** (detached HEAD lesson), **#55** (branch delete/rename lesson), **#57** (remote branch delete lesson) — all have engine/command-parser support already landed per above, just no lesson content yet.
 
 Check `gh issue list --state open` for the live list before picking up work — this snapshot will drift.
 
