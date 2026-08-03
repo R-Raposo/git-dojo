@@ -15,7 +15,7 @@ function DevCommitGraphPage() {
           <section key={fixture.id}>
             <h2>{fixture.title}</h2>
             <p>{fixture.description}</p>
-            <CommitGraph repoState={fixture.repoState} />
+            <CommitGraph repoState={fixture.repoState} interactive />
           </section>
         ))}
       </div>

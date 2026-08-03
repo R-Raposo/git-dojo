@@ -65,7 +65,7 @@ function PlaygroundPage() {
         }
         second={
           <div className="playground-graph">
-            <CommitGraph repoState={repoState} />
+            <CommitGraph repoState={repoState} interactive />
           </div>
         }
       />

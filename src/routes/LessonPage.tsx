@@ -196,7 +196,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
         }
         second={
           <div className="lesson-page-graph">
-            <CommitGraph repoState={repoState} />
+            <CommitGraph repoState={repoState} interactive />
           </div>
         }
       />
