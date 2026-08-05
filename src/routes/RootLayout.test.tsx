@@ -64,4 +64,14 @@ describe('RootLayout', () => {
       'false',
     )
   })
+
+  it('keeps the theme toggle outside the collapsible mobile nav panel', () => {
+    renderRootLayout()
+
+    const themeToggle = screen.getByRole('button', { name: /switch to (dark|light) theme/i })
+    const navPanel = document.getElementById('root-layout-mobile-nav')
+
+    expect(navPanel).not.toBeNull()
+    expect(navPanel!.contains(themeToggle)).toBe(false)
+  })
 })
