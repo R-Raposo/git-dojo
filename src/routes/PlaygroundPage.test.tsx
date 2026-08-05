@@ -1,7 +1,19 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import PlaygroundPage from './PlaygroundPage'
+
+function stubMobileViewport() {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn().mockReturnValue({
+      matches: true,
+      media: '',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
+  )
+}
 
 async function writeFileViaExplorer(
   user: ReturnType<typeof userEvent.setup>,
@@ -182,5 +194,43 @@ describe('PlaygroundPage', () => {
 
     expect(screen.getAllByRole('button', { name: '+ File' })).toHaveLength(1)
     expect(screen.getAllByLabelText(/git command input/i)).toHaveLength(1)
+  })
+})
+
+describe('PlaygroundPage mobile layout', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('renders a Workspace/Graph tab switcher instead of the resizable desktop layout', () => {
+    stubMobileViewport()
+    render(<PlaygroundPage />)
+
+    expect(screen.getByRole('tab', { name: 'Workspace' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Graph' })).toBeInTheDocument()
+    expect(screen.queryByTestId('resizable-panels-column')).not.toBeInTheDocument()
+  })
+
+  it('shows the Workspace tab by default, with the Terminal input visible', () => {
+    stubMobileViewport()
+    render(<PlaygroundPage />)
+
+    expect(screen.getByLabelText(/git command input/i)).toBeVisible()
+  })
+
+  it('still supports the init/add/commit flow via the Terminal on the Workspace tab', async () => {
+    stubMobileViewport()
+    const user = userEvent.setup()
+    render(<PlaygroundPage />)
+
+    await writeFileViaExplorer(user, 'readme.md', 'hello world')
+
+    const commandInput = screen.getByLabelText(/git command input/i)
+    await user.type(commandInput, 'git init{Enter}')
+    await user.type(commandInput, 'git add readme.md{Enter}')
+    await user.type(commandInput, 'git commit -m "add readme"{Enter}')
+
+    await user.click(screen.getByRole('tab', { name: 'Graph' }))
+    expect(screen.getByText('add readme')).toBeInTheDocument()
   })
 })

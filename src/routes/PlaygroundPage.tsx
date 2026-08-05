@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
+import MobileTabs from '../components/MobileTabs/MobileTabs'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
+import { useIsMobile } from '../hooks/useIsMobile'
 import { createEmptyRepo } from '../git-engine'
 import type { FileTree, RepoState } from '../git-engine'
 import './PlaygroundPage.css'
@@ -13,6 +15,7 @@ function PlaygroundPage() {
     initialized: false,
   })
   const [resetCount, setResetCount] = useState(0)
+  const isMobile = useIsMobile()
 
   function handleReset() {
     setRepoState({ ...createEmptyRepo(), initialized: false })
@@ -23,18 +26,69 @@ function PlaygroundPage() {
     setRepoState((previous) => ({ ...previous, workingDirectory: next }))
   }
 
+  const topbar = (
+    <header className="playground-page-topbar">
+      <h1>Playground</h1>
+      <button
+        type="button"
+        className="btn btn-secondary playground-reset-button"
+        onClick={handleReset}
+      >
+        Reset
+      </button>
+    </header>
+  )
+
+  const explorerElement = (
+    <FileExplorer
+      key={`explorer-${resetCount}`}
+      workingDirectory={repoState.workingDirectory}
+      onWorkingDirectoryChange={handleWorkingDirectoryChange}
+    />
+  )
+
+  const terminalElement = (
+    <Terminal
+      key={`terminal-${resetCount}`}
+      repoState={repoState}
+      onRepoStateChange={setRepoState}
+      showCommandAccents={false}
+    />
+  )
+
+  const graphElement = (
+    <div className="playground-graph">
+      <CommitGraph repoState={repoState} interactive />
+    </div>
+  )
+
+  if (isMobile) {
+    return (
+      <section className="playground-page playground-page-mobile">
+        {topbar}
+        <MobileTabs
+          defaultTabId="workspace"
+          tabs={[
+            {
+              id: 'workspace',
+              label: 'Workspace',
+              content: (
+                <div className="playground-workspace-mobile">
+                  <div className="playground-workspace-mobile-explorer">{explorerElement}</div>
+                  <div className="playground-workspace-mobile-terminal">{terminalElement}</div>
+                </div>
+              ),
+            },
+            { id: 'graph', label: 'Graph', content: graphElement },
+          ]}
+        />
+      </section>
+    )
+  }
+
   return (
     <section className="playground-page">
-      <header className="playground-page-topbar">
-        <h1>Playground</h1>
-        <button
-          type="button"
-          className="btn btn-secondary playground-reset-button"
-          onClick={handleReset}
-        >
-          Reset
-        </button>
-      </header>
+      {topbar}
       <ResizablePanels
         dividerLabel="Resize explorer/terminal and commit graph columns"
         defaultFirstPercent={70}
@@ -45,29 +99,12 @@ function PlaygroundPage() {
               orientation="vertical"
               dividerLabel="Resize file explorer and terminal rows"
               defaultFirstPercent={35}
-              first={
-                <FileExplorer
-                  key={`explorer-${resetCount}`}
-                  workingDirectory={repoState.workingDirectory}
-                  onWorkingDirectoryChange={handleWorkingDirectoryChange}
-                />
-              }
-              second={
-                <Terminal
-                  key={`terminal-${resetCount}`}
-                  repoState={repoState}
-                  onRepoStateChange={setRepoState}
-                  showCommandAccents={false}
-                />
-              }
+              first={explorerElement}
+              second={terminalElement}
             />
           </div>
         }
-        second={
-          <div className="playground-graph">
-            <CommitGraph repoState={repoState} interactive />
-          </div>
-        }
+        second={graphElement}
       />
     </section>
   )

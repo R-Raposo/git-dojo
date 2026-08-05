@@ -52,3 +52,41 @@
   height: 100%;
   max-height: none;
 }
+
+.playground-page-mobile {
+  height: calc(100vh - var(--layout-header-height) - (var(--space-4) * 2));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.playground-page-mobile .mobile-tabs {
+  flex: 1;
+  min-height: 0;
+}
+
+.playground-workspace-mobile {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.playground-workspace-mobile-explorer {
+  height: 35%;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.playground-workspace-mobile-terminal {
+  height: 65%;
+  min-height: 0;
+}
+
+.playground-workspace-mobile-terminal .terminal {
+  height: 100%;
+}
+
+.playground-page-mobile .playground-graph {
+  height: 100%;
+}
