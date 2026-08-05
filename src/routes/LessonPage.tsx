@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import CommandLine from '../components/CommandLine/CommandLine'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import InlineMarkup from '../components/InlineMarkup/InlineMarkup'
+import LessonActionLink from '../components/LessonActionLink/LessonActionLink'
 import MobileTabs from '../components/MobileTabs/MobileTabs'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
@@ -46,7 +47,9 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
       <section>
         <h1>Lesson not found</h1>
         <p>There is no lesson with id "{lessonId}".</p>
-        <Link to="/learn">Back to units</Link>
+        <LessonActionLink to="/learn" icon="back">
+          Back to units
+        </LessonActionLink>
       </section>
     )
   }
@@ -58,7 +61,9 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
       <section>
         <h1>{lesson.title}</h1>
         <p>No challenge for this lesson.</p>
-        <Link to="/learn">Back to units</Link>
+        <LessonActionLink to="/learn" icon="back">
+          Back to units
+        </LessonActionLink>
       </section>
     )
   }
@@ -115,7 +120,6 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
             <InlineMarkup text={lesson.walkthrough[walkthroughStepIndex].narration} />
           </p>
           <CommandLine command={lesson.walkthrough[walkthroughStepIndex].command} />
-          {lesson.challenge && <Link to={`/learn/${lesson.id}/challenge`}>Skip to Challenge</Link>}
         </div>
       )}
       {phase === 'walkthroughComplete' && lesson.challenge && (
@@ -138,7 +142,16 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
         </div>
       )}
       {phase === 'complete' && <h2>Lesson Complete!</h2>}
-      <Link to="/learn">Back to units</Link>
+      <div className="lesson-page-actions">
+        {phase === 'walkthrough' && lesson.challenge && (
+          <LessonActionLink to={`/learn/${lesson.id}/challenge`} icon="forward">
+            Skip to Challenge
+          </LessonActionLink>
+        )}
+        <LessonActionLink to="/learn" icon="back">
+          Back to units
+        </LessonActionLink>
+      </div>
     </div>
   )
 

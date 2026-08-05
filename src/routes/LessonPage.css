@@ -116,3 +116,9 @@
 .lesson-page-mobile .lesson-page-graph {
   height: 100%;
 }
+
+.lesson-page-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

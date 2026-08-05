@@ -387,6 +387,15 @@ describe('LessonPage', () => {
         screen.getByText(challengeLessonChallenge.promptText),
       ).toBeInTheDocument()
     })
+
+    it('renders side by side with "Back to units" in one action row during the walkthrough', () => {
+      renderLessonPage(challengeLesson.id)
+
+      const skipLink = screen.getByRole('link', { name: /skip to challenge/i })
+      const backLink = screen.getByRole('link', { name: /back to units/i })
+
+      expect(skipLink.parentElement).toBe(backLink.parentElement)
+    })
   })
 
   describe('direct challenge route (startInChallenge)', () => {
