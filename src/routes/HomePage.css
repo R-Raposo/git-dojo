@@ -38,3 +38,26 @@
   gap: var(--space-4);
   justify-content: center;
 }
+
+@media (max-width: 30rem) {
+  .home-hero {
+    padding: var(--space-4);
+  }
+
+  .home-logo {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .home-hero h1 {
+    font-size: 1.5rem;
+  }
+
+  .home-cta-group {
+    flex-direction: column;
+  }
+
+  .home-cta-group .btn {
+    width: 100%;
+  }
+}
