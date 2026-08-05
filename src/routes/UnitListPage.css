@@ -81,3 +81,13 @@
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
+
+@media (max-width: 30rem) {
+  .unit-card-lessons {
+    grid-template-columns: 1fr;
+  }
+
+  .unit-card {
+    padding: var(--space-4);
+  }
+}
