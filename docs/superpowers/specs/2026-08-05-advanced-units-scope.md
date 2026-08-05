@@ -21,7 +21,9 @@ Two new units, placed after the existing three:
 
 **Unit 4 — "Rewriting History"** (undoing and replaying work you already committed):
 1. `git reset` — `docs/superpowers/plans/advanced-units/2026-08-05-git-reset-lesson.md`
+   (design: `docs/superpowers/specs/2026-08-05-git-reset-lesson-design.md`)
 2. `git revert` — `docs/superpowers/plans/advanced-units/2026-08-05-git-revert-lesson.md`
+   (design: `docs/superpowers/specs/2026-08-05-git-revert-lesson-design.md`)
 3. `git cherry-pick` — `docs/superpowers/plans/advanced-units/2026-08-05-git-cherry-pick-lesson.md`
 4. `git rebase` (linear replay) — `docs/superpowers/plans/advanced-units/2026-08-05-git-rebase-lesson.md`
 5. `git rebase -i` (interactive: reorder/squash/drop/reword) — `docs/superpowers/plans/advanced-units/2026-08-05-git-rebase-interactive-lesson.md`
