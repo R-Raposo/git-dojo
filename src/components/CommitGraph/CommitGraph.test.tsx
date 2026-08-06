@@ -3,6 +3,21 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import CommitGraph from './CommitGraph'
 import type { RepoState } from '../../git-engine'
+import { MAX_SCALE, MIN_SCALE, clampPan, zoomIn } from './zoomPan'
+
+function readTransform(container: HTMLElement): { scale: number; tx: number; ty: number } {
+  const g = container.querySelector('.commit-graph-transform')!
+  const match = g
+    .getAttribute('transform')!
+    .match(/translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.]+)\)/)!
+  return { tx: Number(match[1]), ty: Number(match[2]), scale: Number(match[3]) }
+}
+
+function readViewBoxSize(container: HTMLElement): { width: number; height: number } {
+  const svg = container.querySelector('svg')!
+  const [, , width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+  return { width, height }
+}
 
 function repoWith(overrides: Partial<RepoState>): RepoState {
   return {
@@ -524,10 +539,21 @@ describe('CommitGraph', () => {
     expect(screen.getByRole('button', { name: 'Reset view' })).toBeInTheDocument()
   })
 
-  it('zoom out is disabled and zoom in is enabled at the default scale', () => {
-    render(<CommitGraph repoState={repoWithOneCommit()} interactive />)
-    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled()
+  it('auto-fits a tiny graph above MIN_SCALE, enabling zoom out at the default scale', () => {
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    const { scale } = readTransform(container)
+    // A 1-commit graph's content is far smaller than the padded viewport,
+    // so it auto-fits to something above the 1x floor.
+    expect(scale).toBeGreaterThan(MIN_SCALE)
+    expect(scale).toBeLessThanOrEqual(MAX_SCALE)
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeEnabled()
+    if (scale < MAX_SCALE) {
+      expect(screen.getByRole('button', { name: 'Zoom in' })).toBeEnabled()
+    } else {
+      expect(screen.getByRole('button', { name: 'Zoom in' })).toBeDisabled()
+    }
   })
 
   it('clicking zoom in updates the transform scale and enables zoom out', async () => {
@@ -535,9 +561,10 @@ describe('CommitGraph', () => {
     const { container } = render(
       <CommitGraph repoState={repoWithOneCommit()} interactive />,
     )
+    const { scale: baseScale } = readTransform(container)
     await user.click(screen.getByRole('button', { name: 'Zoom in' }))
     const g = container.querySelector('.commit-graph-transform')
-    expect(g?.getAttribute('transform')).toBe('translate(0,0) scale(1.25)')
+    expect(g?.getAttribute('transform')).toBe(`translate(0,0) scale(${zoomIn(baseScale)})`)
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeEnabled()
   })
 
@@ -551,17 +578,21 @@ describe('CommitGraph', () => {
     expect(zoomIn).toBeDisabled()
   })
 
-  it('reset restores the default scale after zooming', async () => {
+  it('reset restores the fit scale after zooming, not a fixed 1x', async () => {
     const user = userEvent.setup()
     const { container } = render(
       <CommitGraph repoState={repoWithOneCommit()} interactive />,
     )
+    const { scale: fitted } = readTransform(container)
+    // Pin the "not a fixed 1x" claim from the design doc concretely: a
+    // 1-commit graph's fit scale is not the old hardcoded default.
+    expect(fitted).not.toBe(MIN_SCALE)
+
     await user.click(screen.getByRole('button', { name: 'Zoom in' }))
     await user.click(screen.getByRole('button', { name: 'Zoom in' }))
     await user.click(screen.getByRole('button', { name: 'Reset view' }))
     const g = container.querySelector('.commit-graph-transform')
-    expect(g?.getAttribute('transform')).toBe('translate(0,0) scale(1)')
-    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+    expect(g?.getAttribute('transform')).toBe(`translate(0,0) scale(${fitted})`)
   })
 
   it('drags the transform via pointer events once zoomed in, clamped to bounds', async () => {
@@ -569,25 +600,25 @@ describe('CommitGraph', () => {
     const { container } = render(
       <CommitGraph repoState={repoWithOneCommit()} interactive />,
     )
-    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
-    // 4 clicks: 1 -> 1.25 -> 1.5 -> 1.75 -> 2
+    const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
     for (let i = 0; i < 4; i++) {
-      await user.click(zoomIn)
+      await user.click(zoomInButton)
     }
+    const { scale } = readTransform(container)
+    const { width, height } = readViewBoxSize(container)
 
     const viewport = container.querySelector('.commit-graph-viewport')!
     fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 200, clientY: 200 })
     fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 150, clientY: 220 })
 
-    const g = container.querySelector('.commit-graph-transform')!
     // jsdom doesn't implement getScreenCTM (returns null), so the
     // component's px->viewBox-unit ratio falls back to 1:1 — dx=-50,
-    // dy=+20 map straight onto tx/ty before clamping. clampPan forces
-    // both tx and ty <= 0 (content's top-left is already flush with the
-    // viewport at rest), so the downward (+20) component of the drag is
-    // clamped back to 0 while the leftward (-50) component is within
-    // bounds and applies as-is.
-    expect(g.getAttribute('transform')).toBe('translate(-50,0) scale(2)')
+    // dy=+20 map straight onto tx/ty before clamping.
+    const expected = clampPan(-50, 20, scale, width, height)
+    const g = container.querySelector('.commit-graph-transform')!
+    expect(g.getAttribute('transform')).toBe(
+      `translate(${expected.tx},${expected.ty}) scale(${scale})`,
+    )
   })
 
   it('clamps a drag so content cannot be pulled fully out of view', async () => {
@@ -595,17 +626,22 @@ describe('CommitGraph', () => {
     const { container } = render(
       <CommitGraph repoState={repoWithOneCommit()} interactive />,
     )
-    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
+    const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
     for (let i = 0; i < 4; i++) {
-      await user.click(zoomIn)
+      await user.click(zoomInButton)
     }
+    const { scale } = readTransform(container)
+    const { width, height } = readViewBoxSize(container)
 
     const viewport = container.querySelector('.commit-graph-viewport')!
     fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
     fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 5000, clientY: 5000 })
 
+    const expected = clampPan(5000, 5000, scale, width, height)
     const g = container.querySelector('.commit-graph-transform')!
-    expect(g.getAttribute('transform')).toBe('translate(0,0) scale(2)')
+    expect(g.getAttribute('transform')).toBe(
+      `translate(${expected.tx},${expected.ty}) scale(${scale})`,
+    )
   })
 
   it('toggles the dragging class between pointerdown and pointerup', async () => {
