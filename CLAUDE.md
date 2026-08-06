@@ -103,6 +103,8 @@ The engine/content build-out and visual design pass are both done and the game i
 
 Content-only gaps also remain open, tracked separately from the usability backlog above: **#50** (`git commit --amend` lesson), **#52** (`git tag` lesson), **#53** (detached HEAD lesson), **#55** (branch delete/rename lesson), **#57** (remote branch delete lesson) — all have engine/command-parser support already landed per above, just no lesson content yet.
 
+**Post-MVP roster (Units 4/5, per `docs/superpowers/specs/2026-08-05-advanced-units-scope.md`)**: `git reset`/`git revert` (Unit 4, lessons 1-2) are done — see above. The rest is filed as open issues under milestones "World 4: Rewriting History" and "World 5: Recovery & Investigation": **#64/#65** `git cherry-pick` (engine/content), **#66/#67** `git rebase` linear (engine/content), **#68/#69** `git rebase -i` interactive (`priority:low` — the roster's highest UI-risk item, needs a new `RebaseTodoEditor` component since it has no terminal one-liner equivalent), **#70/#71** `git stash` (engine/content, independent — buildable anytime), **#72/#73** `git reflog` (engine/content — needs the roster's biggest new primitive, `RepoState.headHistory`, appended to by every mutating operation), **#74/#75** `git bisect` (engine/content, independent). Suggested build order per the scope doc: reset → revert → cherry-pick → rebase → reflog → stash → bisect → rebase -i (stash/bisect can jump the queue anytime since they're independent).
+
 Check `gh issue list --state open` for the live list before picking up work — this snapshot will drift.
 
 ## What this project is
