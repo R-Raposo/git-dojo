@@ -107,20 +107,24 @@ function branchPillX(x: number, text: string): number {
   return pillX(x) - labelPillWidth(text)
 }
 
+const HEAD_PILL_BACKGROUND = '#000000'
+
 function headPillX(x: number, text: string): number {
-  // Right edge matches the branch pill's actual (overlap-extended) right
-  // edge, not the pre-overlap seam — otherwise HEAD visibly stops short of
-  // where the branch pill really ends, reading as misaligned above it.
-  return pillX(x) + BRANCH_PILL_OVERLAP - labelPillWidth(text)
+  // Right edge matches the node pill's left edge (the original,
+  // non-overlap-extended seam) — deliberately NOT the branch pill's wider
+  // overlap-extended edge, so HEAD sits close to the branch name text
+  // (which ends at roughly this same x) rather than out over the blend
+  // band.
+  return pillX(x) - labelPillWidth(text)
 }
 
-// The HEAD pill's right edge (headPillX above) no longer matches the
-// generic label x formula (x - NODE_RADIUS - LABEL_GAP) used by every
-// other label — reusing that here would let the text overflow the pill's
-// left edge. Anchor the text to the pill's own right edge instead, with the
-// same internal padding used elsewhere.
+// The HEAD pill's right edge (headPillX above) doesn't match the generic
+// label x formula (x - NODE_RADIUS - LABEL_GAP) used by every other label
+// — reusing that here would let the text overflow the pill's left edge.
+// Anchor the text to the pill's own right edge instead, with the same
+// internal padding used elsewhere.
 function headPillTextX(x: number): number {
-  return pillX(x) + BRANCH_PILL_OVERLAP - LABEL_PILL_PAD_X
+  return pillX(x) - LABEL_PILL_PAD_X
 }
 
 function headPillY(labelBaselineY: number): number {
@@ -360,31 +364,12 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
               }
 
               if (label.kind === 'head') {
-                const width = labelPillWidth(label.text)
-                return (
-                  <g key={`${label.kind}-${label.text}`}>
-                    <rect
-                      className="commit-graph-head-pill"
-                      x={headPillX(x, label.text)}
-                      y={headPillY(labelBaselineY)}
-                      width={width}
-                      height={LABEL_PILL_HEIGHT}
-                      rx={LABEL_PILL_HEIGHT / 2}
-                      fill="none"
-                      stroke={HEAD_PILL_COLOR}
-                      strokeWidth={1.2}
-                    />
-                    <text
-                      x={headPillTextX(x)}
-                      y={headPillTextY(labelBaselineY)}
-                      textAnchor="end"
-                      className="commit-graph-label commit-graph-label-head"
-                      fill={HEAD_PILL_COLOR}
-                    >
-                      {label.text}
-                    </text>
-                  </g>
-                )
+                // Rendered separately, after every node (see below the
+                // nodes.map call) — HEAD needs to paint on top of the
+                // entire graph (other nodes' pills, edges, everything),
+                // not just its own node's other elements, which this
+                // per-node loop can't guarantee.
+                return null
               }
 
               return (
@@ -402,6 +387,42 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
             })}
           </g>
         )
+      })}
+      {layout.nodes.flatMap((node) => {
+        const labels = labelsByCommit.get(node.commitId) ?? []
+        return labels
+          .map((label, index) => ({ label, index }))
+          .filter(({ label }) => label.kind === 'head')
+          .map(({ label, index }) => {
+            const x = nodeX(node.lane)
+            const y = nodeY(node.row, topOffset)
+            const labelBaselineY = y + 4 - index * LABEL_LINE_HEIGHT
+            const width = labelPillWidth(label.text)
+            return (
+              <g key={`head-${node.commitId}`}>
+                <rect
+                  className="commit-graph-head-pill"
+                  x={headPillX(x, label.text)}
+                  y={headPillY(labelBaselineY)}
+                  width={width}
+                  height={LABEL_PILL_HEIGHT}
+                  rx={LABEL_PILL_HEIGHT / 2}
+                  fill={HEAD_PILL_BACKGROUND}
+                  stroke={HEAD_PILL_COLOR}
+                  strokeWidth={1.2}
+                />
+                <text
+                  x={headPillTextX(x)}
+                  y={headPillTextY(labelBaselineY)}
+                  textAnchor="end"
+                  className="commit-graph-label commit-graph-label-head"
+                  fill={HEAD_PILL_COLOR}
+                >
+                  {label.text}
+                </text>
+              </g>
+            )
+          })
       })}
     </>
   )

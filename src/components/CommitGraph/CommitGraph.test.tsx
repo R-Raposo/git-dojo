@@ -325,7 +325,7 @@ describe('CommitGraph', () => {
     expect(branchIndex).toBeLessThan(nodePillIndex)
   })
 
-  it('renders an outline-only gold HEAD pill that does not overlap the branch pill', () => {
+  it('renders a black-backed gold HEAD pill that does not overlap the branch pill', () => {
     const repo = repoWith({
       commits: {
         a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
@@ -337,22 +337,46 @@ describe('CommitGraph', () => {
     const { container } = render(<CommitGraph repoState={repo} />)
 
     const headPill = container.querySelector('.commit-graph-head-pill')
+    const nodePill = container.querySelector('.commit-graph-node-pill')
     const branchPill = container.querySelector('.commit-graph-branch-pill')
     expect(headPill).not.toBeNull()
-    expect(headPill!.getAttribute('fill')).toBe('none')
+    expect(headPill!.getAttribute('fill')).toBe('#000000')
     expect(headPill!.getAttribute('stroke')).toBe('#e3b341')
 
-    // Right edge aligns with the branch pill's actual (overlap-extended)
-    // right edge, so it visually sits flush above the full branch pill.
-    const branchRight =
-      Number(branchPill!.getAttribute('x')) + Number(branchPill!.getAttribute('width'))
+    // Right edge aligns with the node pill's left edge (the original,
+    // non-overlap-extended seam) — close to the branch name text, not out
+    // over the branch pill's wider overlap-extended edge.
     const headRight = Number(headPill!.getAttribute('x')) + Number(headPill!.getAttribute('width'))
-    expect(headRight).toBeCloseTo(branchRight)
+    expect(headRight).toBeCloseTo(Number(nodePill!.getAttribute('x')))
 
     // No vertical overlap with the branch pill directly below it.
     const headBottom = Number(headPill!.getAttribute('y')) + Number(headPill!.getAttribute('height'))
     const branchTop = Number(branchPill!.getAttribute('y'))
     expect(headBottom).toBeLessThan(branchTop)
+  })
+
+  it('paints the HEAD pill after every node, so it renders on top of the whole graph', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'b' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const svgChildren = Array.from(container.querySelector('svg')!.children)
+    const headGroupIndex = svgChildren.findIndex((el) =>
+      el.querySelector('.commit-graph-head-pill'),
+    )
+    const nodeGroupIndices = svgChildren
+      .map((el, i) => (el.querySelector('.commit-graph-node-pill') ? i : -1))
+      .filter((i) => i >= 0)
+
+    expect(headGroupIndex).toBeGreaterThanOrEqual(0)
+    expect(headGroupIndex).toBeGreaterThan(Math.max(...nodeGroupIndices))
   })
 
   it('renders both a branch pill and a HEAD pill for the same commit, at different rows', () => {
