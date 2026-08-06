@@ -732,3 +732,154 @@ describe('executeCommand: tag', () => {
     expect(executeCommand(repo, { type: 'tag' }).output).toEqual(['v1'])
   })
 })
+
+describe('executeCommand: reset', () => {
+  function threeCommitState(): RepoState {
+    const c1 = { id: 'c1', parents: [], message: 'Open the cafe', timestamp: 1, tree: { 'menu.txt': 'v1' } }
+    const c2 = { id: 'c2', parents: ['c1'], message: 'Add recipes', timestamp: 2, tree: { 'menu.txt': 'v1', 'recipes.txt': 'r1' } }
+    return {
+      commits: { c1, c2 },
+      branches: { main: 'c2' },
+      head: { type: 'branch', branchName: 'main' },
+      workingDirectory: { ...c2.tree },
+      stagingArea: { ...c2.tree },
+      remotes: {},
+      remoteTrackingBranches: {},
+    }
+  }
+
+  it('soft/mixed produce no output on success', () => {
+    const state = threeCommitState()
+    const soft = executeCommand(state, { type: 'reset', target: 'HEAD~1', mode: 'soft' })
+    expect(soft.output).toEqual([])
+    const mixed = executeCommand(state, { type: 'reset', target: 'HEAD~1', mode: 'mixed' })
+    expect(mixed.output).toEqual([])
+  })
+
+  it('hard produces the HEAD is now at line', () => {
+    const state = threeCommitState()
+    const result = executeCommand(state, { type: 'reset', target: 'HEAD~1', mode: 'hard' })
+    expect(result.output).toEqual(['HEAD is now at c1 Open the cafe'])
+  })
+
+  it('errors on an unresolvable target', () => {
+    const state = threeCommitState()
+    const result = executeCommand(state, { type: 'reset', target: 'nonexistent', mode: 'hard' })
+    expect(result.repoState).toBe(state)
+    expect(result.output).toEqual(["error: unknown revision 'nonexistent'"])
+  })
+
+  it('errors mid-conflict', () => {
+    const state: RepoState = {
+      ...threeCommitState(),
+      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'c1', conflictedPaths: ['menu.txt'] },
+    }
+    const result = executeCommand(state, { type: 'reset', target: 'HEAD~1', mode: 'hard' })
+    expect(result.repoState).toBe(state)
+    expect(result.output).toEqual(['error: finish the merge first (git commit or git merge --abort)'])
+  })
+})
+
+describe('executeCommand: revert', () => {
+  function tipRevertRepo(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'gone.txt': 'v1\n' } },
+        c2: { id: 'c2', parents: ['c1'], message: 'Remove gone.txt', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'c2' },
+      stagingArea: {},
+      workingDirectory: {},
+    }
+  }
+
+  function conflictRevertRepo(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'base\n' } },
+        c2: { id: 'c2', parents: ['c1'], message: 'set to X', timestamp: 2, tree: { 'a.txt': 'X\n' } },
+        c3: { id: 'c3', parents: ['c2'], message: 'set to Y', timestamp: 3, tree: { 'a.txt': 'Y\n' } },
+      },
+      branches: { main: 'c3' },
+      stagingArea: { 'a.txt': 'Y\n' },
+      workingDirectory: { 'a.txt': 'Y\n' },
+    }
+  }
+
+  it('reports a clean revert with the branch/short-id/message shape', () => {
+    const result = executeCommand(tipRevertRepo(), { type: 'revert', target: 'HEAD' })
+    const newTipId = result.repoState.branches['main']
+    expect(result.output).toEqual([`[main ${newTipId.slice(0, 7)}] Revert "Remove gone.txt"`])
+    expect(result.repoState.commits[newTipId].tree).toEqual({ 'gone.txt': 'v1\n' })
+  })
+
+  it('reports a two-line CONFLICT output and sets mergeConflict', () => {
+    const result = executeCommand(conflictRevertRepo(), { type: 'revert', target: 'c2' })
+    expect(result.output).toEqual([
+      'CONFLICT: revert of c2 conflicts with changes to a.txt',
+      'Fix the files, git add them, then git commit to conclude the revert.',
+    ])
+    expect(result.repoState.mergeConflict).toBeDefined()
+  })
+
+  it('resolves a revert conflict via the checkout-side + add + commit arc', () => {
+    let state = executeCommand(conflictRevertRepo(), { type: 'revert', target: 'c2' }).repoState
+    state = executeCommand(state, { type: 'checkout-side', side: 'theirs', filePaths: ['a.txt'] }).repoState
+    state = executeCommand(state, { type: 'add', filePaths: ['a.txt'] }).repoState
+    const done = executeCommand(state, { type: 'commit', message: 'Revert "set to X"' })
+    expect(done.repoState.mergeConflict).toBeUndefined()
+    expect(done.repoState.commits[done.repoState.branches['main']].tree).toEqual({
+      'a.txt': 'base\n',
+    })
+  })
+
+  it('reports an unknown revision', () => {
+    const repo = tipRevertRepo()
+    const result = executeCommand(repo, { type: 'revert', target: 'nope' })
+    expect(result.output).toEqual(["error: unknown revision 'nope'"])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('reports no parent to revert onto for the root commit', () => {
+    const result = executeCommand(tipRevertRepo(), { type: 'revert', target: 'c1' })
+    expect(result.output).toEqual(['error: cannot revert c1 — no parent to revert onto'])
+  })
+
+  it('reports reverting a merge commit is not supported', () => {
+    const repo = tipRevertRepo()
+    const withMerge: RepoState = {
+      ...repo,
+      commits: {
+        ...repo.commits,
+        m1: { id: 'm1', parents: ['c1', 'c2'], message: 'a merge', timestamp: 3, tree: {} },
+      },
+      branches: { main: 'm1' },
+    }
+    const result = executeCommand(withMerge, { type: 'revert', target: 'm1' })
+    expect(result.output).toEqual(['error: reverting a merge commit is not supported'])
+  })
+
+  it('blocks a dirty revert with an explanation', () => {
+    const dirty: RepoState = {
+      ...tipRevertRepo(),
+      workingDirectory: { 'edited.txt': 'x' },
+    }
+    const result = executeCommand(dirty, { type: 'revert', target: 'HEAD' })
+    expect(result.output).toEqual(['error: cannot revert — commit or restore your changes first'])
+    expect(result.repoState).toBe(dirty)
+  })
+
+  it('blocks reverting mid-conflict', () => {
+    const repo: RepoState = {
+      ...tipRevertRepo(),
+      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+    }
+    const result = executeCommand(repo, { type: 'revert', target: 'HEAD' })
+    expect(result.output).toEqual([
+      'error: finish the merge first (git commit or git merge --abort)',
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+})

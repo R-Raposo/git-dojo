@@ -194,6 +194,34 @@ function parseTag(args: string[]): ParseResult {
   return { ok: false, error: 'Usage: git tag [<tag-name>]' }
 }
 
+function parseReset(args: string[]): ParseResult {
+  const usageError: ParseResult = {
+    ok: false,
+    error: 'Usage: git reset [--soft|--mixed|--hard] <target>',
+  }
+  if (args.length === 0) return usageError
+
+  const flagArg = args[0]
+  const isFlag = flagArg === '--soft' || flagArg === '--mixed' || flagArg === '--hard'
+  const mode: 'soft' | 'mixed' | 'hard' = isFlag
+    ? (flagArg.slice(2) as 'soft' | 'mixed' | 'hard')
+    : 'mixed'
+  const remaining = isFlag ? args.slice(1) : args
+
+  if (remaining.length !== 1 || (isFlag === false && flagArg.startsWith('-'))) {
+    return usageError
+  }
+
+  return { ok: true, command: { type: 'reset', target: remaining[0], mode } }
+}
+
+function parseRevert(args: string[]): ParseResult {
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'revert', target: args[0] } }
+  }
+  return { ok: false, error: 'Usage: git revert <target>' }
+}
+
 function parseNoArgCommand(
   subcommand: 'status' | 'log' | 'diff',
   args: string[],
@@ -265,5 +293,9 @@ export function parseCommand(
       return parsePull(args)
     case 'tag':
       return parseTag(args)
+    case 'reset':
+      return parseReset(args)
+    case 'revert':
+      return parseRevert(args)
   }
 }

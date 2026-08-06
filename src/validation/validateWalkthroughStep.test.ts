@@ -217,3 +217,22 @@ describe('validateWalkthroughStep: tag', () => {
     ).toBe(false)
   })
 })
+
+describe('validateWalkthroughStep: reset', () => {
+  it('reset case: matches only on same target and mode', () => {
+    const step = {
+      narration: '',
+      command: 'git reset --soft HEAD~1',
+      accepted: [{ type: 'reset' as const, target: 'HEAD~1', mode: 'soft' as const }],
+    }
+    expect(
+      validateWalkthroughStep(step, { type: 'reset', target: 'HEAD~1', mode: 'soft' }),
+    ).toBe(true)
+    expect(
+      validateWalkthroughStep(step, { type: 'reset', target: 'HEAD~1', mode: 'mixed' }),
+    ).toBe(false)
+    expect(
+      validateWalkthroughStep(step, { type: 'reset', target: 'HEAD~2', mode: 'soft' }),
+    ).toBe(false)
+  })
+})

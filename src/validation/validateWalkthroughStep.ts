@@ -54,6 +54,12 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
       return true
     case 'tag':
       return a.tagName === (b as typeof a).tagName
+    case 'reset': {
+      const other = b as typeof a
+      return a.target === other.target && a.mode === other.mode
+    }
+    case 'revert':
+      return a.target === (b as typeof a).target
   }
 }
 

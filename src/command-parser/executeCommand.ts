@@ -22,15 +22,20 @@ import {
   push,
   remoteAdd,
   renameBranch,
+  reset,
   restore,
+  revert,
   status,
   tag,
 } from '../git-engine'
 import type { Commit, FileDiff, RepoState, StatusMap } from '../git-engine'
 import type { ParsedCommand } from './types'
 // Deliberately imported directly, not from '../git-engine': isIgnoredAndUntracked
-// is an internal helper (same convention as resolveHead) and is not barrel-exported.
+// and isWorkingTreeClean/resolveRelativeRef are internal helpers (same
+// convention as resolveHead) and are not barrel-exported.
 import { isIgnoredAndUntracked } from '../git-engine/operations/isIgnored'
+import { isWorkingTreeClean } from '../git-engine/operations/isClean'
+import { resolveRelativeRef } from '../git-engine/operations/resolveRelativeRef'
 
 export interface ExecuteResult {
   repoState: RepoState
@@ -39,6 +44,11 @@ export interface ExecuteResult {
 
 function resolveBranchLabel(repoState: RepoState): string {
   return repoState.head.type === 'branch' ? repoState.head.branchName : 'detached HEAD'
+}
+
+/** Real-git-style abbreviated commit id, for terminal output only. */
+function shortId(id: string): string {
+  return id.slice(0, 7)
 }
 
 function formatStatus(statusMap: StatusMap): string[] {
@@ -479,6 +489,74 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         return { repoState, output: ['cannot create a tag before the first commit'] }
       }
       return { repoState: next, output: [] }
+    }
+    case 'reset': {
+      const next = reset(repoState, command.target, command.mode)
+      if (next === repoState) {
+        if (repoState.mergeConflict !== undefined) {
+          return {
+            repoState,
+            output: ['error: finish the merge first (git commit or git merge --abort)'],
+          }
+        }
+        return { repoState, output: [`error: unknown revision '${command.target}'`] }
+      }
+      if (command.mode !== 'hard') {
+        return { repoState: next, output: [] }
+      }
+      const newTipId =
+        next.head.type === 'detached' ? next.head.commitId : next.branches[next.head.branchName]
+      const newTip = next.commits[newTipId]
+      return {
+        repoState: next,
+        output: [`HEAD is now at ${newTip.id} ${newTip.message}`],
+      }
+    }
+    case 'revert': {
+      if (repoState.mergeConflict !== undefined) {
+        return {
+          repoState,
+          output: ['error: finish the merge first (git commit or git merge --abort)'],
+        }
+      }
+      if (!isWorkingTreeClean(repoState)) {
+        return {
+          repoState,
+          output: ['error: cannot revert — commit or restore your changes first'],
+        }
+      }
+      const targetId = resolveRelativeRef(repoState, command.target)
+      if (targetId === undefined) {
+        return { repoState, output: [`error: unknown revision '${command.target}'`] }
+      }
+      const targetCommit = repoState.commits[targetId]
+      if (targetCommit.parents.length === 0) {
+        return {
+          repoState,
+          output: [`error: cannot revert ${shortId(targetId)} — no parent to revert onto`],
+        }
+      }
+      if (targetCommit.parents.length > 1) {
+        return { repoState, output: ['error: reverting a merge commit is not supported'] }
+      }
+      const next = revert(repoState, command.target)
+      if (next.mergeConflict !== undefined) {
+        return {
+          repoState: next,
+          output: [
+            `CONFLICT: revert of ${shortId(targetId)} conflicts with changes to ${next.mergeConflict.conflictedPaths.join(', ')}`,
+            'Fix the files, git add them, then git commit to conclude the revert.',
+          ],
+        }
+      }
+      const newTipId =
+        next.head.type === 'detached' ? next.head.commitId : next.branches[next.head.branchName]
+      return {
+        repoState: next,
+        output: [
+          `[${resolveBranchLabel(next)} ${shortId(newTipId)}] ${next.commits[newTipId].message}`,
+        ],
+      }
     }
   }
 }

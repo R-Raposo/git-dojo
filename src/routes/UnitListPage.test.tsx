@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 describe('UnitListPage', () => {
-  it('renders all three units from content data, in order, with their taglines', () => {
+  it('renders all units from content data, in order, with their taglines', () => {
     renderUnitList()
 
     const unitHeadings = screen.getAllByRole('heading', { level: 2 })
@@ -57,6 +57,7 @@ describe('UnitListPage', () => {
       'Saving Your Work',
       'Branching Out',
       'Working With Others',
+      'Rewriting History',
     ])
     for (const unit of UNITS) {
       expect(screen.getByText(unit.tagline)).toBeInTheDocument()

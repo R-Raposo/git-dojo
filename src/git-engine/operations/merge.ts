@@ -1,13 +1,7 @@
 import { isWorkingTreeClean } from './isClean'
 import { withPreservedIgnoredFiles } from './isIgnored'
-import type {
-  Commit,
-  CommitId,
-  CommitMap,
-  FilePath,
-  FileTree,
-  RepoState,
-} from '../types'
+import { resolveThreeWayTree } from './resolveThreeWayTree'
+import type { Commit, CommitId, CommitMap, FileTree, RepoState } from '../types'
 
 function collectAncestors(commits: CommitMap, startId: CommitId): Set<CommitId> {
   const seen = new Set<CommitId>()
@@ -95,30 +89,7 @@ export function mergeHeadWithCommit(
   const oursTree = oursCommit.tree
   const theirsTree = theirsCommit.tree
 
-  const allPaths = [
-    ...new Set([
-      ...Object.keys(baseTree),
-      ...Object.keys(oursTree),
-      ...Object.keys(theirsTree),
-    ]),
-  ].sort()
-
-  const mergedTree: FileTree = {}
-  const conflictedPaths: FilePath[] = []
-  for (const path of allPaths) {
-    const base = baseTree[path]
-    const ours = oursTree[path]
-    const theirs = theirsTree[path]
-    if (ours === theirs) {
-      if (ours !== undefined) mergedTree[path] = ours
-    } else if (ours === base) {
-      if (theirs !== undefined) mergedTree[path] = theirs
-    } else if (theirs === base) {
-      if (ours !== undefined) mergedTree[path] = ours
-    } else {
-      conflictedPaths.push(path)
-    }
-  }
+  const { tree: mergedTree, conflictedPaths } = resolveThreeWayTree(baseTree, oursTree, theirsTree)
 
   if (conflictedPaths.length === 0) {
     const mergeCommit: Commit = {

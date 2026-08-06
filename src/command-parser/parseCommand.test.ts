@@ -325,6 +325,44 @@ describe('parseCommand: tag', () => {
   })
 })
 
+describe('parseCommand: reset', () => {
+  it('parses git reset --soft <target>', () => {
+    const result = parseCommand('git reset --soft HEAD~1')
+    expect(result).toEqual({ ok: true, command: { type: 'reset', target: 'HEAD~1', mode: 'soft' } })
+  })
+
+  it('parses git reset --mixed <target>', () => {
+    const result = parseCommand('git reset --mixed HEAD~1')
+    expect(result).toEqual({ ok: true, command: { type: 'reset', target: 'HEAD~1', mode: 'mixed' } })
+  })
+
+  it('parses git reset --hard <target>', () => {
+    const result = parseCommand('git reset --hard HEAD~1')
+    expect(result).toEqual({ ok: true, command: { type: 'reset', target: 'HEAD~1', mode: 'hard' } })
+  })
+
+  it('defaults bare git reset <target> to mixed', () => {
+    const result = parseCommand('git reset HEAD~1')
+    expect(result).toEqual({ ok: true, command: { type: 'reset', target: 'HEAD~1', mode: 'mixed' } })
+  })
+
+  it('rejects bare git reset with no target as a usage error', () => {
+    const result = parseCommand('git reset')
+    expect(result).toEqual({
+      ok: false,
+      error: 'Usage: git reset [--soft|--mixed|--hard] <target>',
+    })
+  })
+
+  it('rejects an unknown flag', () => {
+    const result = parseCommand('git reset --bogus HEAD~1')
+    expect(result).toEqual({
+      ok: false,
+      error: 'Usage: git reset [--soft|--mixed|--hard] <target>',
+    })
+  })
+})
+
 describe('parseCommand — git branch -d/-D/-m', () => {
   it('parses "git branch -d <name>" as a branch-delete command', () => {
     const result = parseCommand('git branch -d feature')
@@ -388,5 +426,27 @@ describe('parseCommand: git push --delete', () => {
       ok: true,
       command: { type: 'push', branchName: 'main' },
     })
+  })
+})
+
+describe('parseCommand: git revert', () => {
+  it('parses "git revert <commit-id>"', () => {
+    const result = parseCommand('git revert c3')
+    expect(result).toEqual({ ok: true, command: { type: 'revert', target: 'c3' } })
+  })
+
+  it('parses "git revert <branch-name>"', () => {
+    const result = parseCommand('git revert main')
+    expect(result).toEqual({ ok: true, command: { type: 'revert', target: 'main' } })
+  })
+
+  it('parses "git revert HEAD~n"', () => {
+    const result = parseCommand('git revert HEAD~1')
+    expect(result).toEqual({ ok: true, command: { type: 'revert', target: 'HEAD~1' } })
+  })
+
+  it('rejects bare "git revert" with no target', () => {
+    const result = parseCommand('git revert')
+    expect(result).toEqual({ ok: false, error: 'Usage: git revert <target>' })
   })
 })
