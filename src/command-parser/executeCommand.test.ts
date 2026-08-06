@@ -954,9 +954,26 @@ describe('cherry-pick', () => {
 
   it('reports an error when the target is already an ancestor of HEAD', () => {
     const repo = divergedRepo()
-    const result = executeCommand(repo, { type: 'cherry-pick', target: 'c1' })
+    const result = executeCommand(repo, { type: 'cherry-pick', target: 'c2' })
     expect(result.output).toEqual([
-      `error: nothing to cherry-pick — c1 is already part of this branch`,
+      `error: nothing to cherry-pick — c2 is already part of this branch`,
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('reports an error when the target is a root commit with no parent to diff against', () => {
+    const repo: RepoState = {
+      ...createEmptyRepo(),
+      commits: {
+        r1: { id: 'r1', parents: [], message: 'root', timestamp: 1, tree: { 'a.txt': 'base\n' } },
+      },
+      branches: { main: 'r1' },
+      stagingArea: { 'a.txt': 'base\n' },
+      workingDirectory: { 'a.txt': 'base\n' },
+    }
+    const result = executeCommand(repo, { type: 'cherry-pick', target: 'r1' })
+    expect(result.output).toEqual([
+      'error: cannot cherry-pick r1 — no parent to diff against',
     ])
     expect(result.repoState).toBe(repo)
   })

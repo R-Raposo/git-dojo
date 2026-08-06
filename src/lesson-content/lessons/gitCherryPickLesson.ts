@@ -122,13 +122,18 @@ export const gitCherryPickLesson: ConceptLesson = {
   walkthrough: [
     {
       narration:
-        "The weekend-menu branch has two commits main doesn't: a finished brunch special, and an unfinished WIP soup idea. See weekend-menu's history first.",
+        "The weekend-menu branch has two commits main doesn't: a finished brunch special, and an unfinished WIP soup idea. Switch onto it to see them.",
       command: 'git checkout weekend-menu',
       accepted: [{ type: 'checkout', target: 'weekend-menu', createBranch: false }],
     },
     {
       narration:
-        "That's the brunch special commit, and the unfinished one after it. Only the brunch special is ready. Switch back to main — you'll bring over just that one.",
+        "That's the brunch special commit, and the unfinished one after it. Only the brunch special is ready.",
+      command: 'git log',
+      accepted: [{ type: 'log' }],
+    },
+    {
+      narration: "Switch back to main — you'll bring over just the brunch special commit.",
       command: 'git checkout main',
       accepted: [{ type: 'checkout', target: 'main', createBranch: false }],
     },

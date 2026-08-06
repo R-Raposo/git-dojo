@@ -15,6 +15,7 @@ function run(state: RepoState, input: string): RepoState {
 
 const canonicalWalkthroughInputs = [
   'git checkout weekend-menu',
+  'git log',
   'git checkout main',
   'git cherry-pick w1',
   'git log',

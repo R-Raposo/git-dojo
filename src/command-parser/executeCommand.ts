@@ -577,6 +577,12 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
         return { repoState, output: [`error: unknown revision '${command.target}'`] }
       }
       const targetCommit = repoState.commits[targetId]
+      if (targetCommit.parents.length === 0) {
+        return {
+          repoState,
+          output: [`error: cannot cherry-pick ${shortId(targetId)} — no parent to diff against`],
+        }
+      }
       if (targetCommit.parents.length > 1) {
         return { repoState, output: ['error: cherry-picking a merge commit is not supported'] }
       }
