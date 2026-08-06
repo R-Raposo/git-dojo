@@ -89,6 +89,33 @@ function labelPillWidth(text: string): number {
   return text.length * LABEL_CHAR_WIDTH_ESTIMATE + LABEL_PILL_PAD_X * 2
 }
 
+// LABEL_MARGIN is a fixed budget, sized for short branch/HEAD names — a
+// long name's label (pill or plain text) can extend further left than
+// LABEL_MARGIN reserves, pushing it past x = 0 and off the left edge of
+// the viewBox entirely. Rather than growing LABEL_MARGIN itself (which
+// would shift every node rightward even when nothing is close to
+// overflowing), compute how far past 0 the single worst-case label reaches
+// and widen the viewBox's visible window to the left by that amount.
+// Reuses labelPillWidth as a safe upper-bound estimate for every label
+// kind (plain-text labels render slightly narrower than a pill would, but
+// close enough that a small extra margin is harmless).
+function leftOverflow(labels: GraphLabel[]): number {
+  let overflow = 0
+  for (const label of labels) {
+    const leftEdge =
+      LABEL_MARGIN +
+      label.lane * LANE_WIDTH -
+      NODE_RADIUS -
+      PILL_PAD_X -
+      labelPillWidth(label.text) -
+      MARGIN // small breathing room so the widest label doesn't sit flush against the viewBox edge
+    if (leftEdge < -overflow) {
+      overflow = -leftEdge
+    }
+  }
+  return overflow
+}
+
 // The branch pill deliberately overlaps the node pill (rather than just
 // touching it) — the node pill's existing translucent fill, painted on top
 // of the branch pill's opaque fill in the overlap band, blends into a
@@ -179,8 +206,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
     return <p className="commit-graph-empty">No commits yet.</p>
   }
 
+  // Widens the viewBox leftward (via a negative min-x) instead of clipping
+  // a long branch/HEAD name's label — see leftOverflow's comment.
+  const minX = -leftOverflow(layout.labels)
   const width =
-    LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN
+    LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN - minX
 
   const labelsByCommit = new Map<string, GraphLabel[]>()
   for (const label of layout.labels) {
@@ -433,7 +463,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
       className="commit-graph"
       role="img"
       aria-label="Commit graph"
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`${minX} 0 ${width} ${height}`}
       preserveAspectRatio="xMinYMax meet"
       style={{ aspectRatio: `${width} / ${height}` }}
     >

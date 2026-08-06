@@ -433,6 +433,42 @@ describe('CommitGraph', () => {
     expect(container.querySelectorAll('.commit-graph-label-branch')).toHaveLength(2)
   })
 
+  it('widens the viewBox leftward so a long branch name is not clipped off the left edge', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { 'feature/a-genuinely-quite-long-branch-name-here': 'a' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const svg = container.querySelector('svg')!
+    const [minX] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+    const branchPill = container.querySelector('.commit-graph-branch-pill')!
+    const branchLeft = Number(branchPill.getAttribute('x'))
+
+    expect(minX).toBeLessThan(0)
+    expect(branchLeft).toBeGreaterThanOrEqual(minX)
+  })
+
+  it('keeps the viewBox starting at x=0 when no label is long enough to overflow', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const svg = container.querySelector('svg')!
+    const [minX] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+    expect(minX).toBe(0)
+  })
+
   function repoWithOneCommit(): RepoState {
     return repoWith({
       commits: {
