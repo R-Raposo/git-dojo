@@ -2,6 +2,19 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Revision note:** this plan's steps below describe the branch pill as
+> touching the node pill edge-to-edge with zero overlap. That was wrong —
+> see the revised design doc
+> (`docs/superpowers/specs/2026-08-06-commit-graph-label-pills-design.md`)
+> for what actually shipped: the branch pill overlaps the node pill by
+> `BRANCH_PILL_OVERLAP = 24`px, painted *before* the node pill so the node
+> pill's translucent fill blends over it; the HEAD pill's `x`/`y` (and its
+> text's `x`/`y`, which must be derived from the pill's own geometry, not
+> the generic label-stack formula) were also fixed after two rounds of
+> real alignment bugs found via browser inspection. The code is correct;
+> this plan's step-by-step listing below is left as historical record of
+> the first (incorrect) pass rather than rewritten blow-by-blow.
+
 **Goal:** Give the branch-name label at each commit a pill background that visually touches the commit's existing node pill (darker solid fill, no border), and give the `HEAD` label its own floating outline-only gold pill — independent of branch/lane color.
 
 **Architecture:** Extends the already-shipped node-pill rendering in `CommitGraph.tsx`/`.css` with per-label-kind rendering logic. No `computeGraphLayout.ts` changes — `GraphLabel` already carries `kind`/`lane`/`text`/`commitId`.

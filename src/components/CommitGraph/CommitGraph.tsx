@@ -63,6 +63,86 @@ function pillHeight(): number {
   return NODE_RADIUS * 2 + PILL_PAD_Y * 2
 }
 
+const DARK_LANE_COLORS = [
+  '#123a63',
+  '#1c4d29',
+  '#5c430e',
+  '#6b2e4c',
+  '#4a3170',
+  '#1f4e73',
+]
+
+function darkLaneColor(lane: number): string {
+  return DARK_LANE_COLORS[lane % DARK_LANE_COLORS.length]
+}
+
+const HEAD_PILL_COLOR = '#e3b341'
+
+const LABEL_PILL_PAD_X = 6
+const LABEL_PILL_HEIGHT = 16
+// Label text is 0.65rem vs. the commit message's 0.7rem — a smaller
+// per-glyph estimate than CHAR_WIDTH_ESTIMATE, same monospace-width
+// reasoning as that constant's comment.
+const LABEL_CHAR_WIDTH_ESTIMATE = 6
+
+function labelPillWidth(text: string): number {
+  return text.length * LABEL_CHAR_WIDTH_ESTIMATE + LABEL_PILL_PAD_X * 2
+}
+
+// The branch pill deliberately overlaps the node pill (rather than just
+// touching it) — the node pill's existing translucent fill, painted on top
+// of the branch pill's opaque fill in the overlap band, blends into a
+// third, visibly distinct tone via ordinary SVG alpha compositing. Paint
+// order matters: the branch pill must render before the node pill for this
+// to work (see the per-node rendering below).
+const BRANCH_PILL_OVERLAP = 24
+
+function branchPillWidth(text: string): number {
+  return labelPillWidth(text) + BRANCH_PILL_OVERLAP
+}
+
+function branchPillX(x: number, text: string): number {
+  // Left edge unchanged from the non-overlap version — only the width (and
+  // therefore the right edge) grows, via branchPillWidth above.
+  return pillX(x) - labelPillWidth(text)
+}
+
+function headPillX(x: number, text: string): number {
+  // Right edge matches the branch pill's actual (overlap-extended) right
+  // edge, not the pre-overlap seam — otherwise HEAD visibly stops short of
+  // where the branch pill really ends, reading as misaligned above it.
+  return pillX(x) + BRANCH_PILL_OVERLAP - labelPillWidth(text)
+}
+
+// The HEAD pill's right edge (headPillX above) no longer matches the
+// generic label x formula (x - NODE_RADIUS - LABEL_GAP) used by every
+// other label — reusing that here would let the text overflow the pill's
+// left edge. Anchor the text to the pill's own right edge instead, with the
+// same internal padding used elsewhere.
+function headPillTextX(x: number): number {
+  return pillX(x) + BRANCH_PILL_OVERLAP - LABEL_PILL_PAD_X
+}
+
+function headPillY(labelBaselineY: number): number {
+  // Tuned so that when HEAD immediately follows one branch (index 1, the
+  // common case), the resulting rect's bottom edge sits 4px above the
+  // branch/node pill row's top edge (pillY(y)): at index 1,
+  // labelBaselineY = y - 8, so this returns y - 30; bottom edge is then
+  // y - 30 + LABEL_PILL_HEIGHT (16) = y - 14, vs. pillY(y) = y - 10 — a 4px
+  // gap. At index 0 there's no collision risk regardless (HEAD sits to the
+  // left of the node/commit pill's x-range at that row, not stacked above
+  // it); at index >= 2 there's strictly more clearance than index 1.
+  return labelBaselineY - 22
+}
+
+// The HEAD pill moves independently of the generic label-stack baseline
+// (headPillY above), so its text must be repositioned to match — reusing
+// the plain labelBaselineY here would leave the text outside the now-offset
+// pill. Vertically centers the text within the pill's own height.
+function headPillTextY(labelBaselineY: number): number {
+  return headPillY(labelBaselineY) + LABEL_PILL_HEIGHT - 5
+}
+
 function nodeX(lane: number): number {
   return LABEL_MARGIN + lane * LANE_WIDTH
 }
@@ -216,8 +296,21 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
         const x = nodeX(node.lane)
         const y = nodeY(node.row, topOffset)
         const labels = labelsByCommit.get(node.commitId) ?? []
+        const bottomLabel = labels[0]
+        const hasBranchPill = bottomLabel?.kind === 'branch'
         return (
           <g key={node.commitId}>
+            {hasBranchPill && (
+              <rect
+                className="commit-graph-branch-pill"
+                x={branchPillX(x, bottomLabel.text)}
+                y={pillY(y)}
+                width={branchPillWidth(bottomLabel.text)}
+                height={pillHeight()}
+                rx={pillHeight() / 2}
+                fill={darkLaneColor(bottomLabel.lane)}
+              />
+            )}
             <rect
               className="commit-graph-node-pill"
               x={pillX(x)}
@@ -246,18 +339,67 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
             >
               {node.message}
             </text>
-            {labels.map((label, index) => (
-              <text
-                key={`${label.kind}-${label.text}`}
-                x={x - NODE_RADIUS - LABEL_GAP}
-                y={y + 4 - index * LABEL_LINE_HEIGHT}
-                textAnchor="end"
-                className={`commit-graph-label commit-graph-label-${label.kind}`}
-                fill={laneColor(label.lane)}
-              >
-                {label.text}
-              </text>
-            ))}
+            {labels.map((label, index) => {
+              const labelBaselineY = y + 4 - index * LABEL_LINE_HEIGHT
+
+              if (label.kind === 'branch' && index === 0) {
+                // The pill itself is rendered before the node pill (above,
+                // outside this loop) so it paints behind it for the
+                // overlap blend — only the text belongs here.
+                return (
+                  <text
+                    key={`${label.kind}-${label.text}`}
+                    x={x - NODE_RADIUS - LABEL_GAP}
+                    y={labelBaselineY}
+                    textAnchor="end"
+                    className="commit-graph-label commit-graph-label-branch"
+                  >
+                    {label.text}
+                  </text>
+                )
+              }
+
+              if (label.kind === 'head') {
+                const width = labelPillWidth(label.text)
+                return (
+                  <g key={`${label.kind}-${label.text}`}>
+                    <rect
+                      className="commit-graph-head-pill"
+                      x={headPillX(x, label.text)}
+                      y={headPillY(labelBaselineY)}
+                      width={width}
+                      height={LABEL_PILL_HEIGHT}
+                      rx={LABEL_PILL_HEIGHT / 2}
+                      fill="none"
+                      stroke={HEAD_PILL_COLOR}
+                      strokeWidth={1.2}
+                    />
+                    <text
+                      x={headPillTextX(x)}
+                      y={headPillTextY(labelBaselineY)}
+                      textAnchor="end"
+                      className="commit-graph-label commit-graph-label-head"
+                      fill={HEAD_PILL_COLOR}
+                    >
+                      {label.text}
+                    </text>
+                  </g>
+                )
+              }
+
+              return (
+                <text
+                  key={`${label.kind}-${label.text}`}
+                  x={x - NODE_RADIUS - LABEL_GAP}
+                  y={labelBaselineY}
+                  textAnchor="end"
+                  className={`commit-graph-label commit-graph-label-${label.kind}`}
+                  fill={laneColor(label.lane)}
+                >
+                  {label.text}
+                </text>
+              )
+            })}
           </g>
         )
       })}

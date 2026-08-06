@@ -276,6 +276,139 @@ describe('CommitGraph', () => {
     expect(container.querySelectorAll('.commit-graph-node-pill')).toHaveLength(4)
   })
 
+  it('renders a branch pill touching the node pill, with a darker solid fill', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const branchPill = container.querySelector('.commit-graph-branch-pill')
+    const nodePill = container.querySelector('.commit-graph-node-pill')
+    expect(branchPill).not.toBeNull()
+    const branchRight =
+      Number(branchPill!.getAttribute('x')) + Number(branchPill!.getAttribute('width'))
+    // The branch pill overlaps the node pill by 24px (BRANCH_PILL_OVERLAP),
+    // rather than stopping exactly at its edge — the overlap band is what
+    // lets the node pill's translucent fill blend over the branch pill's
+    // solid fill into a visible third tone.
+    expect(branchRight).toBeCloseTo(Number(nodePill!.getAttribute('x')) + 24)
+    expect(branchPill!.getAttribute('fill')).toBe('#123a63')
+    expect(branchPill!.getAttribute('fill')).not.toBe(nodePill!.getAttribute('fill'))
+    expect(branchPill!.hasAttribute('stroke')).toBe(false)
+  })
+
+  it('paints the branch pill before the node pill, so the overlap blends correctly', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const group = container.querySelector('g')!
+    const children = Array.from(group.children)
+    const branchIndex = children.findIndex((el) =>
+      el.classList.contains('commit-graph-branch-pill'),
+    )
+    const nodePillIndex = children.findIndex((el) =>
+      el.classList.contains('commit-graph-node-pill'),
+    )
+    expect(branchIndex).toBeGreaterThanOrEqual(0)
+    expect(branchIndex).toBeLessThan(nodePillIndex)
+  })
+
+  it('renders an outline-only gold HEAD pill that does not overlap the branch pill', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const headPill = container.querySelector('.commit-graph-head-pill')
+    const branchPill = container.querySelector('.commit-graph-branch-pill')
+    expect(headPill).not.toBeNull()
+    expect(headPill!.getAttribute('fill')).toBe('none')
+    expect(headPill!.getAttribute('stroke')).toBe('#e3b341')
+
+    // Right edge aligns with the branch pill's actual (overlap-extended)
+    // right edge, so it visually sits flush above the full branch pill.
+    const branchRight =
+      Number(branchPill!.getAttribute('x')) + Number(branchPill!.getAttribute('width'))
+    const headRight = Number(headPill!.getAttribute('x')) + Number(headPill!.getAttribute('width'))
+    expect(headRight).toBeCloseTo(branchRight)
+
+    // No vertical overlap with the branch pill directly below it.
+    const headBottom = Number(headPill!.getAttribute('y')) + Number(headPill!.getAttribute('height'))
+    const branchTop = Number(branchPill!.getAttribute('y'))
+    expect(headBottom).toBeLessThan(branchTop)
+  })
+
+  it('renders both a branch pill and a HEAD pill for the same commit, at different rows', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const branchPill = container.querySelector('.commit-graph-branch-pill')!
+    const headPill = container.querySelector('.commit-graph-head-pill')!
+    expect(branchPill.getAttribute('y')).not.toBe(headPill.getAttribute('y'))
+  })
+
+  it('does not add a pill for a tag or remote-tracking label', () => {
+    // No branches at all, so `.commit-graph-branch-pill` can only be
+    // present if this rendering path incorrectly pills a tag/remote-tracking
+    // label. HEAD is included (at the same commit) to confirm it still gets
+    // its own pill independent of the other two label kinds staying plain.
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: {},
+      head: { type: 'detached', commitId: 'a' },
+      tags: { 'v1.0': 'a' },
+      remoteTrackingBranches: { 'origin/main': 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    expect(container.querySelector('.commit-graph-branch-pill')).toBeNull()
+    expect(container.querySelector('.commit-graph-head-pill')).not.toBeNull()
+    expect(container.querySelector('.commit-graph-label-tag')).not.toBeNull()
+    expect(container.querySelector('.commit-graph-label-remote-tracking')).not.toBeNull()
+  })
+
+  it('pills only the bottom-most branch label when two branches share a commit', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a', develop: 'a' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    expect(container.querySelectorAll('.commit-graph-branch-pill')).toHaveLength(1)
+    expect(container.querySelectorAll('.commit-graph-label-branch')).toHaveLength(2)
+  })
+
   function repoWithOneCommit(): RepoState {
     return repoWith({
       commits: {

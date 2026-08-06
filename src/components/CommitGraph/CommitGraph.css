@@ -28,8 +28,8 @@
   font-weight: 600;
 }
 
-.commit-graph-label-head {
-  text-decoration: underline;
+.commit-graph-label-branch {
+  fill: var(--color-text-on-dark-strong);
 }
 
 .commit-graph-label-tag {
