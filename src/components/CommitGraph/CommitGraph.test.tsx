@@ -434,7 +434,14 @@ describe('CommitGraph', () => {
   })
 
   it('widens the viewBox leftward so a long branch name is not clipped off the left edge', () => {
-    const repo = repoWith({
+    const shortRepo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'detached', commitId: 'a' },
+    })
+    const longRepo = repoWith({
       commits: {
         a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
       },
@@ -442,18 +449,26 @@ describe('CommitGraph', () => {
       head: { type: 'detached', commitId: 'a' },
     })
 
-    const { container } = render(<CommitGraph repoState={repo} />)
+    const short = render(<CommitGraph repoState={shortRepo} />)
+    const shortMinX = Number(
+      short.container.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[0],
+    )
+    short.unmount()
 
+    const { container } = render(<CommitGraph repoState={longRepo} />)
     const svg = container.querySelector('svg')!
     const [minX] = svg.getAttribute('viewBox')!.split(' ').map(Number)
     const branchPill = container.querySelector('.commit-graph-branch-pill')!
     const branchLeft = Number(branchPill.getAttribute('x'))
 
-    expect(minX).toBeLessThan(0)
+    // A long label pushes minX further left than the fixed pan-margin
+    // baseline every graph gets, and the label itself stays fully within
+    // the (now-wider) viewBox rather than being clipped at its edge.
+    expect(minX).toBeLessThan(shortMinX)
     expect(branchLeft).toBeGreaterThanOrEqual(minX)
   })
 
-  it('keeps the viewBox starting at x=0 when no label is long enough to overflow', () => {
+  it('gives every graph a fixed pan margin around its content, even with no long labels', () => {
     const repo = repoWith({
       commits: {
         a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
@@ -465,8 +480,13 @@ describe('CommitGraph', () => {
     const { container } = render(<CommitGraph repoState={repo} />)
 
     const svg = container.querySelector('svg')!
-    const [minX] = svg.getAttribute('viewBox')!.split(' ').map(Number)
-    expect(minX).toBe(0)
+    const [minX, minY] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+    // Content itself starts at x=0, y=0 in this simple case — the pan
+    // margin should push the viewBox's visible window negative on both
+    // axes, giving room to zoom/pan without hitting the content edge
+    // immediately.
+    expect(minX).toBeLessThan(0)
+    expect(minY).toBeLessThan(0)
   })
 
   function repoWithOneCommit(): RepoState {

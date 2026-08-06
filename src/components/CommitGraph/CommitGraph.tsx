@@ -28,6 +28,11 @@ const NODE_RADIUS = 6
 const LANE_WIDTH = 24
 const ROW_HEIGHT = 44
 const MARGIN = 28
+// Extra padding around the whole graph, beyond MARGIN — see its usage
+// (contentMinX/contentWidth/contentHeight -> minX/width/height) for why
+// content-fitting margins alone aren't enough once zoom/pan enters the
+// picture.
+const PAN_MARGIN = 60
 const LABEL_GAP = 12
 const LABEL_WIDTH_BUDGET = 180
 const LABEL_LINE_HEIGHT = 12
@@ -208,9 +213,9 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   // Widens the viewBox leftward (via a negative min-x) instead of clipping
   // a long branch/HEAD name's label — see leftOverflow's comment.
-  const minX = -leftOverflow(layout.labels)
-  const width =
-    LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN - minX
+  const contentMinX = -leftOverflow(layout.labels)
+  const contentWidth =
+    LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN - contentMinX
 
   const labelsByCommit = new Map<string, GraphLabel[]>()
   for (const label of layout.labels) {
@@ -232,7 +237,17 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const topOffset =
     MARGIN + Math.max(0, topLabelCount - 1) * LABEL_LINE_HEIGHT
 
-  const height = topOffset + MARGIN + (layout.rowCount - 1) * ROW_HEIGHT
+  const contentHeight = topOffset + MARGIN + (layout.rowCount - 1) * ROW_HEIGHT
+
+  // Extra breathing room on every side, beyond what's strictly needed to
+  // avoid clipping at rest — without this, zooming in on content sitting
+  // right at the content bounds (e.g. a long branch name near the left
+  // edge) leaves no room to pan further in that direction, permanently
+  // cutting part of it off however far you zoom or pan.
+  const minX = contentMinX - PAN_MARGIN
+  const width = contentWidth + PAN_MARGIN * 2
+  const minY = -PAN_MARGIN
+  const height = contentHeight + PAN_MARGIN * 2
 
   const clampedView = {
     scale: view.scale,
@@ -463,7 +478,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
       className="commit-graph"
       role="img"
       aria-label="Commit graph"
-      viewBox={`${minX} 0 ${width} ${height}`}
+      viewBox={`${minX} ${minY} ${width} ${height}`}
       preserveAspectRatio="xMinYMax meet"
       style={{ aspectRatio: `${width} / ${height}` }}
     >
