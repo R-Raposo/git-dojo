@@ -222,6 +222,13 @@ function parseRevert(args: string[]): ParseResult {
   return { ok: false, error: 'Usage: git revert <target>' }
 }
 
+function parseCherryPick(args: string[]): ParseResult {
+  if (args.length === 1 && !args[0].startsWith('-')) {
+    return { ok: true, command: { type: 'cherry-pick', target: args[0] } }
+  }
+  return { ok: false, error: 'Usage: git cherry-pick <target>' }
+}
+
 function parseNoArgCommand(
   subcommand: 'status' | 'log' | 'diff',
   args: string[],
@@ -297,5 +304,7 @@ export function parseCommand(
       return parseReset(args)
     case 'revert':
       return parseRevert(args)
+    case 'cherry-pick':
+      return parseCherryPick(args)
   }
 }

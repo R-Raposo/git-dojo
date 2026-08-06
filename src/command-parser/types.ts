@@ -23,6 +23,7 @@ export type ParsedCommand =
   | { type: 'tag'; tagName?: string }
   | { type: 'reset'; target: string; mode: 'soft' | 'mixed' | 'hard' }
   | { type: 'revert'; target: string }
+  | { type: 'cherry-pick'; target: string }
 
 export type ParseResult =
   | { ok: true; command: ParsedCommand }
@@ -48,6 +49,7 @@ export const SUPPORTED_COMMAND_NAMES = [
   'tag',
   'reset',
   'revert',
+  'cherry-pick',
 ] as const
 
 export type SupportedCommandName = (typeof SUPPORTED_COMMAND_NAMES)[number]

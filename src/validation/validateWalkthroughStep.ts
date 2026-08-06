@@ -60,6 +60,8 @@ function parsedCommandsEqual(a: ParsedCommand, b: ParsedCommand): boolean {
     }
     case 'revert':
       return a.target === (b as typeof a).target
+    case 'cherry-pick':
+      return a.target === (b as typeof a).target
   }
 }
 

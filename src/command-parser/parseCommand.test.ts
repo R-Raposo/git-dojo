@@ -450,3 +450,27 @@ describe('parseCommand: git revert', () => {
     expect(result).toEqual({ ok: false, error: 'Usage: git revert <target>' })
   })
 })
+
+describe('git cherry-pick', () => {
+  it('parses a target', () => {
+    expect(parseCommand('git cherry-pick abc123')).toEqual({
+      ok: true,
+      command: { type: 'cherry-pick', target: 'abc123' },
+    })
+  })
+
+  it('rejects missing target', () => {
+    const result = parseCommand('git cherry-pick')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects a flag-looking target', () => {
+    const result = parseCommand('git cherry-pick --continue')
+    expect(result.ok).toBe(false)
+  })
+
+  it('rejects extra arguments', () => {
+    const result = parseCommand('git cherry-pick abc123 def456')
+    expect(result.ok).toBe(false)
+  })
+})

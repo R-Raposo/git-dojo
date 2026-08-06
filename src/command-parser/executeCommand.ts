@@ -4,6 +4,7 @@ import {
   branch,
   checkout,
   checkoutSide,
+  cherryPick,
   clone,
   commit,
   deleteBranch,
@@ -546,6 +547,56 @@ export function executeCommand(repoState: RepoState, command: ParsedCommand): Ex
           output: [
             `CONFLICT: revert of ${shortId(targetId)} conflicts with changes to ${next.mergeConflict.conflictedPaths.join(', ')}`,
             'Fix the files, git add them, then git commit to conclude the revert.',
+          ],
+        }
+      }
+      const newTipId =
+        next.head.type === 'detached' ? next.head.commitId : next.branches[next.head.branchName]
+      return {
+        repoState: next,
+        output: [
+          `[${resolveBranchLabel(next)} ${shortId(newTipId)}] ${next.commits[newTipId].message}`,
+        ],
+      }
+    }
+    case 'cherry-pick': {
+      if (repoState.mergeConflict !== undefined) {
+        return {
+          repoState,
+          output: ['error: finish the merge first (git commit or git merge --abort)'],
+        }
+      }
+      if (!isWorkingTreeClean(repoState)) {
+        return {
+          repoState,
+          output: ['error: cannot cherry-pick — commit or restore your changes first'],
+        }
+      }
+      const targetId = resolveRelativeRef(repoState, command.target)
+      if (targetId === undefined) {
+        return { repoState, output: [`error: unknown revision '${command.target}'`] }
+      }
+      const targetCommit = repoState.commits[targetId]
+      if (targetCommit.parents.length > 1) {
+        return { repoState, output: ['error: cherry-picking a merge commit is not supported'] }
+      }
+      const headId =
+        repoState.head.type === 'detached'
+          ? repoState.head.commitId
+          : repoState.branches[repoState.head.branchName]
+      if (headId !== undefined && isAncestor(repoState.commits, targetId, headId)) {
+        return {
+          repoState,
+          output: [`error: nothing to cherry-pick — ${command.target} is already part of this branch`],
+        }
+      }
+      const next = cherryPick(repoState, command.target)
+      if (next.mergeConflict !== undefined) {
+        return {
+          repoState: next,
+          output: [
+            `CONFLICT: cherry-pick of ${shortId(targetId)} conflicts with changes to ${next.mergeConflict.conflictedPaths.join(', ')}`,
+            'Fix the files, git add them, then git commit to conclude the cherry-pick (or git merge --abort).',
           ],
         }
       }

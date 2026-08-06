@@ -883,3 +883,103 @@ describe('executeCommand: revert', () => {
     expect(result.repoState).toBe(repo)
   })
 })
+
+describe('cherry-pick', () => {
+  // main: c1 -> c2. weekend-menu diverges from c1: c1 -> w1 (adds 'brunch.txt').
+  function divergedRepo(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'base\n' } },
+        c2: {
+          id: 'c2',
+          parents: ['c1'],
+          message: 'second on main',
+          timestamp: 2,
+          tree: { 'a.txt': 'base\n', 'b.txt': 'new on main\n' },
+        },
+        w1: {
+          id: 'w1',
+          parents: ['c1'],
+          message: 'Add brunch special',
+          timestamp: 2,
+          tree: { 'a.txt': 'base\n', 'brunch.txt': 'brunch\n' },
+        },
+      },
+      branches: { main: 'c2', 'weekend-menu': 'w1' },
+      stagingArea: { 'a.txt': 'base\n', 'b.txt': 'new on main\n' },
+      workingDirectory: { 'a.txt': 'base\n', 'b.txt': 'new on main\n' },
+    }
+  }
+
+  // main: c1 -> c2 (edits a.txt to 'X'). side: c1 -> s1 (edits a.txt to 'Y', same line).
+  function conflictingRepo(): RepoState {
+    return {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'base\n' } },
+        c2: { id: 'c2', parents: ['c1'], message: 'set to X', timestamp: 2, tree: { 'a.txt': 'X\n' } },
+        s1: { id: 's1', parents: ['c1'], message: 'set to Y', timestamp: 2, tree: { 'a.txt': 'Y\n' } },
+      },
+      branches: { main: 'c2', side: 's1' },
+      stagingArea: { 'a.txt': 'X\n' },
+      workingDirectory: { 'a.txt': 'X\n' },
+    }
+  }
+
+  it('reports the new commit on a clean pick', () => {
+    const result = executeCommand(divergedRepo(), { type: 'cherry-pick', target: 'w1' })
+    expect(result.output[0]).toMatch(/^\[main [0-9a-f-]+\] Add brunch special$/)
+    const newTipId = result.repoState.branches['main']
+    expect(result.repoState.commits[newTipId].message).toBe('Add brunch special')
+  })
+
+  it('reports a CONFLICT line and resolution guidance on a colliding pick', () => {
+    const result = executeCommand(conflictingRepo(), { type: 'cherry-pick', target: 's1' })
+    expect(result.output[0]).toMatch(
+      /^CONFLICT: cherry-pick of [0-9a-z-]+ conflicts with changes to a\.txt$/,
+    )
+    expect(result.output[1]).toBe(
+      'Fix the files, git add them, then git commit to conclude the cherry-pick (or git merge --abort).',
+    )
+    expect(result.repoState.mergeConflict).toBeDefined()
+  })
+
+  it('reports an error for an unresolvable target', () => {
+    const repo = divergedRepo()
+    const result = executeCommand(repo, { type: 'cherry-pick', target: 'nope' })
+    expect(result.output).toEqual([`error: unknown revision 'nope'`])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('reports an error when the target is already an ancestor of HEAD', () => {
+    const repo = divergedRepo()
+    const result = executeCommand(repo, { type: 'cherry-pick', target: 'c1' })
+    expect(result.output).toEqual([
+      `error: nothing to cherry-pick — c1 is already part of this branch`,
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+
+  it('reports an error on a dirty working tree', () => {
+    const dirty: RepoState = {
+      ...divergedRepo(),
+      workingDirectory: { 'a.txt': 'base\n', 'b.txt': 'new on main\n', 'edited.txt': 'x' },
+    }
+    const result = executeCommand(dirty, { type: 'cherry-pick', target: 'w1' })
+    expect(result.output).toEqual(['error: cannot cherry-pick — commit or restore your changes first'])
+    expect(result.repoState).toBe(dirty)
+  })
+
+  it('reports an error when a conflict is already in progress', () => {
+    const repo: RepoState = {
+      ...divergedRepo(),
+      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+    }
+    const result = executeCommand(repo, { type: 'cherry-pick', target: 'w1' })
+    expect(result.output).toEqual([
+      'error: finish the merge first (git commit or git merge --abort)',
+    ])
+    expect(result.repoState).toBe(repo)
+  })
+})
