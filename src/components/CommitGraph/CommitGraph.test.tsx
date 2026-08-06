@@ -513,6 +513,17 @@ describe('CommitGraph', () => {
     })
   }
 
+  function repoWithManyCommits(count: number): RepoState {
+    const commits: RepoState['commits'] = {}
+    let parents: string[] = []
+    for (let i = 0; i < count; i++) {
+      const id = `c${i}`
+      commits[id] = { id, parents, message: `commit ${i}`, timestamp: i, tree: {} }
+      parents = [id]
+    }
+    return repoWith({ commits, branches: { main: `c${count - 1}` } })
+  }
+
   it('renders no viewport wrapper or controls when interactive is omitted', () => {
     const { container } = render(<CommitGraph repoState={repoWithOneCommit()} />)
     expect(container.querySelector('.commit-graph-viewport')).toBeNull()
@@ -660,5 +671,76 @@ describe('CommitGraph', () => {
 
     fireEvent.pointerUp(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
     expect(viewport.className).not.toContain('commit-graph-viewport-dragging')
+  })
+
+  describe('auto-fit zoom', () => {
+    it('fits a large graph close to MIN_SCALE, same as a static graph today', () => {
+      const { container } = render(
+        <CommitGraph repoState={repoWithManyCommits(60)} interactive />,
+      )
+      const { scale } = readTransform(container)
+      expect(scale).toBeGreaterThanOrEqual(MIN_SCALE)
+      // "Close to" rather than exact — the fit ratio approaches but never
+      // reaches MIN_SCALE for finite content, since the padded viewport is
+      // always somewhat larger than the content it wraps. 60 commits in a
+      // single lane is comfortably past the point where that gap rounds
+      // down to well under half a zoom step (0.25).
+      expect(scale).toBeLessThan(1.1)
+    })
+
+    it('re-fits and resets pan when the graph shape changes', async () => {
+      const user = userEvent.setup()
+      const { container, rerender } = render(
+        <CommitGraph repoState={repoWithOneCommit()} interactive />,
+      )
+      const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
+      await user.click(zoomInButton)
+      const viewport = container.querySelector('.commit-graph-viewport')!
+      fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
+      fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+      const beforeReshape = readTransform(container)
+      expect(beforeReshape.tx !== 0 || beforeReshape.ty !== 0).toBe(true)
+
+      const twoCommitRepo = repoWith({
+        commits: {
+          a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+          b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+        },
+        branches: { main: 'b' },
+      })
+      rerender(<CommitGraph repoState={twoCommitRepo} interactive />)
+
+      const afterReshape = readTransform(container)
+      expect(afterReshape.tx).toBe(0)
+      expect(afterReshape.ty).toBe(0)
+
+      const { container: freshContainer } = render(
+        <CommitGraph repoState={twoCommitRepo} interactive />,
+      )
+      const freshFit = readTransform(freshContainer)
+      expect(afterReshape.scale).toBe(freshFit.scale)
+    })
+
+    it('does not reset pan/zoom for a repoState change that does not affect graph shape', async () => {
+      const user = userEvent.setup()
+      const repo = repoWithOneCommit()
+      const { container, rerender } = render(<CommitGraph repoState={repo} interactive />)
+      const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
+      await user.click(zoomInButton)
+      const viewport = container.querySelector('.commit-graph-viewport')!
+      fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
+      fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+      const beforeEdit = readTransform(container)
+      expect(beforeEdit.tx !== 0 || beforeEdit.ty !== 0).toBe(true)
+
+      const editedRepo: RepoState = {
+        ...repo,
+        workingDirectory: { ...repo.workingDirectory, 'notes.txt': 'edited' },
+      }
+      rerender(<CommitGraph repoState={editedRepo} interactive />)
+
+      const afterEdit = readTransform(container)
+      expect(afterEdit).toEqual(beforeEdit)
+    })
   })
 })
