@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { computeGraphLayout } from './computeGraphLayout'
 import type { GraphLabel } from './computeGraphLayout'
 import type { RepoState } from '../../git-engine'
-import { MAX_SCALE, MIN_SCALE, clampPan, zoomIn, zoomOut } from './zoomPan'
+import { MAX_SCALE, MIN_SCALE, clampPan, fitScale, zoomIn, zoomOut } from './zoomPan'
 import './CommitGraph.css'
 
 interface CommitGraphProps {
@@ -193,23 +193,13 @@ interface ViewState {
   ty: number
 }
 
+// Only used for the very first paint, before the auto-fit useEffect below
+// runs and replaces it with the real fitScale(...) result — see the
+// auto-fit-zoom design doc.
 const DEFAULT_VIEW: ViewState = { scale: MIN_SCALE, tx: 0, ty: 0 }
 
 function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const layout = computeGraphLayout(repoState)
-  const [view, setView] = useState<ViewState>(DEFAULT_VIEW)
-  const [dragPointerId, setDragPointerId] = useState<number | null>(null)
-  const dragOriginRef = useRef<{
-    startX: number
-    startY: number
-    startTx: number
-    startTy: number
-  } | null>(null)
-  const svgRef = useRef<SVGSVGElement>(null)
-
-  if (layout.nodes.length === 0) {
-    return <p className="commit-graph-empty">No commits yet.</p>
-  }
 
   // Widens the viewBox leftward (via a negative min-x) instead of clipping
   // a long branch/HEAD name's label — see leftOverflow's comment.
@@ -249,6 +239,37 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const minY = -PAN_MARGIN
   const height = contentHeight + PAN_MARGIN * 2
 
+  // Changes exactly when the rendered graph's node count, lane count, or
+  // row count changes (new commit, new branch/lane, a merge changing row
+  // layout) — and stays stable across unrelated repoState mutations
+  // (editing a working-directory file, staging changes) that don't touch
+  // computeGraphLayout's output shape. See the auto-fit-zoom design doc.
+  const graphShapeKey = `${layout.nodes.length}-${layout.laneCount}-${layout.rowCount}`
+
+  const [view, setView] = useState<ViewState>(DEFAULT_VIEW)
+  const [dragPointerId, setDragPointerId] = useState<number | null>(null)
+  const dragOriginRef = useRef<{
+    startX: number
+    startY: number
+    startTx: number
+    startTy: number
+  } | null>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+
+  useEffect(() => {
+    if (layout.nodes.length === 0) {
+      return
+    }
+    setView({ scale: fitScale(contentWidth, contentHeight, width, height), tx: 0, ty: 0 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately
+    // scoped to graph shape, not every repoState/geometry field — see
+    // docs/superpowers/specs/2026-08-06-commit-graph-auto-fit-zoom-design.md
+  }, [graphShapeKey])
+
+  if (layout.nodes.length === 0) {
+    return <p className="commit-graph-empty">No commits yet.</p>
+  }
+
   const clampedView = {
     scale: view.scale,
     ...clampPan(view.tx, view.ty, view.scale, width, height),
@@ -273,7 +294,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   }
 
   function handleReset() {
-    setView(DEFAULT_VIEW)
+    setView({ scale: fitScale(contentWidth, contentHeight, width, height), tx: 0, ty: 0 })
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
