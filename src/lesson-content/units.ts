@@ -15,6 +15,7 @@ import { gitPullLesson } from './lessons/gitPullLesson'
 import { gitFetchLesson } from './lessons/gitFetchLesson'
 import { gitResetLesson } from './lessons/gitResetLesson'
 import { gitRevertLesson } from './lessons/gitRevertLesson'
+import { gitCherryPickLesson } from './lessons/gitCherryPickLesson'
 import type { ConceptLesson } from './types'
 
 export interface Unit {
@@ -63,7 +64,7 @@ export const UNITS: Unit[] = [
     id: 'unit-4',
     title: 'Rewriting History',
     tagline: 'Undo, redo, and reshape commits after the fact.',
-    lessons: [gitResetLesson, gitRevertLesson],
+    lessons: [gitResetLesson, gitRevertLesson, gitCherryPickLesson],
   },
 ]
 
