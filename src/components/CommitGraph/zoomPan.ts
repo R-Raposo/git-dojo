@@ -27,3 +27,20 @@ export function clampPan(
     ty: Math.min(0, Math.max(minTy, ty)),
   }
 }
+
+// Scale that fits `contentWidth`x`contentHeight` inside `width`x`height`
+// without overflowing either axis, clamped to the same manual-zoom range
+// as zoomIn/zoomOut. `width`/`height` are expected to already include
+// CommitGraph's fixed padding, so this ratio is always >= 1 for realistic
+// inputs — the MIN_SCALE floor exists for callers that pass in a viewport
+// smaller than the content (not exercised by CommitGraph's own geometry
+// today, but a real, testable guarantee of this function's contract).
+export function fitScale(
+  contentWidth: number,
+  contentHeight: number,
+  width: number,
+  height: number,
+): number {
+  const raw = Math.min(width / contentWidth, height / contentHeight)
+  return Math.min(MAX_SCALE, Math.max(MIN_SCALE, raw))
+}

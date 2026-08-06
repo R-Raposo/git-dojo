@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_SCALE, MIN_SCALE, clampPan, zoomIn, zoomOut } from './zoomPan'
+import { MAX_SCALE, MIN_SCALE, clampPan, fitScale, zoomIn, zoomOut } from './zoomPan'
 
 describe('zoomIn', () => {
   it('steps scale up by 0.25', () => {
@@ -45,5 +45,26 @@ describe('clampPan', () => {
       tx: -800,
       ty: -600,
     })
+  })
+})
+
+describe('fitScale', () => {
+  it('returns the smaller of the two axis ratios when within the manual zoom range', () => {
+    // width ratio: 300/200 = 1.5, height ratio: 140/100 = 1.4 — height is tighter.
+    expect(fitScale(200, 100, 300, 140)).toBeCloseTo(1.4)
+  })
+
+  it('clamps to MAX_SCALE for content much smaller than the viewport', () => {
+    expect(fitScale(10, 10, 300, 300)).toBe(MAX_SCALE)
+  })
+
+  it('clamps to MIN_SCALE for content larger than the viewport', () => {
+    expect(fitScale(1000, 1000, 300, 300)).toBe(MIN_SCALE)
+  })
+
+  it('uses the smaller of the two axis ratios so neither axis overflows', () => {
+    // width ratio is generous (3x) but height ratio is exactly 1x — the
+    // tighter axis must win so content fits on both axes.
+    expect(fitScale(100, 300, 300, 300)).toBe(1)
   })
 })
