@@ -37,6 +37,32 @@ const LABEL_LINE_HEIGHT = 12
 // node MARGIN would clip labels off the left edge of the viewBox (x < 0).
 const LABEL_MARGIN = 100
 
+const PILL_PAD_X = 8
+const PILL_PAD_Y = 4
+// Rendered text width can't be measured here (computeGraphLayout is a pure
+// function with no DOM access, and CommitGraph doesn't measure rendered
+// text elsewhere either) — .commit-graph-message is monospace, so estimate
+// width from character count. This slightly over/under-estimates real
+// glyph width depending on the browser's font metrics, but always errs
+// toward fully covering the text rather than clipping it.
+const CHAR_WIDTH_ESTIMATE = 6.5
+
+function pillX(x: number): number {
+  return x - NODE_RADIUS - PILL_PAD_X
+}
+
+function pillY(y: number): number {
+  return y - NODE_RADIUS - PILL_PAD_Y
+}
+
+function pillWidth(message: string): number {
+  return NODE_RADIUS * 2 + PILL_PAD_X * 2 + LABEL_GAP + message.length * CHAR_WIDTH_ESTIMATE
+}
+
+function pillHeight(): number {
+  return NODE_RADIUS * 2 + PILL_PAD_Y * 2
+}
+
 function nodeX(lane: number): number {
   return LABEL_MARGIN + lane * LANE_WIDTH
 }
@@ -192,6 +218,16 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
         const labels = labelsByCommit.get(node.commitId) ?? []
         return (
           <g key={node.commitId}>
+            <rect
+              className="commit-graph-node-pill"
+              x={pillX(x)}
+              y={pillY(y)}
+              width={pillWidth(node.message)}
+              height={pillHeight()}
+              rx={pillHeight() / 2}
+              fill={laneColor(node.lane)}
+              fillOpacity={0.35}
+            />
             <circle
               cx={x}
               cy={y}

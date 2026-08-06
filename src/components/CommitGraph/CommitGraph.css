@@ -17,7 +17,7 @@
 }
 
 .commit-graph-message {
-  fill: var(--color-text-on-dark);
+  fill: var(--color-text-on-dark-strong);
   font-family: var(--font-code);
   font-size: 0.7rem;
 }

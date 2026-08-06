@@ -176,6 +176,106 @@ describe('CommitGraph', () => {
     expect(regularCircles).toHaveLength(3)
   })
 
+  it('renders a pill background behind each node, tinted with its lane color', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const pill = container.querySelector('.commit-graph-node-pill')
+    const circle = container.querySelector('circle.commit-graph-node')
+    expect(pill).not.toBeNull()
+    expect(pill!.getAttribute('fill')).toBe(circle!.getAttribute('fill'))
+    expect(pill!.getAttribute('fill-opacity')).toBe('0.35')
+  })
+
+  it('renders the pill as a true capsule (rx = half its height)', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const pill = container.querySelector('.commit-graph-node-pill')!
+    const height = Number(pill.getAttribute('height'))
+    const rx = Number(pill.getAttribute('rx'))
+    expect(rx).toBeCloseTo(height / 2)
+  })
+
+  it('sizes the pill wider for a longer commit message', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'short', timestamp: 1, tree: {} },
+        b: {
+          id: 'b',
+          parents: ['a'],
+          message: 'a much, much longer commit message than the other one',
+          timestamp: 2,
+          tree: {},
+        },
+      },
+      branches: { main: 'b' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const pills = Array.from(container.querySelectorAll('.commit-graph-node-pill'))
+    expect(pills).toHaveLength(2)
+    const widths = pills.map((pill) => Number(pill.getAttribute('width')))
+    expect(Math.max(...widths)).toBeGreaterThan(Math.min(...widths))
+  })
+
+  it('renders the pill before the node circle in DOM order, so it paints behind it', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const group = container.querySelector('g')!
+    const children = Array.from(group.children)
+    const pillIndex = children.findIndex((el) =>
+      el.classList.contains('commit-graph-node-pill'),
+    )
+    const circleIndex = children.findIndex((el) => el.tagName === 'circle')
+    expect(pillIndex).toBeGreaterThanOrEqual(0)
+    expect(pillIndex).toBeLessThan(circleIndex)
+  })
+
+  it('does not change merge-commit node styling', () => {
+    const repo = repoWith({
+      commits: {
+        root: { id: 'root', parents: [], message: 'root', timestamp: 0, tree: {} },
+        a: { id: 'a', parents: ['root'], message: 'a', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['root'], message: 'b', timestamp: 1, tree: {} },
+        merge: {
+          id: 'merge',
+          parents: ['a', 'b'],
+          message: 'merge a into main',
+          timestamp: 2,
+          tree: {},
+        },
+      },
+      branches: { main: 'merge' },
+      head: { type: 'branch', branchName: 'main' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    expect(container.querySelector('circle.commit-graph-node-merge')).not.toBeNull()
+    expect(container.querySelectorAll('.commit-graph-node-pill')).toHaveLength(4)
+  })
+
   function repoWithOneCommit(): RepoState {
     return repoWith({
       commits: {
