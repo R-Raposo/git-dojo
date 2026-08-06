@@ -128,7 +128,7 @@ export const gitCherryPickLesson: ConceptLesson = {
     },
     {
       narration:
-        "That's the brunch special commit, and the unfinished one after it. Only the brunch special is ready.",
+        "That's the brunch special commit — id `w1` — and the unfinished one after it, `w2`. Only `w1` is ready; note that id, you'll need it in a moment.",
       command: 'git log',
       accepted: [{ type: 'log' }],
     },
@@ -139,7 +139,7 @@ export const gitCherryPickLesson: ConceptLesson = {
     },
     {
       narration:
-        'Copy just the brunch special commit onto main, leaving the unfinished soup work behind on weekend-menu.',
+        'Copy just the brunch special commit onto main, by its id (`w1`, from the log you just ran) — leaving the unfinished soup work behind on weekend-menu.',
       command: 'git cherry-pick w1',
       accepted: [{ type: 'cherry-pick', target: 'w1' }],
     },
