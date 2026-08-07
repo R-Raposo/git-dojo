@@ -6,6 +6,7 @@ import { gitignoreLesson } from './lessons/gitignoreLesson'
 import { gitLogLesson } from './lessons/gitLogLesson'
 import { gitDiffLesson } from './lessons/gitDiffLesson'
 import { gitCommitAmendLesson } from './lessons/gitCommitAmendLesson'
+import { gitTagLesson } from './lessons/gitTagLesson'
 import { gitBranchLesson } from './lessons/gitBranchLesson'
 import { gitCheckoutLesson } from './lessons/gitCheckoutLesson'
 import { gitDetachedHeadLesson } from './lessons/gitDetachedHeadLesson'
@@ -47,7 +48,7 @@ export const UNITS: Unit[] = [
     id: 'unit-1b',
     title: 'Working with History',
     tagline: 'Read the record of your save points and fix the ones you got wrong.',
-    lessons: [gitLogLesson, gitDiffLesson, gitCommitAmendLesson],
+    lessons: [gitLogLesson, gitDiffLesson, gitCommitAmendLesson, gitTagLesson],
   },
   {
     id: 'unit-2',
