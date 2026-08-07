@@ -8,6 +8,7 @@ import { gitDiffLesson } from './lessons/gitDiffLesson'
 import { gitCommitAmendLesson } from './lessons/gitCommitAmendLesson'
 import { gitBranchLesson } from './lessons/gitBranchLesson'
 import { gitCheckoutLesson } from './lessons/gitCheckoutLesson'
+import { gitDetachedHeadLesson } from './lessons/gitDetachedHeadLesson'
 import { gitMergeLesson } from './lessons/gitMergeLesson'
 import { gitRemoteLesson } from './lessons/gitRemoteLesson'
 import { gitCloneLesson } from './lessons/gitCloneLesson'
@@ -51,7 +52,7 @@ export const UNITS: Unit[] = [
     title: 'Branching Out',
     tagline:
       'Work on parallel lines of history and weave them back together.',
-    lessons: [gitBranchLesson, gitCheckoutLesson, gitMergeLesson],
+    lessons: [gitBranchLesson, gitCheckoutLesson, gitDetachedHeadLesson, gitMergeLesson],
   },
   {
     id: 'unit-3',
