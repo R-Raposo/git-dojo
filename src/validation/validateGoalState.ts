@@ -45,6 +45,16 @@ export const validateGoalState: ValidateGoalState = (repoState, target) => {
     }
   }
 
+  if (target.deletedRemoteBranches !== undefined) {
+    for (const key of target.deletedRemoteBranches) {
+      const slashIndex = key.indexOf('/')
+      if (slashIndex === -1) return false
+      const remote = repoState.remotes[key.slice(0, slashIndex)]
+      if (remote === undefined) continue
+      if (key.slice(slashIndex + 1) in remote.branches) return false
+    }
+  }
+
   if (target.remotes !== undefined) {
     for (const name of target.remotes) {
       if (repoState.remotes[name] === undefined) return false
