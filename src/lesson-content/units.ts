@@ -11,6 +11,7 @@ import { gitMergeLesson } from './lessons/gitMergeLesson'
 import { gitRemoteLesson } from './lessons/gitRemoteLesson'
 import { gitCloneLesson } from './lessons/gitCloneLesson'
 import { gitPushLesson } from './lessons/gitPushLesson'
+import { gitPushDeleteLesson } from './lessons/gitPushDeleteLesson'
 import { gitPullLesson } from './lessons/gitPullLesson'
 import { gitFetchLesson } from './lessons/gitFetchLesson'
 import type { ConceptLesson } from './types'
@@ -53,6 +54,7 @@ export const UNITS: Unit[] = [
       gitRemoteLesson,
       gitCloneLesson,
       gitPushLesson,
+      gitPushDeleteLesson,
       gitPullLesson,
       gitFetchLesson,
     ],
