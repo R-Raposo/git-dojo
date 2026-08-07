@@ -72,11 +72,13 @@ function fitScale(contentWidth: number, contentHeight: number, width: number, he
 ```
 
 `Math.min` of the two axis ratios (not `Math.max`) so the computed scale
-never makes either axis overflow the padded box — both width and height
-fit within the visible area at the resulting scale.
+never makes either axis overflow the box described by `width`/`height` —
+both width and height fit within the visible area at the resulting scale,
+*provided* `width`/`height` are the actual visible-window size, not the
+fully doubled padded viewBox.
 
-**Note on what `CommitGraph.tsx` actually passes as `width`/`height` here**:
-not the full padded viewBox size (`contentWidth + PAN_MARGIN * 2` /
+**What `CommitGraph.tsx` actually passes as `width`/`height` here**: not
+the full padded viewBox size (`contentWidth + PAN_MARGIN * 2` /
 `contentHeight + PAN_MARGIN * 2`, which is what the plain-English "`width`/
 `height`" naming above might suggest) — it passes
 `contentWidth + PAN_MARGIN` / `contentHeight + PAN_MARGIN`, a single

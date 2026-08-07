@@ -3,7 +3,14 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { computeGraphLayout } from './computeGraphLayout'
 import type { GraphLabel } from './computeGraphLayout'
 import type { RepoState } from '../../git-engine'
-import { MAX_SCALE, MIN_SCALE, clampPan, fitScale, zoomIn, zoomOut } from './zoomPan'
+import {
+  MAX_SCALE,
+  MIN_SCALE,
+  clampPan,
+  fitScale,
+  zoomIn,
+  zoomOut,
+} from './zoomPan'
 import './CommitGraph.css'
 
 interface CommitGraphProps {
@@ -61,7 +68,12 @@ function pillY(y: number): number {
 }
 
 function pillWidth(message: string): number {
-  return NODE_RADIUS * 2 + PILL_PAD_X * 2 + LABEL_GAP + message.length * CHAR_WIDTH_ESTIMATE
+  return (
+    NODE_RADIUS * 2 +
+    PILL_PAD_X * 2 +
+    LABEL_GAP +
+    message.length * CHAR_WIDTH_ESTIMATE
+  )
 }
 
 function pillHeight(): number {
@@ -205,7 +217,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   // a long branch/HEAD name's label — see leftOverflow's comment.
   const contentMinX = -leftOverflow(layout.labels)
   const contentWidth =
-    LABEL_MARGIN + layout.laneCount * LANE_WIDTH + LABEL_WIDTH_BUDGET + MARGIN - contentMinX
+    LABEL_MARGIN +
+    layout.laneCount * LANE_WIDTH +
+    LABEL_WIDTH_BUDGET +
+    MARGIN -
+    contentMinX
 
   const labelsByCommit = new Map<string, GraphLabel[]>()
   for (const label of layout.labels) {
@@ -224,8 +240,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const topLabelCount = topNode
     ? (labelsByCommit.get(topNode.commitId)?.length ?? 0)
     : 0
-  const topOffset =
-    MARGIN + Math.max(0, topLabelCount - 1) * LABEL_LINE_HEIGHT
+  const topOffset = MARGIN + Math.max(0, topLabelCount - 1) * LABEL_LINE_HEIGHT
 
   const contentHeight = topOffset + MARGIN + (layout.rowCount - 1) * ROW_HEIGHT
 
@@ -266,7 +281,12 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
       return
     }
     setView({
-      scale: fitScale(contentWidth, contentHeight, contentWidth + PAN_MARGIN, contentHeight + PAN_MARGIN),
+      scale: fitScale(
+        contentWidth,
+        contentHeight,
+        contentWidth + PAN_MARGIN,
+        contentHeight + PAN_MARGIN,
+      ),
       tx: 0,
       ty: 0,
     })
@@ -304,7 +324,12 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   function handleReset() {
     setView({
-      scale: fitScale(contentWidth, contentHeight, contentWidth + PAN_MARGIN, contentHeight + PAN_MARGIN),
+      scale: fitScale(
+        contentWidth,
+        contentHeight,
+        contentWidth + PAN_MARGIN,
+        contentHeight + PAN_MARGIN,
+      ),
       tx: 0,
       ty: 0,
     })
@@ -333,7 +358,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const origin = dragOriginRef.current
-    if (dragPointerId === null || event.pointerId !== dragPointerId || !origin) {
+    if (
+      dragPointerId === null ||
+      event.pointerId !== dragPointerId ||
+      !origin
+    ) {
       return
     }
     const ctm = svgRef.current?.getScreenCTM?.()
