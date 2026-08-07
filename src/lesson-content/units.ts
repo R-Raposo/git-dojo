@@ -5,6 +5,7 @@ import { gitStatusLesson } from './lessons/gitStatusLesson'
 import { gitignoreLesson } from './lessons/gitignoreLesson'
 import { gitLogLesson } from './lessons/gitLogLesson'
 import { gitDiffLesson } from './lessons/gitDiffLesson'
+import { gitCommitAmendLesson } from './lessons/gitCommitAmendLesson'
 import { gitBranchLesson } from './lessons/gitBranchLesson'
 import { gitCheckoutLesson } from './lessons/gitCheckoutLesson'
 import { gitMergeLesson } from './lessons/gitMergeLesson'
@@ -24,7 +25,7 @@ export interface Unit {
 
 export const UNITS: Unit[] = [
   {
-    id: 'unit-1',
+    id: 'unit-1a',
     title: 'Saving Your Work',
     tagline:
       'Turn a folder into a repository and record your first save points.',
@@ -34,9 +35,13 @@ export const UNITS: Unit[] = [
       gitCommitLesson,
       gitStatusLesson,
       gitignoreLesson,
-      gitLogLesson,
-      gitDiffLesson,
     ],
+  },
+  {
+    id: 'unit-1b',
+    title: 'Working with History',
+    tagline: 'Read the record of your save points and fix the ones you got wrong.',
+    lessons: [gitLogLesson, gitDiffLesson, gitCommitAmendLesson],
   },
   {
     id: 'unit-2',

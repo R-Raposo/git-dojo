@@ -59,7 +59,7 @@ const CHALLENGE_CLEAN_TREE = {
 
 export const gitStatusLesson: ConceptLesson = {
   id: 'git-status',
-  unitId: 'unit-1',
+  unitId: 'unit-1a',
   title: 'git status',
   commandName: 'status',
   explainer: {

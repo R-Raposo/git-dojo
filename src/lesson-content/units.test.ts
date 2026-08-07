@@ -18,14 +18,16 @@ function makeLesson(id: string, unitId: string): ConceptLesson {
 }
 
 describe('UNITS', () => {
-  it('lists the three MVP units in design-spec order', () => {
+  it('lists the four units in design-spec order', () => {
     expect(UNITS.map((unit) => unit.id)).toEqual([
-      'unit-1',
+      'unit-1a',
+      'unit-1b',
       'unit-2',
       'unit-3',
     ])
     expect(UNITS.map((unit) => unit.title)).toEqual([
       'Saving Your Work',
+      'Working with History',
       'Branching Out',
       'Working With Others',
     ])
@@ -37,7 +39,7 @@ describe('UNITS', () => {
     }
   })
 
-  it("lists gitInitLesson as unit-1's first lesson", () => {
+  it("lists gitInitLesson as unit-1a's first lesson", () => {
     expect(UNITS[0].lessons[0]?.id).toBe('git-init')
   })
 })

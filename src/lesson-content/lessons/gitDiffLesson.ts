@@ -24,7 +24,7 @@ const walkthroughStartingState: RepoState = {
 
 export const gitDiffLesson: ConceptLesson = {
   id: 'git-diff',
-  unitId: 'unit-1',
+  unitId: 'unit-1b',
   title: 'git diff',
   commandName: 'diff',
   explainer: {
