@@ -784,6 +784,61 @@ describe('CommitGraph', () => {
     )
   })
 
+  it('keeps the viewBox top-left anchored when zooming in on a graph with a long branch name', async () => {
+    // Regression test: a long branch/HEAD name widens the viewBox
+    // leftward (leftOverflow), making minX significantly more negative
+    // than the fixed -PAN_MARGIN every graph already has. The transform
+    // group's scale() was applied around the SVG's coordinate origin
+    // (0,0), not around the viewBox's own corner (minX, minY) — so
+    // zooming in pushed that far-negative-x content (the branch name)
+    // proportionally further left, off the still-fixed viewBox window,
+    // with no way to pan back to it (clampPan never allows tx > 0).
+    const user = userEvent.setup()
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: {
+        'a-very-long-branch-name-that-overflows-the-left-margin': 'a',
+      },
+      head: {
+        type: 'branch',
+        branchName: 'a-very-long-branch-name-that-overflows-the-left-margin',
+      },
+    })
+    const { container } = render(<CommitGraph repoState={repo} interactive />)
+
+    const svg = container.querySelector('svg')!
+    const [minX, minY] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+    // Sanity-check this fixture actually exercises the bug's precondition
+    // — a long enough label widens the viewBox well past the fixed
+    // PAN_MARGIN (60) alone.
+    expect(minX).toBeLessThan(-100)
+
+    const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
+    await user.click(zoomInButton)
+    await user.click(zoomInButton)
+
+    const { scale, tx, ty } = readTransform(container)
+    const inner = container.querySelector('.commit-graph-transform')!
+    const outer = inner.parentElement!
+    const [outerTx, outerTy] = outer
+      .getAttribute('transform')!
+      .match(/translate\(([-\d.]+),([-\d.]+)\)/)!
+      .slice(1)
+      .map(Number)
+
+    // The combined transform (outer static anchor, then inner pan/scale)
+    // applied to the viewBox's own top-left corner (minX, minY) must map
+    // back to (minX, minY) whenever the inner pan is still at rest — i.e.
+    // zooming in alone must never push that corner (and the long branch
+    // name pinned near it) out of the still-fixed viewBox window.
+    expect(tx).toBe(0)
+    expect(ty).toBe(0)
+    expect(outerTx + scale * minX + tx).toBeCloseTo(minX, 5)
+    expect(outerTy + scale * minY + ty).toBeCloseTo(minY, 5)
+  })
+
   it('toggles the dragging class between pointerdown and pointerup', async () => {
     const user = userEvent.setup()
     const { container } = render(

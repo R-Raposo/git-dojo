@@ -580,11 +580,29 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
       style={{ aspectRatio: `${width} / ${height}` }}
     >
       {interactive ? (
+        // `scale(...)` below scales around this <g>'s own coordinate origin
+        // (0,0), not around the viewBox's own corner (minX, minY) — which
+        // only coincide when minX/minY are both 0. They aren't: minY is
+        // always -PAN_MARGIN, and minX goes further negative than that
+        // whenever leftOverflow() widens the viewBox for a long branch/HEAD
+        // name. Left uncorrected, zooming in pushes that far-negative-x
+        // content proportionally further left (e.g. -308 at scale 1.6
+        // becomes -493), off the still-fixed viewBox window, and
+        // clampPan's tx <= 0 bound never lets panning compensate for it —
+        // found by dogfooding a long branch name. This static outer <g>
+        // re-anchors the scale to (minX, minY) instead: at rest (tx=ty=0,
+        // the inner group's own semantics, untouched), the point (minX,
+        // minY) always maps back to (minX, minY) regardless of scale, so
+        // the viewBox's own top-left is never pushed out of view.
         <g
-          className="commit-graph-transform"
-          transform={`translate(${clampedView.tx},${clampedView.ty}) scale(${clampedView.scale})`}
+          transform={`translate(${minX * (1 - clampedView.scale)},${minY * (1 - clampedView.scale)})`}
         >
-          {graphContent}
+          <g
+            className="commit-graph-transform"
+            transform={`translate(${clampedView.tx},${clampedView.ty}) scale(${clampedView.scale})`}
+          >
+            {graphContent}
+          </g>
         </g>
       ) : (
         graphContent
