@@ -116,6 +116,7 @@ The engine/content build-out and visual design pass are both done and the game i
 - **#40** — `UnitListPage` (renamed from `WorldListPage` by #43) shows only per-lesson ✓ marks, no aggregate "N of M complete" count per unit.
 - **#29** (`priority:low`) — Playwright e2e infra and initial coverage (`/playground`, plus `git-init`/`git-add`/`git-commit` lesson happy paths) exist; the remaining 11 lessons, error paths, and merge-conflict flows still need specs.
 - **#45** — no two-pane diff comparison modal exists yet for conflicted files during a merge; users only see inline `<<<<<<<`/`=======`/`>>>>>>>` markers in the working-tree file. Depends on the now-closed #44 for the shared `Modal` shell.
+- **#76** — no way to inspect a historical commit's contents from `CommitGraph` (clicking a node does nothing today). Design spec written and committed (`docs/superpowers/specs/2026-08-07-commit-detail-modal-design.md`, on branch `feature/commit-detail-modal`) but implementation not started — no `writing-plans` plan yet. Scoped to v1 as a file-list-only modal (added/modified/deleted badges, no file content), diffing merge commits against `parents[0]` only, on `interactive={true}` `CommitGraph` usages only.
 
 **#50, #52, #53, #55, #57 (amend/tag/detached-HEAD/branch-cleanup/remote-branch-delete lessons) have all landed** — see the two paragraphs above.
 
@@ -142,7 +143,7 @@ Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Re
 
 Work is tracked entirely in GitHub Issues/Projects, not in local TODO files:
 
-- **Milestones = Worlds**: `Foundation & Core Loop`, `World 1: Saving Your Work`, `World 2: Branching Out`, `World 3: Working With Others`.
+- **Milestones = Worlds**: `Foundation & Core Loop`, `World 1: Saving Your Work`, `World 2: Branching Out`, `World 3: Working With Others`, `World 4: Rewriting History`, `World 5: Recovery & Investigation` (plus a standalone `Working with History` milestone holding the two content-only stragglers #50/#52).
 - **Labels = layer**: `type:engine`, `type:ui`, `type:content`, `type:validation`, `type:infra`, `type:usability` (real usage-quality issues found by actually using shipped features, not new features or strict bugs — e.g. issue #30).
 - **Priority labels** (applied selectively, most issues have none): `priority:low` (deprioritized — not next in line) and `priority:high` (found via dogfooding a shipped feature — prioritize soon).
 - **Project board**: https://github.com/users/R-Raposo/projects/1 (Todo / In Progress / Done).
