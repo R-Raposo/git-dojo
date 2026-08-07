@@ -688,6 +688,42 @@ describe('CommitGraph', () => {
       expect(scale).toBeLessThan(1.1)
     })
 
+    it('the fit scale keeps content within the single-PAN_MARGIN visible window (no doubled-margin overflow)', () => {
+      // Regression guard for the "fitScale double-counts PAN_MARGIN" bug:
+      // the fit scale must be computed against a fit target of
+      // contentWidth/contentHeight + a single PAN_MARGIN, not the fully
+      // padded (content + 2*PAN_MARGIN) viewBox width/height — otherwise
+      // the content's far edge lands outside the visible viewBox at the
+      // default "fit" view.
+      //
+      // A one-commit repo with a short branch name has no left-overflow
+      // (contentMinX === 0), so the viewBox's minX is exactly -PAN_MARGIN
+      // and its width is exactly contentWidth + 2*PAN_MARGIN — letting
+      // PAN_MARGIN and contentWidth/contentHeight both be recovered
+      // arithmetically from the rendered viewBox alone, without needing to
+      // import CommitGraph's internal (unexported) constants.
+      const PAN_MARGIN = 60 // matches CommitGraph.tsx's own PAN_MARGIN constant
+      const { container } = render(
+        <CommitGraph repoState={repoWithOneCommit()} interactive />,
+      )
+      const { scale, tx, ty } = readTransform(container)
+      const { width, height } = readViewBoxSize(container)
+      expect(tx).toBe(0)
+      expect(ty).toBe(0)
+
+      const contentWidth = width - PAN_MARGIN * 2
+      const contentHeight = height - PAN_MARGIN * 2
+
+      // Content's own coordinate origin sits at (0, 0) in this no-overflow
+      // case, so translate(0,0) scale(scale) maps its right/bottom edge to
+      // exactly contentWidth*scale / contentHeight*scale. That must not
+      // exceed contentDim + PAN_MARGIN — the single margin of slack the
+      // visible window (minX = -PAN_MARGIN) actually provides beyond the
+      // content's own origin.
+      expect(scale * contentWidth).toBeLessThanOrEqual(contentWidth + PAN_MARGIN + 1e-9)
+      expect(scale * contentHeight).toBeLessThanOrEqual(contentHeight + PAN_MARGIN + 1e-9)
+    })
+
     it('re-fits and resets pan when the graph shape changes', async () => {
       const user = userEvent.setup()
       const { container, rerender } = render(
@@ -741,6 +777,63 @@ describe('CommitGraph', () => {
 
       const afterEdit = readTransform(container)
       expect(afterEdit).toEqual(beforeEdit)
+    })
+
+    it('re-fits when a ref label is added without any node/lane/row count change', () => {
+      // Regression guard for the "graphShapeKey misses ref-only layout
+      // changes" bug: a second branch pointing at the same already-laned
+      // tip adds a stacked ref label (growing topLabelCount -> topOffset ->
+      // contentHeight) without changing node count, lane count, or row
+      // count — the old counts-based graphShapeKey would not detect this,
+      // so no re-fit would fire and the view would stay at the
+      // single-branch fit scale even though the content's own geometry
+      // grew taller.
+      const repo = repoWith({
+        commits: {
+          a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+        },
+        branches: { main: 'a' },
+      })
+      // Same commit, same lane, same row — but a second branch ref now
+      // points at the same tip, adding a third stacked ref label (branch
+      // main, branch feature, HEAD) at that commit where there were only
+      // two before (branch main, HEAD). That grows topLabelCount ->
+      // topOffset -> contentHeight without moving node count, lane count,
+      // or row count at all — exactly the case the OLD
+      // `${nodes.length}-${laneCount}-${rowCount}` key could not
+      // distinguish (it produces an identical key for both repos below).
+      const relabeled = repoWith({
+        commits: repo.commits,
+        branches: { main: 'a', feature: 'a' },
+      })
+
+      const { container, rerender } = render(<CommitGraph repoState={repo} interactive />)
+      const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
+      fireEvent.click(zoomInButton)
+      const viewport = container.querySelector('.commit-graph-viewport')!
+      fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
+      fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+      const beforeRelabel = readTransform(container)
+      expect(beforeRelabel.tx !== 0 || beforeRelabel.ty !== 0).toBe(true)
+
+      rerender(<CommitGraph repoState={relabeled} interactive />)
+
+      // A re-fit fired (pan reset to origin) purely because of the added
+      // ref label — with the old counts-based key, this rerender would
+      // have been a no-op (same node/lane/row counts) and the manual
+      // pan/zoom from above would have survived untouched.
+      const afterRelabel = readTransform(container)
+      expect(afterRelabel.tx).toBe(0)
+      expect(afterRelabel.ty).toBe(0)
+
+      // Confirm the resulting scale matches what a graph freshly mounted
+      // with the relabeled repo would fit to — i.e. the re-fit computed
+      // the *correct* new geometry, not just any reset.
+      const { container: freshContainer } = render(
+        <CommitGraph repoState={relabeled} interactive />,
+      )
+      const freshFit = readTransform(freshContainer)
+      expect(afterRelabel.scale).toBe(freshFit.scale)
     })
   })
 })

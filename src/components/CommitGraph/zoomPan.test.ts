@@ -67,4 +67,49 @@ describe('fitScale', () => {
     // tighter axis must win so content fits on both axes.
     expect(fitScale(100, 300, 300, 300)).toBe(1)
   })
+
+  it('fitting against contentDim + a single margin keeps scaled content within that same single margin (double-margin call would overflow)', () => {
+    // Regression guard for the "fitScale double-counts PAN_MARGIN" bug.
+    // CommitGraph's viewBox reserves PAN_MARGIN of slack beyond the
+    // content's own origin on each side of the *visible window* — so the
+    // scaled content only has room for ONE margin's worth of extra space,
+    // not two, even though the full padded viewBox (width/height passed to
+    // <svg viewBox>) is content + 2*margin (one margin on each side).
+    //
+    // The old (buggy) call site passed the fully doubled width/height as
+    // fitScale's fit target, which is verified below to overflow the
+    // single-margin budget by exactly `margin` — matching the reviewer's
+    // numeric finding (content's right edge landing PAN_MARGIN past the
+    // visible window's edge). The fixed call site passes
+    // contentDim + margin instead, which is verified to land exactly at
+    // the budget with no overflow.
+    const contentWidth = 200
+    const contentHeight = 100
+    const margin = 60
+
+    const doubledWidth = contentWidth + margin * 2
+    const doubledHeight = contentHeight + margin * 2
+    const buggyScale = fitScale(contentWidth, contentHeight, doubledWidth, doubledHeight)
+    // Sanity: this case isn't hitting the MIN/MAX_SCALE clamp, so the
+    // overflow below is really coming from the doubled-margin target, not
+    // from clamping masking it.
+    expect(buggyScale).toBeGreaterThan(MIN_SCALE)
+    expect(buggyScale).toBeLessThan(MAX_SCALE)
+    const buggyScaledWidth = buggyScale * contentWidth
+    // Overflows the single-margin budget by exactly one margin's worth.
+    expect(buggyScaledWidth).toBeCloseTo(contentWidth + margin * 2)
+    expect(buggyScaledWidth).toBeGreaterThan(contentWidth + margin)
+
+    const fixedScale = fitScale(
+      contentWidth,
+      contentHeight,
+      contentWidth + margin,
+      contentHeight + margin,
+    )
+    const fixedScaledWidth = fixedScale * contentWidth
+    const fixedScaledHeight = fixedScale * contentHeight
+    expect(fixedScaledWidth).toBeCloseTo(contentWidth + margin)
+    expect(fixedScaledWidth).toBeLessThanOrEqual(contentWidth + margin + 1e-9)
+    expect(fixedScaledHeight).toBeLessThanOrEqual(contentHeight + margin + 1e-9)
+  })
 })

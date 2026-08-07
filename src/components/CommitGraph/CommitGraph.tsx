@@ -239,12 +239,17 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const minY = -PAN_MARGIN
   const height = contentHeight + PAN_MARGIN * 2
 
-  // Changes exactly when the rendered graph's node count, lane count, or
-  // row count changes (new commit, new branch/lane, a merge changing row
-  // layout) — and stays stable across unrelated repoState mutations
-  // (editing a working-directory file, staging changes) that don't touch
-  // computeGraphLayout's output shape. See the auto-fit-zoom design doc.
-  const graphShapeKey = `${layout.nodes.length}-${layout.laneCount}-${layout.rowCount}`
+  // Derived from the fit's actual geometric inputs (already computed above)
+  // rather than raw node/lane/row counts — this strictly dominates a
+  // counts-based key, since it also changes on a ref-only relabeling (e.g.
+  // `git branch`/`git checkout` adding or removing a label at an
+  // already-laned commit, with no new node/lane/row) that moves
+  // contentWidth/contentHeight (via topOffset/leftOverflow) without moving
+  // any count. Stays stable across unrelated repoState mutations (editing a
+  // working-directory file, staging changes) that don't touch
+  // computeGraphLayout's output shape at all. See the auto-fit-zoom design
+  // doc.
+  const graphShapeKey = `${contentWidth}-${contentHeight}`
 
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW)
   const [dragPointerId, setDragPointerId] = useState<number | null>(null)
@@ -260,7 +265,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
     if (layout.nodes.length === 0) {
       return
     }
-    setView({ scale: fitScale(contentWidth, contentHeight, width, height), tx: 0, ty: 0 })
+    setView({
+      scale: fitScale(contentWidth, contentHeight, contentWidth + PAN_MARGIN, contentHeight + PAN_MARGIN),
+      tx: 0,
+      ty: 0,
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately
     // scoped to graph shape, not every repoState/geometry field — see
     // docs/superpowers/specs/2026-08-06-commit-graph-auto-fit-zoom-design.md
@@ -294,7 +303,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   }
 
   function handleReset() {
-    setView({ scale: fitScale(contentWidth, contentHeight, width, height), tx: 0, ty: 0 })
+    setView({
+      scale: fitScale(contentWidth, contentHeight, contentWidth + PAN_MARGIN, contentHeight + PAN_MARGIN),
+      tx: 0,
+      ty: 0,
+    })
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {

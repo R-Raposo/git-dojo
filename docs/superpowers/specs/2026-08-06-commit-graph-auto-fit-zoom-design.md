@@ -19,9 +19,11 @@ unaffected.
 ## Behavior
 
 - **Re-fits on every graph shape change** (a new commit, branch, checkout,
-  merge — anything that changes the commit graph's node/lane/row layout),
-  resetting pan to the origin each time. Confirmed in conversation: this
-  is preferred over "fit once on mount, then hands-off," since a graph
+  merge — anything that changes the commit graph's node/lane/row layout, or
+  its ref-label layout, e.g. a `branch`/`checkout` that adds or removes a
+  label at an already-laned commit without touching any count), resetting
+  pan to the origin each time. Confirmed in conversation: this is
+  preferred over "fit once on mount, then hands-off," since a graph
   growing from 1 to 5 to 10 commits during a lesson should keep looking
   right at each step, not stay locked to whatever fit the first commit.
 - **Does NOT re-fit on unrelated `repoState` changes** — editing a file in
@@ -73,6 +75,21 @@ function fitScale(contentWidth: number, contentHeight: number, width: number, he
 never makes either axis overflow the padded box — both width and height
 fit within the visible area at the resulting scale.
 
+**Note on what `CommitGraph.tsx` actually passes as `width`/`height` here**:
+not the full padded viewBox size (`contentWidth + PAN_MARGIN * 2` /
+`contentHeight + PAN_MARGIN * 2`, which is what the plain-English "`width`/
+`height`" naming above might suggest) — it passes
+`contentWidth + PAN_MARGIN` / `contentHeight + PAN_MARGIN`, a single
+margin, not two. The content's own origin already sits one `PAN_MARGIN`
+inside the visible window (the viewBox's `minX`/`minY` are
+`contentMinX - PAN_MARGIN` / `-PAN_MARGIN`), so the content only has a
+single margin's worth of slack between its own edge and the visible
+window's far edge — not two. Passing the fully doubled `width`/`height`
+here computes a scale that overflows the visible window by exactly one
+`PAN_MARGIN` (caught and fixed as an Important finding in the final
+whole-branch review of this feature — see `CommitGraph.tsx`'s call sites
+and their surrounding comments for the corrected call).
+
 ### Applying it: a `useEffect` keyed on graph shape, not `repoState`
 
 `DEFAULT_VIEW` (currently a module-level constant, `{ scale: MIN_SCALE, tx:
@@ -80,21 +97,37 @@ fit within the visible area at the resulting scale.
 and applies it whenever the graph's *shape* changes:
 
 ```ts
-const graphShapeKey = `${layout.nodes.length}-${layout.laneCount}-${layout.rowCount}`
+const graphShapeKey = `${contentWidth}-${contentHeight}`
 
 useEffect(() => {
-  setView({ scale: fitScale(contentWidth, contentHeight, width, height), tx: 0, ty: 0 })
+  setView({
+    scale: fitScale(contentWidth, contentHeight, contentWidth + PAN_MARGIN, contentHeight + PAN_MARGIN),
+    tx: 0,
+    ty: 0,
+  })
   // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately
   // scoped to graph shape, not every repoState field (see design doc)
 }, [graphShapeKey])
 ```
 
+**Revision note**: the version originally shipped keyed off
+`${layout.nodes.length}-${layout.laneCount}-${layout.rowCount}` instead —
+raw node/lane/row counts. That was found (final whole-branch review) to
+miss ref-only layout changes: a `git branch`/`git checkout` that adds or
+removes a label at an already-laned commit tip changes no count, but does
+change `topOffset`/`leftOverflow` and therefore `contentWidth`/
+`contentHeight` — so no re-fit would fire even though the fit geometry had
+moved. Keying directly off `contentWidth`/`contentHeight` (already
+computed above this point in the function, at no extra cost) strictly
+dominates the counts-based key: it catches everything the old key caught,
+plus this gap.
+
 `graphShapeKey` is a cheap, purpose-built signature: it changes exactly
-when the rendered graph's node count, lane count, or row count changes
-(a new commit, a new branch creating a lane, a merge changing row
-layout, etc.) and stays stable across unrelated `repoState` mutations
-(editing a working-directory file, staging changes) that don't touch
-`computeGraphLayout`'s output shape — meeting the "don't re-fit on
+when the rendered graph's *fit geometry* changes (a new commit, a new
+branch creating a lane, a merge changing row layout, a ref label being
+added/removed at any commit) and stays stable across unrelated `repoState`
+mutations (editing a working-directory file, staging changes) that don't
+touch `computeGraphLayout`'s output at all — meeting the "don't re-fit on
 unrelated changes" requirement without needing deep-equality checks on
 `repoState` itself.
 
