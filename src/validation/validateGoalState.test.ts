@@ -304,6 +304,59 @@ describe('validateGoalState: remotes', () => {
   })
 })
 
+describe('validateGoalState: deletedRemoteBranches', () => {
+  function repoWithOrigin(branches: Record<string, string>): RepoState {
+    return {
+      ...createEmptyRepo(),
+      remotes: {
+        origin: {
+          commits: {},
+          branches,
+        },
+      },
+    }
+  }
+
+  it('passes when the named remote branch is absent', () => {
+    const repo = repoWithOrigin({ main: 'c1' })
+    const target: TargetStateDescriptor = {
+      branches: {},
+      head: { type: 'branch', branchName: 'main' },
+      deletedRemoteBranches: ['origin/experiment'],
+    }
+    expect(validateGoalState(repo, target)).toBe(true)
+  })
+
+  it('fails when the named remote branch still exists', () => {
+    const repo = repoWithOrigin({ main: 'c1', experiment: 'c1' })
+    const target: TargetStateDescriptor = {
+      branches: {},
+      head: { type: 'branch', branchName: 'main' },
+      deletedRemoteBranches: ['origin/experiment'],
+    }
+    expect(validateGoalState(repo, target)).toBe(false)
+  })
+
+  it('passes when the named remote does not exist at all', () => {
+    const repo: RepoState = { ...createEmptyRepo() }
+    const target: TargetStateDescriptor = {
+      branches: {},
+      head: { type: 'branch', branchName: 'main' },
+      deletedRemoteBranches: ['origin/experiment'],
+    }
+    expect(validateGoalState(repo, target)).toBe(true)
+  })
+
+  it('ignores deletedRemoteBranches when the target omits the field', () => {
+    const repo = repoWithOrigin({ main: 'c1', experiment: 'c1' })
+    const target: TargetStateDescriptor = {
+      branches: {},
+      head: { type: 'branch', branchName: 'main' },
+    }
+    expect(validateGoalState(repo, target)).toBe(true)
+  })
+})
+
 describe('validateGoalState: tags', () => {
   function baseRepo(): RepoState {
     let repo = init(createEmptyRepo())

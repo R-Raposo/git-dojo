@@ -54,6 +54,12 @@ export interface TargetStateDescriptor {
   stagingArea?: Record<string, string>
   /** Keyed "origin/<branch>": asserts the remote's own branch tip tree. */
   remoteBranches?: Record<string, TargetBranchDescriptor>
+  /**
+   * Keyed "origin/<branch>": asserts the named branch does NOT exist on that
+   * remote. A remote that doesn't exist at all also satisfies this (nothing
+   * to delete counts as already deleted).
+   */
+  deletedRemoteBranches?: string[]
   /** Names that must exist in repoState.remotes; existence only, contents are not checked. */
   remotes?: string[]
   /** Names that must exist in repoState.tags; existence only — which commit it points at is not checked. */
