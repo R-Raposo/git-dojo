@@ -19,7 +19,7 @@ const challengeStartingState: RepoState = {
 
 export const gitCommitLesson: ConceptLesson = {
   id: 'git-commit',
-  unitId: 'unit-1',
+  unitId: 'unit-1a',
   title: 'git commit',
   commandName: 'commit',
   explainer: {

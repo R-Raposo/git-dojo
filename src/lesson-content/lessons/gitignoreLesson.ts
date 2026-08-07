@@ -46,7 +46,7 @@ const challengeStartingState: RepoState = {
 
 export const gitignoreLesson: ConceptLesson = {
   id: 'gitignore',
-  unitId: 'unit-1',
+  unitId: 'unit-1a',
   title: '.gitignore',
   commandName: 'add',
   allowsFileEditing: true,

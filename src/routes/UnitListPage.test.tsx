@@ -10,7 +10,7 @@ import type { ConceptLesson } from '../lesson-content'
 
 const unit2Lesson: ConceptLesson = {
   id: 'test-branch-lesson',
-  unitId: 'unit-2',
+  unitId: 'unit-1b',
   title: 'Test Branch Lesson',
   commandName: 'init',
   explainer: { explainerText: 'Explainer.', metaphorText: 'Metaphor.' },
@@ -55,6 +55,7 @@ describe('UnitListPage', () => {
     const unitHeadings = screen.getAllByRole('heading', { level: 2 })
     expect(unitHeadings.map((heading) => heading.textContent)).toEqual([
       'Saving Your Work',
+      'Working with History',
       'Branching Out',
       'Working With Others',
       'Rewriting History',

@@ -40,7 +40,7 @@ const walkthroughStartingState: RepoState = {
 
 export const gitLogLesson: ConceptLesson = {
   id: 'git-log',
-  unitId: 'unit-1',
+  unitId: 'unit-1b',
   title: 'git log',
   commandName: 'log',
   explainer: {
