@@ -5,7 +5,11 @@ import CommitGraph from './CommitGraph'
 import type { RepoState } from '../../git-engine'
 import { MAX_SCALE, MIN_SCALE, clampPan, zoomIn } from './zoomPan'
 
-function readTransform(container: HTMLElement): { scale: number; tx: number; ty: number } {
+function readTransform(container: HTMLElement): {
+  scale: number
+  tx: number
+  ty: number
+} {
   const g = container.querySelector('.commit-graph-transform')!
   const match = g
     .getAttribute('transform')!
@@ -13,9 +17,15 @@ function readTransform(container: HTMLElement): { scale: number; tx: number; ty:
   return { tx: Number(match[1]), ty: Number(match[2]), scale: Number(match[3]) }
 }
 
-function readViewBoxSize(container: HTMLElement): { width: number; height: number } {
+function readViewBoxSize(container: HTMLElement): {
+  width: number
+  height: number
+} {
   const svg = container.querySelector('svg')!
-  const [, , width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+  const [, , width, height] = svg
+    .getAttribute('viewBox')!
+    .split(' ')
+    .map(Number)
   return { width, height }
 }
 
@@ -62,7 +72,13 @@ describe('CommitGraph', () => {
     const repo = repoWith({
       commits: {
         a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
-        b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+        b: {
+          id: 'b',
+          parents: ['a'],
+          message: 'second',
+          timestamp: 2,
+          tree: {},
+        },
       },
       branches: { main: 'b' },
     })
@@ -92,8 +108,20 @@ describe('CommitGraph', () => {
     const repo = repoWith({
       commits: {
         a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
-        b: { id: 'b', parents: ['a'], message: 'main work', timestamp: 2, tree: {} },
-        c: { id: 'c', parents: ['a'], message: 'feature work', timestamp: 2, tree: {} },
+        b: {
+          id: 'b',
+          parents: ['a'],
+          message: 'main work',
+          timestamp: 2,
+          tree: {},
+        },
+        c: {
+          id: 'c',
+          parents: ['a'],
+          message: 'feature work',
+          timestamp: 2,
+          tree: {},
+        },
       },
       branches: { main: 'b', feature: 'c' },
       head: { type: 'branch', branchName: 'main' },
@@ -149,7 +177,11 @@ describe('CommitGraph', () => {
           tree: {},
         },
       },
-      branches: { 'weekend-menu': 'b', 'recipes-update': 'c', 'price-hike': 'd' },
+      branches: {
+        'weekend-menu': 'b',
+        'recipes-update': 'c',
+        'price-hike': 'd',
+      },
       head: { type: 'branch', branchName: 'weekend-menu' },
     })
 
@@ -165,7 +197,13 @@ describe('CommitGraph', () => {
   it('marks a two-parent commit node as a merge junction', () => {
     const repo = repoWith({
       commits: {
-        root: { id: 'root', parents: [], message: 'root', timestamp: 0, tree: {} },
+        root: {
+          id: 'root',
+          parents: [],
+          message: 'root',
+          timestamp: 0,
+          tree: {},
+        },
         a: { id: 'a', parents: ['root'], message: 'a', timestamp: 1, tree: {} },
         b: { id: 'b', parents: ['root'], message: 'b', timestamp: 1, tree: {} },
         merge: {
@@ -182,7 +220,9 @@ describe('CommitGraph', () => {
 
     const { container } = render(<CommitGraph repoState={repo} />)
 
-    const mergeCircle = container.querySelector('circle.commit-graph-node-merge')
+    const mergeCircle = container.querySelector(
+      'circle.commit-graph-node-merge',
+    )
     expect(mergeCircle).not.toBeNull()
 
     const regularCircles = container.querySelectorAll(
@@ -241,7 +281,9 @@ describe('CommitGraph', () => {
 
     const { container } = render(<CommitGraph repoState={repo} />)
 
-    const pills = Array.from(container.querySelectorAll('.commit-graph-node-pill'))
+    const pills = Array.from(
+      container.querySelectorAll('.commit-graph-node-pill'),
+    )
     expect(pills).toHaveLength(2)
     const widths = pills.map((pill) => Number(pill.getAttribute('width')))
     expect(Math.max(...widths)).toBeGreaterThan(Math.min(...widths))
@@ -270,7 +312,13 @@ describe('CommitGraph', () => {
   it('does not change merge-commit node styling', () => {
     const repo = repoWith({
       commits: {
-        root: { id: 'root', parents: [], message: 'root', timestamp: 0, tree: {} },
+        root: {
+          id: 'root',
+          parents: [],
+          message: 'root',
+          timestamp: 0,
+          tree: {},
+        },
         a: { id: 'a', parents: ['root'], message: 'a', timestamp: 1, tree: {} },
         b: { id: 'b', parents: ['root'], message: 'b', timestamp: 1, tree: {} },
         merge: {
@@ -287,8 +335,12 @@ describe('CommitGraph', () => {
 
     const { container } = render(<CommitGraph repoState={repo} />)
 
-    expect(container.querySelector('circle.commit-graph-node-merge')).not.toBeNull()
-    expect(container.querySelectorAll('.commit-graph-node-pill')).toHaveLength(4)
+    expect(
+      container.querySelector('circle.commit-graph-node-merge'),
+    ).not.toBeNull()
+    expect(container.querySelectorAll('.commit-graph-node-pill')).toHaveLength(
+      4,
+    )
   })
 
   it('renders a branch pill touching the node pill, with a darker solid fill', () => {
@@ -306,14 +358,17 @@ describe('CommitGraph', () => {
     const nodePill = container.querySelector('.commit-graph-node-pill')
     expect(branchPill).not.toBeNull()
     const branchRight =
-      Number(branchPill!.getAttribute('x')) + Number(branchPill!.getAttribute('width'))
+      Number(branchPill!.getAttribute('x')) +
+      Number(branchPill!.getAttribute('width'))
     // The branch pill overlaps the node pill by 24px (BRANCH_PILL_OVERLAP),
     // rather than stopping exactly at its edge — the overlap band is what
     // lets the node pill's translucent fill blend over the branch pill's
     // solid fill into a visible third tone.
     expect(branchRight).toBeCloseTo(Number(nodePill!.getAttribute('x')) + 24)
     expect(branchPill!.getAttribute('fill')).toBe('#123a63')
-    expect(branchPill!.getAttribute('fill')).not.toBe(nodePill!.getAttribute('fill'))
+    expect(branchPill!.getAttribute('fill')).not.toBe(
+      nodePill!.getAttribute('fill'),
+    )
     expect(branchPill!.hasAttribute('stroke')).toBe(false)
   })
 
@@ -361,11 +416,15 @@ describe('CommitGraph', () => {
     // Right edge aligns with the node pill's left edge (the original,
     // non-overlap-extended seam) — close to the branch name text, not out
     // over the branch pill's wider overlap-extended edge.
-    const headRight = Number(headPill!.getAttribute('x')) + Number(headPill!.getAttribute('width'))
+    const headRight =
+      Number(headPill!.getAttribute('x')) +
+      Number(headPill!.getAttribute('width'))
     expect(headRight).toBeCloseTo(Number(nodePill!.getAttribute('x')))
 
     // No vertical overlap with the branch pill directly below it.
-    const headBottom = Number(headPill!.getAttribute('y')) + Number(headPill!.getAttribute('height'))
+    const headBottom =
+      Number(headPill!.getAttribute('y')) +
+      Number(headPill!.getAttribute('height'))
     const branchTop = Number(branchPill!.getAttribute('y'))
     expect(headBottom).toBeLessThan(branchTop)
   })
@@ -374,7 +433,13 @@ describe('CommitGraph', () => {
     const repo = repoWith({
       commits: {
         a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
-        b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+        b: {
+          id: 'b',
+          parents: ['a'],
+          message: 'second',
+          timestamp: 2,
+          tree: {},
+        },
       },
       branches: { main: 'b' },
       head: { type: 'branch', branchName: 'main' },
@@ -410,6 +475,37 @@ describe('CommitGraph', () => {
     expect(branchPill.getAttribute('y')).not.toBe(headPill.getAttribute('y'))
   })
 
+  it('renders a HEAD pill that does not overlap a remote-tracking label stacked above it', () => {
+    // Regression test: with main/HEAD/origin all synced on one commit (a
+    // common state, e.g. right after a clean push or pull), the
+    // remote-tracking label stacks directly above HEAD in the label order.
+    // headPillY's fixed -22 offset was only tuned for clearance from the
+    // row below (the branch/node pill) and left no room for a label
+    // stacked above HEAD at the next index, whose baseline landed inside
+    // the HEAD pill's own vertical span.
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+      head: { type: 'branch', branchName: 'main' },
+      remoteTrackingBranches: { 'origin/main': 'a' },
+    })
+
+    const { container } = render(<CommitGraph repoState={repo} />)
+
+    const headPill = container.querySelector('.commit-graph-head-pill')!
+    const remoteLabel = container.querySelector(
+      '.commit-graph-label-remote-tracking',
+    )!
+    const headTop = Number(headPill.getAttribute('y'))
+    const remoteBaseline = Number(remoteLabel.getAttribute('y'))
+    // Non-overlap requires clearance for the glyph's ascent above its
+    // baseline, not just a baseline numerically less than the pill's top
+    // edge — assert a real gap, not a razor-thin one.
+    expect(remoteBaseline).toBeLessThanOrEqual(headTop - 2)
+  })
+
   it('does not add a pill for a tag or remote-tracking label', () => {
     // No branches at all, so `.commit-graph-branch-pill` can only be
     // present if this rendering path incorrectly pills a tag/remote-tracking
@@ -430,7 +526,9 @@ describe('CommitGraph', () => {
     expect(container.querySelector('.commit-graph-branch-pill')).toBeNull()
     expect(container.querySelector('.commit-graph-head-pill')).not.toBeNull()
     expect(container.querySelector('.commit-graph-label-tag')).not.toBeNull()
-    expect(container.querySelector('.commit-graph-label-remote-tracking')).not.toBeNull()
+    expect(
+      container.querySelector('.commit-graph-label-remote-tracking'),
+    ).not.toBeNull()
   })
 
   it('pills only the bottom-most branch label when two branches share a commit', () => {
@@ -444,8 +542,12 @@ describe('CommitGraph', () => {
 
     const { container } = render(<CommitGraph repoState={repo} />)
 
-    expect(container.querySelectorAll('.commit-graph-branch-pill')).toHaveLength(1)
-    expect(container.querySelectorAll('.commit-graph-label-branch')).toHaveLength(2)
+    expect(
+      container.querySelectorAll('.commit-graph-branch-pill'),
+    ).toHaveLength(1)
+    expect(
+      container.querySelectorAll('.commit-graph-label-branch'),
+    ).toHaveLength(2)
   })
 
   it('widens the viewBox leftward so a long branch name is not clipped off the left edge', () => {
@@ -466,7 +568,10 @@ describe('CommitGraph', () => {
 
     const short = render(<CommitGraph repoState={shortRepo} />)
     const shortMinX = Number(
-      short.container.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[0],
+      short.container
+        .querySelector('svg')!
+        .getAttribute('viewBox')!
+        .split(' ')[0],
     )
     short.unmount()
 
@@ -518,14 +623,22 @@ describe('CommitGraph', () => {
     let parents: string[] = []
     for (let i = 0; i < count; i++) {
       const id = `c${i}`
-      commits[id] = { id, parents, message: `commit ${i}`, timestamp: i, tree: {} }
+      commits[id] = {
+        id,
+        parents,
+        message: `commit ${i}`,
+        timestamp: i,
+        tree: {},
+      }
       parents = [id]
     }
     return repoWith({ commits, branches: { main: `c${count - 1}` } })
   }
 
   it('renders no viewport wrapper or controls when interactive is omitted', () => {
-    const { container } = render(<CommitGraph repoState={repoWithOneCommit()} />)
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} />,
+    )
     expect(container.querySelector('.commit-graph-viewport')).toBeNull()
     expect(container.querySelector('.commit-graph-controls')).toBeNull()
     expect(container.querySelector('.commit-graph-transform')).toBeNull()
@@ -547,7 +660,9 @@ describe('CommitGraph', () => {
     expect(container.querySelector('.commit-graph-viewport')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reset view' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Reset view' }),
+    ).toBeInTheDocument()
   })
 
   it('auto-fits a tiny graph above MIN_SCALE, enabling zoom out at the default scale', () => {
@@ -575,7 +690,9 @@ describe('CommitGraph', () => {
     const { scale: baseScale } = readTransform(container)
     await user.click(screen.getByRole('button', { name: 'Zoom in' }))
     const g = container.querySelector('.commit-graph-transform')
-    expect(g?.getAttribute('transform')).toBe(`translate(0,0) scale(${zoomIn(baseScale)})`)
+    expect(g?.getAttribute('transform')).toBe(
+      `translate(0,0) scale(${zoomIn(baseScale)})`,
+    )
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeEnabled()
   })
 
@@ -619,8 +736,16 @@ describe('CommitGraph', () => {
     const { width, height } = readViewBoxSize(container)
 
     const viewport = container.querySelector('.commit-graph-viewport')!
-    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 200, clientY: 200 })
-    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 150, clientY: 220 })
+    fireEvent.pointerDown(viewport, {
+      pointerId: 1,
+      clientX: 200,
+      clientY: 200,
+    })
+    fireEvent.pointerMove(viewport, {
+      pointerId: 1,
+      clientX: 150,
+      clientY: 220,
+    })
 
     // jsdom doesn't implement getScreenCTM (returns null), so the
     // component's px->viewBox-unit ratio falls back to 1:1 — dx=-50,
@@ -646,7 +771,11 @@ describe('CommitGraph', () => {
 
     const viewport = container.querySelector('.commit-graph-viewport')!
     fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
-    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 5000, clientY: 5000 })
+    fireEvent.pointerMove(viewport, {
+      pointerId: 1,
+      clientX: 5000,
+      clientY: 5000,
+    })
 
     const expected = clampPan(5000, 5000, scale, width, height)
     const g = container.querySelector('.commit-graph-transform')!
@@ -720,8 +849,12 @@ describe('CommitGraph', () => {
       // exceed contentDim + PAN_MARGIN — the single margin of slack the
       // visible window (minX = -PAN_MARGIN) actually provides beyond the
       // content's own origin.
-      expect(scale * contentWidth).toBeLessThanOrEqual(contentWidth + PAN_MARGIN + 1e-9)
-      expect(scale * contentHeight).toBeLessThanOrEqual(contentHeight + PAN_MARGIN + 1e-9)
+      expect(scale * contentWidth).toBeLessThanOrEqual(
+        contentWidth + PAN_MARGIN + 1e-9,
+      )
+      expect(scale * contentHeight).toBeLessThanOrEqual(
+        contentHeight + PAN_MARGIN + 1e-9,
+      )
     })
 
     it('re-fits and resets pan when the graph shape changes', async () => {
@@ -732,15 +865,29 @@ describe('CommitGraph', () => {
       const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
       await user.click(zoomInButton)
       const viewport = container.querySelector('.commit-graph-viewport')!
-      fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
-      fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+      fireEvent.pointerDown(viewport, {
+        pointerId: 1,
+        clientX: 100,
+        clientY: 100,
+      })
+      fireEvent.pointerMove(viewport, {
+        pointerId: 1,
+        clientX: 50,
+        clientY: 50,
+      })
       const beforeReshape = readTransform(container)
       expect(beforeReshape.tx !== 0 || beforeReshape.ty !== 0).toBe(true)
 
       const twoCommitRepo = repoWith({
         commits: {
           a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
-          b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+          b: {
+            id: 'b',
+            parents: ['a'],
+            message: 'second',
+            timestamp: 2,
+            tree: {},
+          },
         },
         branches: { main: 'b' },
       })
@@ -760,12 +907,22 @@ describe('CommitGraph', () => {
     it('does not reset pan/zoom for a repoState change that does not affect graph shape', async () => {
       const user = userEvent.setup()
       const repo = repoWithOneCommit()
-      const { container, rerender } = render(<CommitGraph repoState={repo} interactive />)
+      const { container, rerender } = render(
+        <CommitGraph repoState={repo} interactive />,
+      )
       const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
       await user.click(zoomInButton)
       const viewport = container.querySelector('.commit-graph-viewport')!
-      fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
-      fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+      fireEvent.pointerDown(viewport, {
+        pointerId: 1,
+        clientX: 100,
+        clientY: 100,
+      })
+      fireEvent.pointerMove(viewport, {
+        pointerId: 1,
+        clientX: 50,
+        clientY: 50,
+      })
       const beforeEdit = readTransform(container)
       expect(beforeEdit.tx !== 0 || beforeEdit.ty !== 0).toBe(true)
 
@@ -807,12 +964,22 @@ describe('CommitGraph', () => {
         branches: { main: 'a', feature: 'a' },
       })
 
-      const { container, rerender } = render(<CommitGraph repoState={repo} interactive />)
+      const { container, rerender } = render(
+        <CommitGraph repoState={repo} interactive />,
+      )
       const zoomInButton = screen.getByRole('button', { name: 'Zoom in' })
       fireEvent.click(zoomInButton)
       const viewport = container.querySelector('.commit-graph-viewport')!
-      fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
-      fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+      fireEvent.pointerDown(viewport, {
+        pointerId: 1,
+        clientX: 100,
+        clientY: 100,
+      })
+      fireEvent.pointerMove(viewport, {
+        pointerId: 1,
+        clientX: 50,
+        clientY: 50,
+      })
       const beforeRelabel = readTransform(container)
       expect(beforeRelabel.tx !== 0 || beforeRelabel.ty !== 0).toBe(true)
 

@@ -183,6 +183,31 @@ function headPillY(labelBaselineY: number): number {
   return labelBaselineY - 22
 }
 
+// The HEAD pill's 16px-tall rect, offset -22 from its own label baseline
+// (headPillY above), occupies more vertical room than the plain 12px
+// (LABEL_LINE_HEIGHT) band every other stacked label assumes it has. When
+// another label (remote-tracking, tag) stacks directly above HEAD in the
+// label order, that label's ordinary per-index baseline lands inside the
+// HEAD pill's own rect — found by dogfooding a synced main/HEAD/origin
+// commit, a common state (e.g. right after a clean push or pull). Any
+// label whose index sits above HEAD's needs its baseline pushed up by
+// this much further to clear the pill's top edge with a small visible
+// gap: pill top is 22px above HEAD's baseline vs. the normal 12px a
+// one-index step provides, plus 4px of breathing room = 14.
+const HEAD_PILL_EXTRA_ABOVE = 14
+
+// Returns HEAD_PILL_EXTRA_ABOVE if this commit's label stack has HEAD
+// somewhere other than its topmost (last) position — i.e. at least one
+// other label is stacked above it and needs the extra clearance — or 0
+// otherwise (no HEAD label here, or HEAD is already the topmost label
+// with nothing above it to collide with).
+function headExtraSpace(labels: GraphLabel[]): number {
+  const headIndex = labels.findIndex((label) => label.kind === 'head')
+  return headIndex !== -1 && headIndex < labels.length - 1
+    ? HEAD_PILL_EXTRA_ABOVE
+    : 0
+}
+
 // The HEAD pill moves independently of the generic label-stack baseline
 // (headPillY above), so its text must be repositioned to match — reusing
 // the plain labelBaselineY here would leave the text outside the now-offset
@@ -237,10 +262,12 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   // above the last) climb above its node — pad the top enough that the
   // highest stacked label doesn't touch the viewBox edge.
   const topNode = layout.nodes.find((node) => node.row === 0)
-  const topLabelCount = topNode
-    ? (labelsByCommit.get(topNode.commitId)?.length ?? 0)
-    : 0
-  const topOffset = MARGIN + Math.max(0, topLabelCount - 1) * LABEL_LINE_HEIGHT
+  const topLabels = topNode ? (labelsByCommit.get(topNode.commitId) ?? []) : []
+  const topLabelCount = topLabels.length
+  const topOffset =
+    MARGIN +
+    Math.max(0, topLabelCount - 1) * LABEL_LINE_HEIGHT +
+    headExtraSpace(topLabels)
 
   const contentHeight = topOffset + MARGIN + (layout.rowCount - 1) * ROW_HEIGHT
 
@@ -410,6 +437,7 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
         const labels = labelsByCommit.get(node.commitId) ?? []
         const bottomLabel = labels[0]
         const hasBranchPill = bottomLabel?.kind === 'branch'
+        const headIndex = labels.findIndex((label) => label.kind === 'head')
         return (
           <g key={node.commitId}>
             {hasBranchPill && (
@@ -452,7 +480,13 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
               {node.message}
             </text>
             {labels.map((label, index) => {
-              const labelBaselineY = y + 4 - index * LABEL_LINE_HEIGHT
+              // A label stacked above HEAD (index > headIndex) needs extra
+              // clearance from HEAD's oversized pill — see headExtraSpace.
+              const extra =
+                headIndex !== -1 && index > headIndex
+                  ? HEAD_PILL_EXTRA_ABOVE
+                  : 0
+              const labelBaselineY = y + 4 - index * LABEL_LINE_HEIGHT - extra
 
               if (label.kind === 'branch' && index === 0) {
                 // The pill itself is rendered before the node pill (above,
