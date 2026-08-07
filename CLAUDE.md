@@ -97,7 +97,7 @@ A round of dogfooding-driven UX polish has also landed, ad hoc (no tracked issue
 
 **Unit 4's third lesson, `git cherry-pick` (id `git-cherry-pick`, `commandName: 'cherry-pick'`), has also landed.** It reuses `resolveRelativeRef` as anticipated: dispatch resolves the target ref, guards on an in-progress merge conflict, a dirty working tree, a root-commit target (nothing to diff against), a merge-commit target (unsupported), and a target already an ancestor of HEAD, before calling the new `cherryPick` git-engine operation. `cherryPick` reuses `resolveThreeWayTree.ts` the same way `revert` does — a clean pick creates a new commit on the current branch with the same message but a new id/parent, a colliding one reuses `RepoState.mergeConflict` and the existing `checkout --ours/--theirs` + `add` + `commit` conflict-resolution arc verbatim (`git cherry-pick --abort` maps to the existing `merge --abort` escape hatch). The lesson content walks through copying one finished commit from a branch onto main while leaving that branch's other, unfinished commit behind, using the same café-themed fixture convention as the rest of the content.
 
-## Current known gaps (open GitHub issues, as of 2026-08-03)
+## Current known gaps (open GitHub issues, as of 2026-08-07)
 
 The engine/content build-out and visual design pass are both done and the game is fully playable end to end, but dogfooding surfaced a backlog of usability/polish issues, still open:
 
@@ -106,6 +106,7 @@ The engine/content build-out and visual design pass are both done and the game i
 - **#40** — `UnitListPage` (renamed from `WorldListPage` by #43) shows only per-lesson ✓ marks, no aggregate "N of M complete" count per unit.
 - **#29** (`priority:low`) — Playwright e2e infra and initial coverage (`/playground`, plus `git-init`/`git-add`/`git-commit` lesson happy paths) exist; the remaining 11 lessons, error paths, and merge-conflict flows still need specs.
 - **#45** — no two-pane diff comparison modal exists yet for conflicted files during a merge; users only see inline `<<<<<<<`/`=======`/`>>>>>>>` markers in the working-tree file. Depends on the now-closed #44 for the shared `Modal` shell.
+- **#76** — no way to inspect a historical commit's contents from `CommitGraph` (clicking a node does nothing today). Design spec written and committed (`docs/superpowers/specs/2026-08-07-commit-detail-modal-design.md`, on branch `feature/commit-detail-modal`) but implementation not started — no `writing-plans` plan yet. Scoped to v1 as a file-list-only modal (added/modified/deleted badges, no file content), diffing merge commits against `parents[0]` only, on `interactive={true}` `CommitGraph` usages only.
 
 Content-only gaps also remain open, tracked separately from the usability backlog above: **#50** (`git commit --amend` lesson), **#52** (`git tag` lesson), **#53** (detached HEAD lesson), **#55** (branch delete/rename lesson), **#57** (remote branch delete lesson) — all have engine/command-parser support already landed per above, just no lesson content yet.
 
@@ -132,7 +133,7 @@ Full design: `docs/superpowers/specs/2026-07-10-git-learning-game-design.md`. Re
 
 Work is tracked entirely in GitHub Issues/Projects, not in local TODO files:
 
-- **Milestones = Worlds**: `Foundation & Core Loop`, `World 1: Saving Your Work`, `World 2: Branching Out`, `World 3: Working With Others`.
+- **Milestones = Worlds**: `Foundation & Core Loop`, `World 1: Saving Your Work`, `World 2: Branching Out`, `World 3: Working With Others`, `World 4: Rewriting History`, `World 5: Recovery & Investigation` (plus a standalone `Working with History` milestone holding the two content-only stragglers #50/#52).
 - **Labels = layer**: `type:engine`, `type:ui`, `type:content`, `type:validation`, `type:infra`, `type:usability` (real usage-quality issues found by actually using shipped features, not new features or strict bugs — e.g. issue #30).
 - **Priority labels** (applied selectively, most issues have none): `priority:low` (deprioritized — not next in line) and `priority:high` (found via dogfooding a shipped feature — prioritize soon).
 - **Project board**: https://github.com/users/R-Raposo/projects/1 (Todo / In Progress / Done).
