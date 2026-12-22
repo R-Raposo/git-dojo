@@ -7,6 +7,11 @@ export interface CommandReferenceGroups {
   earlier: CommandReferenceEntry[]
 }
 
+export interface CommandReferenceGroup {
+  heading: string
+  entries: CommandReferenceEntry[]
+}
+
 /**
  * Commands to offer as reference in a lesson: its own, and those taught by
  * every lesson before it in registry order (not the player's progress).
@@ -32,4 +37,23 @@ export function getCommandReference(
     }
   }
   return { current, earlier }
+}
+
+/** Every command in the game, grouped under the unit that first teaches it. */
+export function getCommandReferenceByUnit(
+  units: Unit[] = UNITS,
+): CommandReferenceGroup[] {
+  const seen = new Set<string>()
+  return units
+    .map((unit) => ({
+      heading: unit.title,
+      entries: unit.lessons
+        .flatMap((lesson) => lesson.commandReference)
+        .filter((entry) => {
+          if (seen.has(entry.syntax)) return false
+          seen.add(entry.syntax)
+          return true
+        }),
+    }))
+    .filter((group) => group.entries.length > 0)
 }

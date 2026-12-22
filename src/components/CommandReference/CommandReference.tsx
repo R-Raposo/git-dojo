@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { CommandReferenceEntry } from '../../lesson-content'
-import InlineMarkup from '../InlineMarkup/InlineMarkup'
+import CommandReferenceList from './CommandReferenceList'
 import './CommandReference.css'
 
 interface CommandReferenceProps {
@@ -31,23 +31,7 @@ function CommandReference({ current, earlier }: CommandReferenceProps) {
         {isOpen ? 'Hide commands' : 'Show commands'}
       </button>
       <div id={panelId} className="command-reference-panel" hidden={!isOpen}>
-        {groups.map((group) => (
-          <section key={group.heading}>
-            <h3 className="command-reference-heading">{group.heading}</h3>
-            <ul className="command-reference-list">
-              {group.entries.map((entry) => (
-                <li key={entry.syntax}>
-                  <code className="command-reference-syntax">
-                    {entry.syntax}
-                  </code>
-                  <span className="command-reference-summary">
-                    <InlineMarkup text={entry.summary} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <CommandReferenceList groups={groups} />
       </div>
     </div>
   )
