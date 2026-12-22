@@ -11,6 +11,8 @@ import type { FileTree, RepoState } from '../git-engine'
 import { getCommandReferenceByUnit } from '../lesson-content'
 import './PlaygroundPage.css'
 
+const OPEN_REFERENCE_SECTIONS = ['unit-1a']
+
 function PlaygroundPage() {
   const [repoState, setRepoState] = useState<RepoState>({
     ...createEmptyRepo(),
@@ -79,7 +81,12 @@ function PlaygroundPage() {
     </div>
   )
 
-  const commandsElement = <CommandReferenceList groups={getCommandReferenceByUnit()} />
+  const commandsElement = (
+    <CommandReferenceList
+      groups={getCommandReferenceByUnit()}
+      openSections={OPEN_REFERENCE_SECTIONS}
+    />
+  )
 
   if (isMobile) {
     return (

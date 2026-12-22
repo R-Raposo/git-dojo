@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseCommand } from '../command-parser'
+import { getCommandReference, THIS_LESSON_SECTION } from './commandReference'
 import { UNITS } from './units'
 
 const lessons = UNITS.flatMap((unit) => unit.lessons)
@@ -26,6 +27,19 @@ describe.each(lessons.map((lesson) => [lesson.id, lesson] as const))(
     })
   },
 )
+
+describe.each(
+  lessons.flatMap((lesson) =>
+    lesson.challenge ? [[lesson.id, lesson.challenge] as const] : [],
+  ),
+)('open reference sections: %s', (id, challenge) => {
+  it('opens at least one section, and only sections that exist', () => {
+    const available = getCommandReference(id).map((group) => group.id)
+    const open = challenge.openReferenceSections ?? [THIS_LESSON_SECTION]
+    expect(open.length).toBeGreaterThan(0)
+    for (const section of open) expect(available).toContain(section)
+  })
+})
 
 describe('commandReference content across lessons', () => {
   it('describes a repeated command identically everywhere', () => {

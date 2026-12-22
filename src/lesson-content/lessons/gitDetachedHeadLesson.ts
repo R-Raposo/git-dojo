@@ -110,6 +110,7 @@ export const gitDetachedHeadLesson: ConceptLesson = {
       'You checked out a commit directly, edited and committed while detached, and branched off to keep the result before moving on. Now do the whole rescue yourself.',
     promptText:
       "The café's opening day (commit c1) is worth revisiting. Check it out directly by its id, jot a new idea onto menu.txt, commit it — and this time, save that idea under a branch named rescued-idea yourself before you go anywhere else. main must stay exactly where it is.",
+    openReferenceSections: ['this-lesson', 'unit-1a', 'unit-2'],
     startingState: challengeStartingState,
     target: {
       branches: {

@@ -471,6 +471,16 @@ describe('LessonPage command reference', () => {
     expect(screen.getByText(addSyntax)).not.toBeVisible()
   })
 
+  it("opens the sections the lesson's challenge asks for", async () => {
+    const user = userEvent.setup()
+    renderLessonChallengePage('git-merge')
+    await user.click(screen.getByRole('button', { name: 'Show commands' }))
+
+    expect(screen.getByText('git merge <branch>')).toBeVisible()
+    expect(screen.getByText('git commit -m "<message>"')).toBeVisible()
+    expect(screen.getByText('git tag')).not.toBeVisible()
+  })
+
   it('opens on the direct challenge route without disturbing the terminal, and goes away on completion', async () => {
     const user = userEvent.setup()
     renderLessonChallengePage('git-remote')
@@ -480,6 +490,8 @@ describe('LessonPage command reference', () => {
     await user.click(screen.getByRole('button', { name: 'Show commands' }))
 
     expect(screen.getByText(addSyntax)).toBeVisible()
+    expect(screen.getByText('git add .')).not.toBeVisible()
+    await user.click(screen.getByRole('heading', { name: 'Saving Your Work' }))
     expect(screen.getByText('git add .')).toBeVisible()
     expect(screen.queryByText('git clone')).not.toBeInTheDocument()
     expect(screen.getByText('git nope')).toBeInTheDocument()

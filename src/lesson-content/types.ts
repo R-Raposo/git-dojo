@@ -56,6 +56,13 @@ export interface GoalStateChallenge {
   /** Shown once the walkthrough finishes, before the player starts the challenge. */
   walkthroughCompleteText: string
   promptText: string
+  /**
+   * Command reference sections that start expanded: `'this-lesson'` and/or
+   * unit ids. Replaces the default of only this lesson's own commands, so
+   * list `'this-lesson'` too. Use it when solving the challenge leans on
+   * earlier commands.
+   */
+  openReferenceSections?: string[]
   startingState: RepoState
   target: TargetStateDescriptor
 }

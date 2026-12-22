@@ -3,7 +3,9 @@ import { createEmptyRepo } from '../git-engine'
 import {
   getCommandReference,
   getCommandReferenceByUnit,
+  THIS_LESSON_SECTION,
 } from './commandReference'
+import type { CommandReferenceGroup } from './commandReference'
 import type { CommandReferenceEntry, ConceptLesson } from './types'
 import type { Unit } from './units'
 
@@ -62,63 +64,74 @@ const units: Unit[] = [
   },
 ]
 
+function outline(groups: CommandReferenceGroup[]) {
+  return groups.map(({ id, heading, entries }) => [
+    id,
+    heading,
+    entries.map((e) => e.syntax),
+  ])
+}
+
 describe('getCommandReference', () => {
-  it('returns no earlier commands for the first lesson', () => {
-    expect(getCommandReference('first', units)).toEqual({
-      current: [entry('git init')],
-      earlier: [],
-    })
+  it('returns only its own section for the first lesson', () => {
+    expect(getCommandReference('first', units)).toEqual([
+      {
+        id: THIS_LESSON_SECTION,
+        heading: 'This lesson',
+        entries: [entry('git init')],
+      },
+    ])
   })
 
-  it('lists earlier commands in teaching order across units, without later ones', () => {
-    const { current, earlier } = getCommandReference('fourth', units)
-    expect(current).toEqual([entry('git log')])
-    expect(earlier.map((e) => e.syntax)).toEqual([
-      'git init',
-      'git add .',
-      'git status',
+  it('puts this lesson first, then earlier commands by unit, without later ones', () => {
+    expect(outline(getCommandReference('fourth', units))).toEqual([
+      [THIS_LESSON_SECTION, 'This lesson', ['git log']],
+      ['u1', 'One', ['git init', 'git add .', 'git status']],
+    ])
+  })
+
+  it('includes earlier lessons of the same unit under that unit', () => {
+    expect(outline(getCommandReference('fifth', units))).toEqual([
+      [THIS_LESSON_SECTION, 'This lesson', ['git diff']],
+      ['u1', 'One', ['git init', 'git add .', 'git status']],
+      ['u2', 'Two', ['git log']],
     ])
   })
 
   it('keeps the first occurrence when earlier lessons repeat a command', () => {
-    const { earlier } = getCommandReference('fourth', units)
-    expect(earlier).toContainEqual(entry('git status', 'First wording'))
-    expect(earlier).not.toContainEqual(entry('git status', 'Second wording'))
+    const entries = getCommandReference('fourth', units).flatMap(
+      (group) => group.entries,
+    )
+    expect(entries).toContainEqual(entry('git status', 'First wording'))
+    expect(entries).not.toContainEqual(entry('git status', 'Second wording'))
   })
 
-  it("omits a command from earlier when it is one of this lesson's own", () => {
-    const { current, earlier } = getCommandReference('third', units)
-    expect(current).toEqual([entry('git status', 'Second wording')])
-    expect(earlier.map((e) => e.syntax)).toEqual(['git init', 'git add .'])
+  it("omits a command from its unit when it is one of this lesson's own", () => {
+    expect(outline(getCommandReference('third', units))).toEqual([
+      [THIS_LESSON_SECTION, 'This lesson', ['git status']],
+      ['u1', 'One', ['git init', 'git add .']],
+    ])
   })
 
-  it('returns two empty groups for an unknown lesson id', () => {
-    expect(getCommandReference('nope', units)).toEqual({
-      current: [],
-      earlier: [],
-    })
+  it('returns nothing for an unknown lesson id', () => {
+    expect(getCommandReference('nope', units)).toEqual([])
   })
 
   it('defaults to the real registry, without revealing --amend in the commit lesson', () => {
-    const { current, earlier } = getCommandReference('git-commit')
-    expect(current.map((e) => e.syntax)).toContain('git commit -m "<message>"')
-    expect(earlier.map((e) => e.syntax)).toContain('git add .')
-    expect(
-      [...current, ...earlier].some((e) => e.syntax.includes('--amend')),
-    ).toBe(false)
+    const syntaxes = getCommandReference('git-commit').flatMap((group) =>
+      group.entries.map((e) => e.syntax),
+    )
+    expect(syntaxes).toContain('git commit -m "<message>"')
+    expect(syntaxes).toContain('git add .')
+    expect(syntaxes.some((syntax) => syntax.includes('--amend'))).toBe(false)
   })
 })
 
 describe('getCommandReferenceByUnit', () => {
   it('groups every command under the unit that first teaches it', () => {
-    expect(
-      getCommandReferenceByUnit(units).map(({ heading, entries }) => [
-        heading,
-        entries.map((e) => e.syntax),
-      ]),
-    ).toEqual([
-      ['One', ['git init', 'git add .', 'git status']],
-      ['Two', ['git log', 'git diff']],
+    expect(outline(getCommandReferenceByUnit(units))).toEqual([
+      ['u1', 'One', ['git init', 'git add .', 'git status']],
+      ['u2', 'Two', ['git log', 'git diff']],
     ])
   })
 
@@ -129,9 +142,8 @@ describe('getCommandReferenceByUnit', () => {
       tagline: 'Three.',
       lessons: [],
     }
-    const headings = getCommandReferenceByUnit([...units, empty]).map(
-      (g) => g.heading,
-    )
-    expect(headings).toEqual(['One', 'Two'])
+    expect(
+      getCommandReferenceByUnit([...units, empty]).map((g) => g.id),
+    ).toEqual(['u1', 'u2'])
   })
 })

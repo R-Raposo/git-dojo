@@ -3,14 +3,22 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import CommandReference from './CommandReference'
 
-const current = [{ syntax: 'git merge <branch>', summary: 'Merge a branch.' }]
-const earlier = [
-  { syntax: 'git add .', summary: 'Stage it, then `git commit`.' },
+const groups = [
+  {
+    id: 'this-lesson',
+    heading: 'This lesson',
+    entries: [{ syntax: 'git merge <branch>', summary: 'Merge a branch.' }],
+  },
+  {
+    id: 'unit-1',
+    heading: 'Basics',
+    entries: [{ syntax: 'git add .', summary: 'Stage it, then `git commit`.' }],
+  },
 ]
 
 describe('CommandReference', () => {
   it('starts closed', () => {
-    render(<CommandReference current={current} earlier={earlier} />)
+    render(<CommandReference groups={groups} openSections={['this-lesson']} />)
 
     expect(
       screen.getByRole('button', { name: 'Show commands' }),
@@ -20,7 +28,7 @@ describe('CommandReference', () => {
 
   it('opens and closes the panel it controls', async () => {
     const user = userEvent.setup()
-    render(<CommandReference current={current} earlier={earlier} />)
+    render(<CommandReference groups={groups} openSections={['this-lesson']} />)
 
     await user.click(screen.getByRole('button', { name: 'Show commands' }))
 
@@ -40,32 +48,10 @@ describe('CommandReference', () => {
     expect(syntax).not.toBeVisible()
   })
 
-  it("shows this lesson's commands before earlier ones, with inline markup in summaries", async () => {
-    const user = userEvent.setup()
-    render(<CommandReference current={current} earlier={earlier} />)
-    await user.click(screen.getByRole('button', { name: 'Show commands' }))
-
-    expect(
-      screen
-        .getAllByRole('heading', { level: 3 })
-        .map((heading) => heading.textContent),
-    ).toEqual(['This lesson', 'Earlier lessons'])
-    expect(screen.getByText('git commit').tagName).toBe('CODE')
-  })
-
-  it('omits an empty group along with its heading', async () => {
-    const user = userEvent.setup()
-    render(<CommandReference current={[]} earlier={earlier} />)
-    await user.click(screen.getByRole('button', { name: 'Show commands' }))
-
-    expect(screen.queryByText('This lesson')).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Earlier lessons' }),
-    ).toBeVisible()
-  })
-
   it('renders nothing when there are no commands at all', () => {
-    const { container } = render(<CommandReference current={[]} earlier={[]} />)
+    const { container } = render(
+      <CommandReference groups={[]} openSections={[]} />,
+    )
     expect(container).toBeEmptyDOMElement()
   })
 })

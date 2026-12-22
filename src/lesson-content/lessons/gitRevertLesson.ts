@@ -131,6 +131,7 @@ export const gitRevertLesson: ConceptLesson = {
       'You just saw `revert` add a new commit that undoes an old one, keeping both visible in history. Now try it on a commit that isn\'t the most recent one.',
     promptText:
       "A teammate's commit accidentally deleted the recipes file, and someone else has already committed on top of that mistake. Undo just the deletion, without touching anything committed after it.",
+    openReferenceSections: ['this-lesson', 'unit-1a'],
     startingState: challengeStartingState,
     target: {
       branches: {
