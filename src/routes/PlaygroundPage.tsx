@@ -34,8 +34,8 @@ function PlaygroundPage() {
 
   const topbar = (
     <header className="playground-page-topbar">
-      <h1>Playground</h1>
-      <div className="playground-page-actions">
+      <div className="playground-page-title">
+        <h1>Playground</h1>
         {!isMobile && (
           <button
             type="button"
@@ -47,14 +47,14 @@ function PlaygroundPage() {
             {showCommands ? 'Hide commands' : 'Show commands'}
           </button>
         )}
-        <button
-          type="button"
-          className="btn btn-secondary playground-reset-button"
-          onClick={handleReset}
-        >
-          Reset
-        </button>
       </div>
+      <button
+        type="button"
+        className="btn btn-secondary playground-reset-button"
+        onClick={handleReset}
+      >
+        Reset
+      </button>
     </header>
   )
 

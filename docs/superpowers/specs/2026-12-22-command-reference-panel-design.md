@@ -117,7 +117,7 @@ Added after the first build, at the user's request.
   dropped and units that introduce no command are omitted.
 - `CommandReferenceList` renders headed groups and is shared by
   `CommandReference` and `PlaygroundPage`.
-- Desktop: a "Show commands" button in the top bar toggles a scrolling side
+- Desktop: a "Show commands" button beside the page title toggles a scrolling side
   panel left of the workspace. The panel stays mounted and is `hidden` when
   closed, so toggling never remounts `Terminal` or loses its history. Reset
   does not close it.
