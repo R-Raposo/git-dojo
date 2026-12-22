@@ -49,6 +49,12 @@ export const gitCommitAmendLesson: ConceptLesson = {
     metaphorText:
       "It's not a new shipment leaving the dock — it's calling the truck back before it's gone anywhere else, swapping the crate, and sending it out again under the same slot in the schedule. One truck left, not two.",
   },
+  commandReference: [
+    {
+      syntax: 'git commit --amend -m "<message>"',
+      summary: 'Replace the last commit, adding anything staged.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

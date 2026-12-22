@@ -57,6 +57,21 @@ export const gitCheckoutLesson: ConceptLesson = {
     metaphorText:
       'Switching branches is stepping through a door into the alternate workshop: same building, but the benches rearrange themselves to exactly how that timeline left them.',
   },
+  commandReference: [
+    { syntax: 'git checkout <branch>', summary: 'Switch to another branch.' },
+    {
+      syntax: 'git checkout -b <name>',
+      summary: 'Create a branch and switch to it.',
+    },
+    {
+      syntax: 'git switch <branch>',
+      summary: 'Switch branches (the newer spelling).',
+    },
+    {
+      syntax: 'git switch -c <name>',
+      summary: 'Create a branch and switch to it (the newer spelling).',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

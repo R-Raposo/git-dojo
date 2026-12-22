@@ -59,6 +59,12 @@ export const gitDetachedHeadLesson: ConceptLesson = {
     metaphorText:
       'Detached HEAD is a short side trip off the main road. You can wander, look around, even build something new right there. But nothing you do sticks to any of the marked routes unless you plant a new signpost — a branch — before you head back.',
   },
+  commandReference: [
+    {
+      syntax: 'git checkout <commit>',
+      summary: 'Visit a commit directly, detached from any branch.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

@@ -57,6 +57,17 @@ export const gitBranchCleanupLesson: ConceptLesson = {
     metaphorText:
       "Deleting a merged branch is taking down a bookmark once you've copied out everything it marked — the pages themselves stay in the book. Renaming is just relabeling that bookmark's tab because you picked a bad name for it originally; nothing about the book changes either way.",
   },
+  commandReference: [
+    {
+      syntax: 'git branch -d <name>',
+      summary: "Delete a branch that's already merged.",
+    },
+    {
+      syntax: 'git branch -D <name>',
+      summary: "Delete a branch even if it isn't merged.",
+    },
+    { syntax: 'git branch -m <old-name> <new-name>', summary: 'Rename a branch.' },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

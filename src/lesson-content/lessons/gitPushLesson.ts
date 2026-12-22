@@ -79,6 +79,12 @@ export const gitPushLesson: ConceptLesson = {
     metaphorText:
       "It's dropping a filled-in ledger page into the shared mailbox for head office to file — as long as nobody else's page is already sitting where yours would go.",
   },
+  commandReference: [
+    {
+      syntax: 'git push',
+      summary: "Send your branch's new commits to the remote.",
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

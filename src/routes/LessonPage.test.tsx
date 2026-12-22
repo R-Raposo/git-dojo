@@ -28,6 +28,7 @@ const challengeLesson: ConceptLesson = {
     explainerText: 'Explainer text.',
     metaphorText: 'Metaphor text.',
   },
+  commandReference: [],
   walkthroughStartingState: {
     ...createEmptyRepo('walkthrough-start'),
     workingDirectory: { 'notes.txt': 'draft' },
@@ -51,6 +52,7 @@ const commitStepLesson: ConceptLesson = {
     explainerText: 'Explainer text.',
     metaphorText: 'Metaphor text.',
   },
+  commandReference: [],
   walkthroughStartingState: {
     ...createEmptyRepo(),
     stagingArea: { 'menu.txt': 'Espresso\n' },
@@ -80,6 +82,7 @@ const fileEditingLesson: ConceptLesson = {
     explainerText: 'Explainer text.',
     metaphorText: 'Metaphor text.',
   },
+  commandReference: [],
   walkthroughStartingState: {
     ...createEmptyRepo(),
     workingDirectory: { 'notes.txt': 'draft' },

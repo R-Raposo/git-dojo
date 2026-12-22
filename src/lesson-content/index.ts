@@ -1,4 +1,5 @@
 export type {
+  CommandReferenceEntry,
   ConceptLesson,
   LessonExplainer,
   WalkthroughStep,

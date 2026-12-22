@@ -84,6 +84,12 @@ export const gitPushDeleteLesson: ConceptLesson = {
     metaphorText:
       "It's telling head office to take a finished project's label off their filing cabinet — the pages inside (the commits) stay wherever they already got filed, only the label at the front is gone.",
   },
+  commandReference: [
+    {
+      syntax: 'git push origin --delete <branch>',
+      summary: 'Delete a branch on the remote.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

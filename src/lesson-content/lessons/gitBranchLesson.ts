@@ -40,6 +40,13 @@ export const gitBranchLesson: ConceptLesson = {
     metaphorText:
       'Think of it as starting an alternate save file: a parallel timeline that begins exactly where you are now. Your current timeline keeps its name; the new one waits until you decide to play it.',
   },
+  commandReference: [
+    { syntax: 'git branch', summary: 'List branches and mark the current one.' },
+    {
+      syntax: 'git branch <name>',
+      summary: 'Create a branch here without switching to it.',
+    },
+  ],
   walkthroughStartingState: startingState,
   walkthrough: [
     {

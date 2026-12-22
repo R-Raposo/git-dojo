@@ -33,6 +33,9 @@ export const gitDiffLesson: ConceptLesson = {
     metaphorText:
       "It's holding the box up against the packing list: before anything goes on the dock, you compare what's in your hands with what the list says — and spot every difference.",
   },
+  commandReference: [
+    { syntax: 'git diff', summary: "Show changes you haven't staged yet." },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

@@ -68,6 +68,12 @@ export const gitStatusLesson: ConceptLesson = {
     metaphorText:
       "It's the packing checklist for the loading dock: before anything ships, you check what's new on the workshop floor, what's been changed since you packed it, and what's already boxed up on the dock.",
   },
+  commandReference: [
+    {
+      syntax: 'git status',
+      summary: "Show what's staged, changed, and untracked.",
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

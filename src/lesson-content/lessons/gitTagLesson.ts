@@ -70,6 +70,13 @@ export const gitTagLesson: ConceptLesson = {
     metaphorText:
       "A branch is a bookmark that travels with you, sliding forward one page at a time as you write. A tag is a sticky note on one specific page — 'the version we shipped.' You can keep writing past it; the sticky note stays right where you put it.",
   },
+  commandReference: [
+    { syntax: 'git tag', summary: 'List all tags.' },
+    {
+      syntax: 'git tag <name>',
+      summary: 'Put a permanent label on the current commit.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

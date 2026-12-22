@@ -47,6 +47,18 @@ export const gitAddLesson: ConceptLesson = {
     metaphorText:
       "Think of the staging area as a loading dock behind your workshop. `git add` carries a box onto the dock. Nothing ships until the truck leaves — that's a commit — and only what's on the dock goes with it. Put a box on by mistake? `git restore --staged` takes it back off, and the box itself is never damaged.",
   },
+  commandReference: [
+    { syntax: 'git add <file>', summary: 'Stage one file for the next commit.' },
+    { syntax: 'git add .', summary: 'Stage every change at once.' },
+    {
+      syntax: 'git restore --staged <file>',
+      summary: 'Unstage a file, keeping your edits.',
+    },
+    {
+      syntax: 'git status',
+      summary: "Show what's staged, changed, and untracked.",
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

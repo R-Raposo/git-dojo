@@ -107,6 +107,21 @@ export const gitMergeLesson: ConceptLesson = {
     metaphorText:
       'Merging is weaving two timelines back into one rope. A conflict is two writers editing the same sentence of the story — git refuses to guess, and someone has to pick the final wording.',
   },
+  commandReference: [
+    {
+      syntax: 'git merge <branch>',
+      summary: "Bring another branch's work into this one.",
+    },
+    { syntax: 'git merge --abort', summary: 'Cancel a conflicted merge.' },
+    {
+      syntax: 'git checkout --ours <file>',
+      summary: "Resolve a conflict with your branch's version.",
+    },
+    {
+      syntax: 'git checkout --theirs <file>',
+      summary: 'Resolve a conflict with the incoming version.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {
