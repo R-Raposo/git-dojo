@@ -451,6 +451,45 @@ describe('LessonPage', () => {
   })
 })
 
+describe('LessonPage command reference', () => {
+  const addOrigin = 'git remote add origin https://cafe.example/menu.git{Enter}'
+  const addSyntax = 'git remote add <name> <url>'
+
+  it('is absent during the walkthrough, then closed when the challenge starts', async () => {
+    const user = userEvent.setup()
+    renderLessonPage('git-remote')
+    expect(screen.queryByRole('button', { name: 'Show commands' })).not.toBeInTheDocument()
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git remote{Enter}')
+    await user.type(input, addOrigin)
+    await user.type(input, 'git remote{Enter}')
+    expect(screen.queryByRole('button', { name: 'Show commands' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /start challenge/i }))
+    expect(screen.getByRole('button', { name: 'Show commands' })).toBeInTheDocument()
+    expect(screen.getByText(addSyntax)).not.toBeVisible()
+  })
+
+  it('opens on the direct challenge route without disturbing the terminal, and goes away on completion', async () => {
+    const user = userEvent.setup()
+    renderLessonChallengePage('git-remote')
+
+    const input = screen.getByLabelText(/git command input/i)
+    await user.type(input, 'git nope{Enter}')
+    await user.click(screen.getByRole('button', { name: 'Show commands' }))
+
+    expect(screen.getByText(addSyntax)).toBeVisible()
+    expect(screen.getByText('git add .')).toBeVisible()
+    expect(screen.queryByText('git clone')).not.toBeInTheDocument()
+    expect(screen.getByText('git nope')).toBeInTheDocument()
+
+    await user.type(input, addOrigin)
+    expect(screen.getByRole('heading', { name: /lesson complete/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /commands/i })).not.toBeInTheDocument()
+  })
+})
+
 describe('LessonPage mobile layout', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
