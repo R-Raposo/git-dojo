@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyRepo } from '../git-engine'
-import { getCommandReference } from './commandReference'
+import {
+  getCommandReference,
+  getCommandReferenceByUnit,
+} from './commandReference'
 import type { CommandReferenceEntry, ConceptLesson } from './types'
 import type { Unit } from './units'
 
@@ -103,5 +106,32 @@ describe('getCommandReference', () => {
     expect(
       [...current, ...earlier].some((e) => e.syntax.includes('--amend')),
     ).toBe(false)
+  })
+})
+
+describe('getCommandReferenceByUnit', () => {
+  it('groups every command under the unit that first teaches it', () => {
+    expect(
+      getCommandReferenceByUnit(units).map(({ heading, entries }) => [
+        heading,
+        entries.map((e) => e.syntax),
+      ]),
+    ).toEqual([
+      ['One', ['git init', 'git add .', 'git status']],
+      ['Two', ['git log', 'git diff']],
+    ])
+  })
+
+  it('omits a unit that introduces no commands', () => {
+    const empty: Unit = {
+      id: 'u3',
+      title: 'Three',
+      tagline: 'Three.',
+      lessons: [],
+    }
+    const headings = getCommandReferenceByUnit([...units, empty]).map(
+      (g) => g.heading,
+    )
+    expect(headings).toEqual(['One', 'Two'])
   })
 })

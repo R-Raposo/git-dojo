@@ -197,6 +197,42 @@ describe('PlaygroundPage', () => {
   })
 })
 
+describe('PlaygroundPage command reference', () => {
+  it('starts closed, then lists commands from every unit when opened', async () => {
+    const user = userEvent.setup()
+    render(<PlaygroundPage />)
+
+    const button = screen.getByRole('button', { name: 'Show commands' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('git cherry-pick <commit>')).not.toBeVisible()
+
+    await user.click(button)
+
+    expect(screen.getByRole('button', { name: 'Hide commands' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(screen.getByRole('heading', { name: 'Saving Your Work' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Rewriting History' })).toBeVisible()
+    expect(screen.getByText('git cherry-pick <commit>')).toBeVisible()
+  })
+
+  it('keeps terminal history when opened and closed, and stays open on Reset', async () => {
+    const user = userEvent.setup()
+    render(<PlaygroundPage />)
+
+    await user.type(screen.getByLabelText(/git command input/i), 'git nope{Enter}')
+    await user.click(screen.getByRole('button', { name: 'Show commands' }))
+    expect(screen.getByText('git nope')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Hide commands' }))
+    expect(screen.getByText('git nope')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Show commands' }))
+    await user.click(screen.getByRole('button', { name: /^reset$/i }))
+    expect(screen.getByRole('button', { name: 'Hide commands' })).toBeInTheDocument()
+  })
+})
+
 describe('PlaygroundPage mobile layout', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -209,6 +245,18 @@ describe('PlaygroundPage mobile layout', () => {
     expect(screen.getByRole('tab', { name: 'Workspace' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Graph' })).toBeInTheDocument()
     expect(screen.queryByTestId('resizable-panels-column')).not.toBeInTheDocument()
+  })
+
+  it('offers the command reference as its own tab instead of a button', async () => {
+    stubMobileViewport()
+    const user = userEvent.setup()
+    render(<PlaygroundPage />)
+
+    expect(screen.queryByRole('button', { name: 'Show commands' })).not.toBeInTheDocument()
+    expect(screen.getByText('git cherry-pick <commit>')).not.toBeVisible()
+
+    await user.click(screen.getByRole('tab', { name: 'Commands' }))
+    expect(screen.getByText('git cherry-pick <commit>')).toBeVisible()
   })
 
   it('shows the Workspace tab by default, with the Terminal input visible', () => {

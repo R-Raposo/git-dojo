@@ -21,7 +21,7 @@ walkthrough that introduces the commands entirely.
 - Full git documentation, syntax highlighting, or terminal autocomplete.
 - Clicking an entry to type or run it.
 - Command gating of any kind. `Terminal` still accepts everything.
-- Showing the reference during the walkthrough or in `PlaygroundPage`.
+- Showing the reference during the walkthrough.
 - Changes to `git-engine`, `command-parser`, `validation`, or `progress`.
 
 ## Decisions
@@ -107,6 +107,21 @@ directly after the prompt, passing `getCommandReference(lesson.id)`.
 - `.lesson-page-content` already scrolls, so no layout change is needed.
 - On mobile it appears in the Lesson tab. Players switch to Workspace to
   type; `MobileTabs` keeps panels mounted, so the list stays open.
+
+## Playground
+
+Added after the first build, at the user's request.
+
+- `getCommandReferenceByUnit(units = UNITS)` returns every command grouped as
+  `{ heading, entries }` under the unit that first teaches it. Repeats are
+  dropped and units that introduce no command are omitted.
+- `CommandReferenceList` renders headed groups and is shared by
+  `CommandReference` and `PlaygroundPage`.
+- Desktop: a "Show commands" button in the top bar toggles a scrolling side
+  panel left of the workspace. The panel stays mounted and is `hidden` when
+  closed, so toggling never remounts `Terminal` or loses its history. Reset
+  does not close it.
+- Mobile: a "Commands" tab replaces the button.
 
 ## Content
 

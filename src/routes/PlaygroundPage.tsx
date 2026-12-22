@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import CommandReferenceList from '../components/CommandReference/CommandReferenceList'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import MobileTabs from '../components/MobileTabs/MobileTabs'
@@ -7,6 +8,7 @@ import Terminal from '../components/Terminal/Terminal'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { createEmptyRepo } from '../git-engine'
 import type { FileTree, RepoState } from '../git-engine'
+import { getCommandReferenceByUnit } from '../lesson-content'
 import './PlaygroundPage.css'
 
 function PlaygroundPage() {
@@ -15,6 +17,8 @@ function PlaygroundPage() {
     initialized: false,
   })
   const [resetCount, setResetCount] = useState(0)
+  const [showCommands, setShowCommands] = useState(false)
+  const commandsId = useId()
   const isMobile = useIsMobile()
 
   function handleReset() {
@@ -29,13 +33,26 @@ function PlaygroundPage() {
   const topbar = (
     <header className="playground-page-topbar">
       <h1>Playground</h1>
-      <button
-        type="button"
-        className="btn btn-secondary playground-reset-button"
-        onClick={handleReset}
-      >
-        Reset
-      </button>
+      <div className="playground-page-actions">
+        {!isMobile && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={showCommands}
+            aria-controls={commandsId}
+            onClick={() => setShowCommands((shown) => !shown)}
+          >
+            {showCommands ? 'Hide commands' : 'Show commands'}
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn-secondary playground-reset-button"
+          onClick={handleReset}
+        >
+          Reset
+        </button>
+      </div>
     </header>
   )
 
@@ -62,6 +79,8 @@ function PlaygroundPage() {
     </div>
   )
 
+  const commandsElement = <CommandReferenceList groups={getCommandReferenceByUnit()} />
+
   if (isMobile) {
     return (
       <section className="playground-page playground-page-mobile">
@@ -80,6 +99,11 @@ function PlaygroundPage() {
               ),
             },
             { id: 'graph', label: 'Graph', content: graphElement },
+            {
+              id: 'commands',
+              label: 'Commands',
+              content: <div className="playground-commands-mobile">{commandsElement}</div>,
+            },
           ]}
         />
       </section>
@@ -89,23 +113,33 @@ function PlaygroundPage() {
   return (
     <section className="playground-page">
       {topbar}
-      <ResizablePanels
-        dividerLabel="Resize explorer/terminal and commit graph columns"
-        defaultFirstPercent={70}
-        minFirstPercent={65}
-        first={
-          <div className="playground-terminal">
-            <ResizablePanels
-              orientation="vertical"
-              dividerLabel="Resize file explorer and terminal rows"
-              defaultFirstPercent={35}
-              first={explorerElement}
-              second={terminalElement}
-            />
-          </div>
-        }
-        second={graphElement}
-      />
+      <div className="playground-body">
+        <aside
+          id={commandsId}
+          className="playground-commands"
+          aria-label="Command reference"
+          hidden={!showCommands}
+        >
+          {commandsElement}
+        </aside>
+        <ResizablePanels
+          dividerLabel="Resize explorer/terminal and commit graph columns"
+          defaultFirstPercent={70}
+          minFirstPercent={65}
+          first={
+            <div className="playground-terminal">
+              <ResizablePanels
+                orientation="vertical"
+                dividerLabel="Resize file explorer and terminal rows"
+                defaultFirstPercent={35}
+                first={explorerElement}
+                second={terminalElement}
+              />
+            </div>
+          }
+          second={graphElement}
+        />
+      </div>
     </section>
   )
 }
