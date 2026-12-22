@@ -1,8 +1,6 @@
 .lesson-page {
-  max-width: 90rem;
-  margin: 0 auto;
   width: 100%;
-  height: calc(100vh - var(--layout-header-height) - (var(--space-6) * 2));
+  height: calc(100vh - var(--layout-header-height) - (var(--layout-page-padding) * 2));
 }
 
 .lesson-page > .resizable-panels {
@@ -44,6 +42,17 @@
   padding-right: var(--space-4);
 }
 
+.lesson-page-challenge-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.lesson-page-challenge-heading h2 {
+  margin: 0;
+}
+
 .lesson-page-terminal {
   height: 100%;
   display: flex;
@@ -61,7 +70,7 @@
 
 .lesson-page-graph {
   height: 100%;
-  padding: 0 var(--space-2);
+  padding-left: var(--space-2);
   overflow: hidden;
 }
 
@@ -71,7 +80,7 @@
 }
 
 .lesson-page-mobile {
-  height: calc(100vh - var(--layout-header-height) - (var(--space-4) * 2));
+  height: calc(100vh - var(--layout-header-height) - (var(--layout-page-padding) * 2));
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -115,6 +124,7 @@
 
 .lesson-page-mobile .lesson-page-graph {
   height: 100%;
+  padding: 0;
 }
 
 .lesson-page-actions {

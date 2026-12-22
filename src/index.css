@@ -34,6 +34,7 @@
 
   /* layout */
   --layout-header-height: 4rem;
+  --layout-page-padding: var(--space-3);
 }
 
 :root[data-theme='dark'] {
