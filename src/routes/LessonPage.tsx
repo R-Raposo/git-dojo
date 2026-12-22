@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import CommandLine from '../components/CommandLine/CommandLine'
-import CommandReference from '../components/CommandReference/CommandReference'
+import CommandReferenceList from '../components/CommandReference/CommandReferenceList'
+import CommandReferenceToggle from '../components/CommandReference/CommandReferenceToggle'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import InlineMarkup from '../components/InlineMarkup/InlineMarkup'
@@ -44,6 +45,8 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
   )
   const [walkthroughStepIndex, setWalkthroughStepIndex] = useState(0)
   const [terminalResetKey, setTerminalResetKey] = useState(0)
+  const [showCommands, setShowCommands] = useState(false)
+  const commandsId = useId()
 
   if (!maybeLesson) {
     return (
@@ -111,6 +114,8 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
     setTerminalResetKey((key) => key + 1)
   }
 
+  const referenceGroups = getCommandReference(lesson.id)
+
   const lessonContent = (
     <div className="lesson-page-content">
       <p>
@@ -138,16 +143,27 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
       )}
       {phase === 'challenge' && lesson.challenge && (
         <div>
-          <h2>Your Challenge</h2>
+          <div className="lesson-page-challenge-heading">
+            <h2>Your Challenge</h2>
+            {referenceGroups.length > 0 && (
+              <CommandReferenceToggle
+                isOpen={showCommands}
+                panelId={commandsId}
+                onToggle={() => setShowCommands((shown) => !shown)}
+              />
+            )}
+          </div>
           <p>
             <InlineMarkup text={lesson.challenge.promptText} />
           </p>
-          <CommandReference
-            groups={getCommandReference(lesson.id)}
-            openSections={
-              lesson.challenge.openReferenceSections ?? DEFAULT_OPEN_REFERENCE_SECTIONS
-            }
-          />
+          <div id={commandsId} hidden={!showCommands}>
+            <CommandReferenceList
+              groups={referenceGroups}
+              openSections={
+                lesson.challenge.openReferenceSections ?? DEFAULT_OPEN_REFERENCE_SECTIONS
+              }
+            />
+          </div>
         </div>
       )}
       {phase === 'complete' && <h2>Lesson Complete!</h2>}

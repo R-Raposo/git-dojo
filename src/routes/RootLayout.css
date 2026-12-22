@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-6);
+  padding: 0 var(--layout-page-padding);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -61,7 +61,7 @@
 
 .root-layout-main {
   flex: 1;
-  padding: var(--space-6);
+  padding: var(--layout-page-padding);
 }
 
 .root-layout-menu-button {
@@ -122,7 +122,7 @@
     gap: var(--space-2);
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    padding: var(--space-4) var(--space-6);
+    padding: var(--space-4) var(--layout-page-padding);
     z-index: 1;
   }
 
@@ -133,9 +133,5 @@
   .root-layout-nav {
     flex-direction: column;
     gap: var(--space-3);
-  }
-
-  .root-layout-main {
-    padding: var(--space-4);
   }
 }

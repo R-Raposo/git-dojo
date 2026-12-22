@@ -151,6 +151,22 @@ Added after the first build, at the user's request. **This supersedes the
 | `git-detached-head`, `git-cherry-pick` | `this-lesson`, `unit-1a`, `unit-2` |
 | all others | `this-lesson` (default) |
 
+## Icon toggle and layout
+
+Added after the first build, at the user's request. **Supersedes the text
+button described above.**
+
+- `CommandReferenceToggle` is a 2rem book-icon button. Its accessible name and
+  tooltip are "Show commands" / "Hide commands". It sits beside the "Your
+  Challenge" heading in `LessonPage` and beside the title in `PlaygroundPage`.
+- The combined `CommandReference` component is gone. Each page owns the open
+  state and places the toggle and `CommandReferenceList` itself.
+- `--layout-page-padding` (0.75rem) in `src/index.css` is the one source for
+  page and header padding, and for the fixed-height page calculations.
+- `LessonPage` and `PlaygroundPage` have no maximum width.
+- `e2e/command-reference.spec.ts` checks that the open list never makes the
+  page itself scroll.
+
 ## Content
 
 | Lesson | Syntax | Summary |

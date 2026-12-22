@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import CommandReferenceList from '../components/CommandReference/CommandReferenceList'
+import CommandReferenceToggle from '../components/CommandReference/CommandReferenceToggle'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import MobileTabs from '../components/MobileTabs/MobileTabs'
@@ -37,15 +38,11 @@ function PlaygroundPage() {
       <div className="playground-page-title">
         <h1>Playground</h1>
         {!isMobile && (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            aria-expanded={showCommands}
-            aria-controls={commandsId}
-            onClick={() => setShowCommands((shown) => !shown)}
-          >
-            {showCommands ? 'Hide commands' : 'Show commands'}
-          </button>
+          <CommandReferenceToggle
+            isOpen={showCommands}
+            panelId={commandsId}
+            onToggle={() => setShowCommands((shown) => !shown)}
+          />
         )}
       </div>
       <button

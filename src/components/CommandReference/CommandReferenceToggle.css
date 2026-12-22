@@ -1,0 +1,27 @@
+.command-reference-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.command-reference-toggle:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent-rail);
+}
+
+.command-reference-toggle[aria-expanded='true'] {
+  color: var(--color-accent-rail);
+  border-color: var(--color-accent-rail);
+}
