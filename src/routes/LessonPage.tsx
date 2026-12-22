@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import CommandLine from '../components/CommandLine/CommandLine'
+import CommandReference from '../components/CommandReference/CommandReference'
 import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import InlineMarkup from '../components/InlineMarkup/InlineMarkup'
@@ -11,7 +12,7 @@ import Terminal from '../components/Terminal/Terminal'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { createEmptyRepo } from '../git-engine'
 import type { FileTree, RepoState } from '../git-engine'
-import { LESSONS } from '../lesson-content'
+import { getCommandReference, LESSONS } from '../lesson-content'
 import type { ConceptLesson } from '../lesson-content'
 import { markLessonComplete } from '../progress'
 import { advanceWalkthrough, validateGoalState } from '../validation'
@@ -139,6 +140,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
           <p>
             <InlineMarkup text={lesson.challenge.promptText} />
           </p>
+          <CommandReference {...getCommandReference(lesson.id)} />
         </div>
       )}
       {phase === 'complete' && <h2>Lesson Complete!</h2>}

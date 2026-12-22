@@ -107,11 +107,12 @@ A round of dogfooding-driven UX polish has also landed, ad hoc (no tracked issue
 
 Plans for all four (deriving each from a pre-existing design sketch on the local, unpushed `docs/advanced-units-planning` branch — see `docs/superpowers/plans/advanced-units/`) live alongside their implementation reports under the same directory, dated 2026-08-07.
 
+**Issue #37 (on-demand command reference) is also closed.** `ConceptLesson` gained a required `commandReference: CommandReferenceEntry[]` (`{ syntax, summary }`; empty when a lesson teaches no new command, as in `gitignore`). `getCommandReference(lessonId)` (`src/lesson-content/commandReference.ts`) walks `UNITS` in order and returns `{ current, earlier }`, deduplicated by `syntax`. `src/components/CommandReference/` renders both groups behind a "Show commands" toggle, mounted by `LessonPage` only in the `'challenge'` phase. It is reference only: no gating and no click-to-type. `commandReferenceContent.test.ts` checks that every listed syntax parses. Design spec: `docs/superpowers/specs/2026-12-22-command-reference-panel-design.md`; plan: `docs/superpowers/plans/2026-12-22-command-reference-panel.md`.
+
 ## Current known gaps (open GitHub issues, as of 2026-08-07)
 
 The engine/content build-out and visual design pass are both done and the game is fully playable end to end, but dogfooding surfaced a backlog of usability/polish issues, still open:
 
-- **#37** — no on-demand command reference panel exists for goal-state challenges, despite the design spec calling for one.
 - **#38** — `illustrationKey` is defined on `LessonExplainer` but never authored or rendered anywhere; per-lesson metaphor illustrations don't exist.
 - **#40** — `UnitListPage` (renamed from `WorldListPage` by #43) shows only per-lesson ✓ marks, no aggregate "N of M complete" count per unit.
 - **#29** (`priority:low`) — Playwright e2e infra and initial coverage (`/playground`, plus `git-init`/`git-add`/`git-commit` lesson happy paths) exist; the remaining 11 lessons, error paths, and merge-conflict flows still need specs.
