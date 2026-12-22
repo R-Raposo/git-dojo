@@ -49,6 +49,12 @@ export const gitLogLesson: ConceptLesson = {
     metaphorText:
       "It's the shipping ledger: a record of every truck that ever left the dock, in order, with what the shipping note said. Flip it open any time; nothing in the warehouse moves.",
   },
+  commandReference: [
+    {
+      syntax: 'git log',
+      summary: 'List the commits that led to where you are.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

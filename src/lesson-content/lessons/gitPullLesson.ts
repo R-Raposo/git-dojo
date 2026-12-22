@@ -98,6 +98,12 @@ export const gitPullLesson: ConceptLesson = {
     metaphorText:
       "It's checking the shared mailbox and folding whatever's new straight into your own notes — sometimes it slots right in, sometimes you have to reconcile it with what you already wrote.",
   },
+  commandReference: [
+    {
+      syntax: 'git pull',
+      summary: 'Fetch from the remote and merge into your branch.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

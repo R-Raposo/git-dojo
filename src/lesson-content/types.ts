@@ -1,12 +1,24 @@
 import type { ParsedCommand, SupportedCommandName } from '../command-parser'
 import type { RepoState } from '../git-engine'
 
+export interface CommandReferenceEntry {
+  /** Placeholder syntax without backticks, e.g. `git restore --staged <file>`. */
+  syntax: string
+  /** One line saying what it does. May contain backtick inline markup. */
+  summary: string
+}
+
 export interface ConceptLesson {
   id: string
   unitId: string
   title: string
   commandName: SupportedCommandName
   explainer: LessonExplainer
+  /**
+   * Commands this lesson introduces, shown in the on-demand reference during
+   * its own and later challenges. Empty when it teaches no new command.
+   */
+  commandReference: CommandReferenceEntry[]
   walkthroughStartingState: RepoState
   walkthrough: WalkthroughStep[]
   challenge?: GoalStateChallenge

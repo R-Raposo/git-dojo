@@ -81,6 +81,9 @@ export const gitCloneLesson: ConceptLesson = {
     metaphorText:
       "It's bringing home a full photocopy of head office's ledger for a brand-new desk — every page, in order, ready to keep working from.",
   },
+  commandReference: [
+    { syntax: 'git clone', summary: "Copy the remote's whole history here." },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

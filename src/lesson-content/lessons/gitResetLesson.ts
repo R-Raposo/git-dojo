@@ -59,6 +59,20 @@ export const gitResetLesson: ConceptLesson = {
     metaphorText:
       "Rewinding a save file. `--soft` only moves the save-point marker — the room stays exactly as you left it. `--mixed` (the default) also clears what's laid out on the loading dock (the staging area), but leaves the room itself untouched. `--hard` puts the room back exactly as it was at that save point too — the one mode that can lose work sitting out in the open.",
   },
+  commandReference: [
+    {
+      syntax: 'git reset --soft <commit>',
+      summary: 'Move the branch back; keep changes staged.',
+    },
+    {
+      syntax: 'git reset --mixed <commit>',
+      summary: 'Move the branch back; unstage but keep changes.',
+    },
+    {
+      syntax: 'git reset --hard <commit>',
+      summary: 'Move the branch back and discard changes.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

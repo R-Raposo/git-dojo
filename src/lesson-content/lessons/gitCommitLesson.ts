@@ -28,6 +28,16 @@ export const gitCommitLesson: ConceptLesson = {
     metaphorText:
       "A commit is a save point in a game. Once it's written, you can always get back to it — the truck leaves the loading dock, and the shipment is on the record for good.",
   },
+  commandReference: [
+    {
+      syntax: 'git commit -m "<message>"',
+      summary: 'Save everything staged as a new commit.',
+    },
+    {
+      syntax: 'git log',
+      summary: 'List the commits that led to where you are.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

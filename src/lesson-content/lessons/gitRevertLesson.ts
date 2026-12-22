@@ -99,6 +99,12 @@ export const gitRevertLesson: ConceptLesson = {
     metaphorText:
       'Crossing out a mistake in a paper logbook instead of tearing the page out. The original entry is still there, still readable — a new entry right after it says "undo the above." History only grows forward; nothing already written is erased. That\'s exactly why `revert` (unlike `reset --hard`) is safe on a branch other people have already pulled — you never make their copy of history stop matching yours.',
   },
+  commandReference: [
+    {
+      syntax: 'git revert <commit>',
+      summary: 'Add a new commit that undoes an earlier one.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

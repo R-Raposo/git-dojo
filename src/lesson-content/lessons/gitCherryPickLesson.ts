@@ -118,6 +118,12 @@ export const gitCherryPickLesson: ConceptLesson = {
     metaphorText:
       "Copying one page out of someone else's notebook into yours, in your own handwriting. You take just that one entry's content, not their whole notebook — it becomes a new entry of your own with a new date. The original page in their notebook is untouched.",
   },
+  commandReference: [
+    {
+      syntax: 'git cherry-pick <commit>',
+      summary: 'Copy one commit onto the current branch.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

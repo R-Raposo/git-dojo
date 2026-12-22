@@ -56,6 +56,7 @@ export const gitignoreLesson: ConceptLesson = {
     metaphorText:
       "Think of .gitignore as a note taped to the loading dock: \"don't bother bringing these up.\" The workshop floor can still be covered in them — they're just invisible to the checklist and the automatic sweep. Anyone who really wants to ship one can still carry it up by name.",
   },
+  commandReference: [],
   walkthroughStartingState,
   walkthrough: [
     {

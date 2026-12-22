@@ -79,6 +79,16 @@ export const gitFetchLesson: ConceptLesson = {
     metaphorText:
       "It's peeking in the mailbox without taking anything out yet: you now know what's there, but your own desk hasn't changed.",
   },
+  commandReference: [
+    {
+      syntax: 'git fetch',
+      summary: "Download the remote's news without merging it.",
+    },
+    {
+      syntax: 'git merge origin/main',
+      summary: 'Merge what you fetched into your branch.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

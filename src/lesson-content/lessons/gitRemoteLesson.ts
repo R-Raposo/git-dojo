@@ -17,6 +17,13 @@ export const gitRemoteLesson: ConceptLesson = {
     metaphorText:
       "Think of origin as a shared mailbox: a drop point every location's laptop can read from and write to, separate from what's sitting on any one desk.",
   },
+  commandReference: [
+    { syntax: 'git remote', summary: "List the remotes you've registered." },
+    {
+      syntax: 'git remote add <name> <url>',
+      summary: 'Register a remote under a name.',
+    },
+  ],
   walkthroughStartingState,
   walkthrough: [
     {

@@ -14,6 +14,7 @@ const unit2Lesson: ConceptLesson = {
   title: 'Test Branch Lesson',
   commandName: 'init',
   explainer: { explainerText: 'Explainer.', metaphorText: 'Metaphor.' },
+  commandReference: [],
   walkthroughStartingState: createEmptyRepo('fixture-start'),
   walkthrough: [
     { narration: 'Run init.', command: 'git init', accepted: [{ type: 'init' }] },
