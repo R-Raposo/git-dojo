@@ -161,6 +161,7 @@ export const gitCherryPickLesson: ConceptLesson = {
       "You just copied one finished commit from another branch onto main, leaving that branch's unfinished work behind. Now do the same thing again, from scratch.",
     promptText:
       "A hotfix commit landed on the experiment branch by mistake — it should also be on main right now, without pulling in experiment's other, unfinished commit.",
+    openReferenceSections: ['this-lesson', 'unit-1a', 'unit-2'],
     startingState: challengeStartingState,
     target: {
       branches: {

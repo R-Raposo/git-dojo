@@ -177,6 +177,7 @@ export const gitMergeLesson: ConceptLesson = {
       "You've seen all three merge outcomes: fast-forward, a clean merge commit, and a conflict resolved with `git checkout --ours`/`--theirs`, `git add`, then `git commit`. Now weave one together yourself.",
     promptText:
       'The holiday-menu branch and main have both rewritten menu.txt since they split. Merge holiday-menu into main and resolve the conflict keeping the holiday version, then finish the merge with any commit message. If it goes wrong, `git merge --abort` resets the attempt.',
+    openReferenceSections: ['this-lesson', 'unit-1a'],
     startingState: challengeStartingState,
     target: {
       branches: {

@@ -32,5 +32,9 @@ export { gitFetchLesson } from './lessons/gitFetchLesson'
 export { gitResetLesson } from './lessons/gitResetLesson'
 export type { Unit } from './units'
 export { UNITS, LESSONS } from './units'
-export type { CommandReferenceGroup, CommandReferenceGroups } from './commandReference'
-export { getCommandReference, getCommandReferenceByUnit } from './commandReference'
+export type { CommandReferenceGroup } from './commandReference'
+export {
+  getCommandReference,
+  getCommandReferenceByUnit,
+  THIS_LESSON_SECTION,
+} from './commandReference'

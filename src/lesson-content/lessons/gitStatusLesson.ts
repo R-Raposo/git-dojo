@@ -109,6 +109,7 @@ export const gitStatusLesson: ConceptLesson = {
       "You've read the checklist through untracked, modified, staged, and clean files. Now use `git status` to work out what's out of sync here.",
     promptText:
       "Something's out of sync in this repository, but nobody will tell you what. Use `git status` to find out, then get every file saved — status should end up reporting a completely clean tree.",
+    openReferenceSections: ['this-lesson', 'unit-1a'],
     startingState: challengeStartingState,
     target: {
       branches: { main: { tree: CHALLENGE_CLEAN_TREE } },

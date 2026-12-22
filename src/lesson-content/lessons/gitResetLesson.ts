@@ -109,6 +109,7 @@ export const gitResetLesson: ConceptLesson = {
       "You've seen `--soft` and `--mixed` move the save marker while keeping different amounts of the room intact. Now put that to use.",
     promptText:
       "Your last commit accidentally got made before you finished editing — the specials file still needs work. Undo that commit, but keep your edits sitting out so you can finish them, then stage the real fix and commit properly.",
+    openReferenceSections: ['this-lesson', 'unit-1a'],
     startingState: challengeStartingState,
     target: {
       branches: {

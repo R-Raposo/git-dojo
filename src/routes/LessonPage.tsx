@@ -12,12 +12,14 @@ import Terminal from '../components/Terminal/Terminal'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { createEmptyRepo } from '../git-engine'
 import type { FileTree, RepoState } from '../git-engine'
-import { getCommandReference, LESSONS } from '../lesson-content'
+import { getCommandReference, LESSONS, THIS_LESSON_SECTION } from '../lesson-content'
 import type { ConceptLesson } from '../lesson-content'
 import { markLessonComplete } from '../progress'
 import { advanceWalkthrough, validateGoalState } from '../validation'
 import type { ExecuteResult, ParsedCommand } from '../command-parser'
 import './LessonPage.css'
+
+const DEFAULT_OPEN_REFERENCE_SECTIONS = [THIS_LESSON_SECTION]
 
 type LessonPhase = 'walkthrough' | 'walkthroughComplete' | 'challenge' | 'complete'
 
@@ -140,7 +142,12 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
           <p>
             <InlineMarkup text={lesson.challenge.promptText} />
           </p>
-          <CommandReference {...getCommandReference(lesson.id)} />
+          <CommandReference
+            groups={getCommandReference(lesson.id)}
+            openSections={
+              lesson.challenge.openReferenceSections ?? DEFAULT_OPEN_REFERENCE_SECTIONS
+            }
+          />
         </div>
       )}
       {phase === 'complete' && <h2>Lesson Complete!</h2>}

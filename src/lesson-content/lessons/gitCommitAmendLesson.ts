@@ -85,6 +85,7 @@ export const gitCommitAmendLesson: ConceptLesson = {
       "You staged a fix and used `git commit --amend` to correct your last save point's message and contents in place, without adding a second entry to the ledger. Now do it yourself.",
     promptText:
       "Your last commit has a typo in its message, and recipes.txt never made it in even though it's sitting right there. Fix both — without creating a second commit.",
+    openReferenceSections: ['this-lesson', 'unit-1a'],
     startingState: challengeStartingState,
     target: {
       branches: {

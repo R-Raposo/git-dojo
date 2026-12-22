@@ -213,7 +213,10 @@ describe('PlaygroundPage command reference', () => {
       'true',
     )
     expect(screen.getByRole('heading', { name: 'Saving Your Work' })).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Rewriting History' })).toBeVisible()
+    expect(screen.getByText('git init')).toBeVisible()
+    expect(screen.getByText('git cherry-pick <commit>')).not.toBeVisible()
+
+    await user.click(screen.getByRole('heading', { name: 'Rewriting History' }))
     expect(screen.getByText('git cherry-pick <commit>')).toBeVisible()
   })
 
@@ -253,10 +256,10 @@ describe('PlaygroundPage mobile layout', () => {
     render(<PlaygroundPage />)
 
     expect(screen.queryByRole('button', { name: 'Show commands' })).not.toBeInTheDocument()
-    expect(screen.getByText('git cherry-pick <commit>')).not.toBeVisible()
+    expect(screen.getByText('git init')).not.toBeVisible()
 
     await user.click(screen.getByRole('tab', { name: 'Commands' }))
-    expect(screen.getByText('git cherry-pick <commit>')).toBeVisible()
+    expect(screen.getByText('git init')).toBeVisible()
   })
 
   it('shows the Workspace tab by default, with the Terminal input visible', () => {

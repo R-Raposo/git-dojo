@@ -123,6 +123,34 @@ Added after the first build, at the user's request.
   does not close it.
 - Mobile: a "Commands" tab replaces the button.
 
+## Collapsible sections
+
+Added after the first build, at the user's request. **This supersedes the
+`current`/`earlier` split described under "Lookup helper", "Component", and
+"Integration" above.**
+
+- `getCommandReference(lessonId)` now returns a list of
+  `{ id, heading, entries }` groups: `this-lesson` first (omitted if empty),
+  then earlier commands grouped by unit, with the unit id as the group id.
+  Ordering, deduplication, and the no-later-commands rule are unchanged.
+- `CommandReferenceList` renders each group as a native `<details>` card with
+  a header bar, arrow, and command count. Sections toggle independently.
+- `openSections` sets which groups start expanded. It only seeds the state;
+  the player's own toggling survives re-renders.
+- `GoalStateChallenge.openReferenceSections?: string[]` configures this per
+  challenge, replacing the default of `['this-lesson']`. Set it when solving
+  the challenge leans on earlier commands.
+- `PlaygroundPage` starts with `unit-1a` expanded.
+- A content test checks that every challenge opens at least one section and
+  names only sections that exist for that lesson.
+
+| Challenge | Sections open at first |
+| --- | --- |
+| `git-commit`, `git-status`, `git-commit-amend`, `git-merge`, `git-reset`, `git-revert` | `this-lesson`, `unit-1a` |
+| `gitignore` (no commands of its own) | `unit-1a` |
+| `git-detached-head`, `git-cherry-pick` | `this-lesson`, `unit-1a`, `unit-2` |
+| all others | `this-lesson` (default) |
+
 ## Content
 
 | Lesson | Syntax | Summary |
