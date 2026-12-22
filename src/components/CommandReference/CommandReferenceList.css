@@ -62,7 +62,10 @@
   font-size: 0.9375rem;
 }
 
+/* Positioned so the sr-only text inside is clipped by the scrolling panel
+   rather than stretching the whole page. */
 .command-reference-count {
+  position: relative;
   font-size: 0.8125rem;
   color: var(--color-text-muted);
 }
