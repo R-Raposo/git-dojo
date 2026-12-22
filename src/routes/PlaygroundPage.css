@@ -22,9 +22,10 @@
   font-size: 1.5rem;
 }
 
-.playground-page-actions {
+.playground-page-title {
   display: flex;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-4);
 }
 
 .playground-body {
