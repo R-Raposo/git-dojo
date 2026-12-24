@@ -1,4 +1,4 @@
-import CommitGraph from '../components/CommitGraph/CommitGraph'
+import InspectableCommitGraph from '../components/InspectableCommitGraph/InspectableCommitGraph'
 import { DEV_COMMIT_GRAPH_FIXTURES } from './devCommitGraphFixtures'
 import './DevCommitGraphPage.css'
 
@@ -15,7 +15,7 @@ function DevCommitGraphPage() {
           <section key={fixture.id}>
             <h2>{fixture.title}</h2>
             <p>{fixture.description}</p>
-            <CommitGraph repoState={fixture.repoState} interactive />
+            <InspectableCommitGraph repoState={fixture.repoState} />
           </section>
         ))}
       </div>

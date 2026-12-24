@@ -1,0 +1,5 @@
+/* Exists only to observe events; the graph keeps sizing against the page's
+   own container. */
+.inspectable-commit-graph {
+  display: contents;
+}

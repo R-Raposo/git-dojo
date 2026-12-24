@@ -3,10 +3,10 @@ import { useParams } from 'react-router-dom'
 import CommandLine from '../components/CommandLine/CommandLine'
 import CommandReferenceList from '../components/CommandReference/CommandReferenceList'
 import CommandReferenceToggle from '../components/CommandReference/CommandReferenceToggle'
-import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
 import InlineMarkup from '../components/InlineMarkup/InlineMarkup'
 import LessonActionLink from '../components/LessonActionLink/LessonActionLink'
+import InspectableCommitGraph from '../components/InspectableCommitGraph/InspectableCommitGraph'
 import MobileTabs from '../components/MobileTabs/MobileTabs'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
@@ -200,7 +200,7 @@ function LessonPage({ startInChallenge = false }: LessonPageProps) {
 
   const graphElement = (
     <div className="lesson-page-graph">
-      <CommitGraph repoState={repoState} interactive />
+      <InspectableCommitGraph repoState={repoState} />
     </div>
   )
 

@@ -55,7 +55,7 @@ describe('PlaygroundPage', () => {
     await user.type(commandInput, 'git commit -m "add readme"{Enter}')
 
     expect(
-      screen.getByRole('img', { name: 'Commit graph' }),
+      screen.getByRole('group', { name: 'Commit graph' }),
     ).toBeInTheDocument()
     expect(screen.getByText('add readme')).toBeInTheDocument()
   })

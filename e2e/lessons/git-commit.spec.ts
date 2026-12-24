@@ -5,7 +5,7 @@ test('git-commit lesson: walkthrough then challenge happy path', async ({
 }) => {
   await page.goto('/learn/git-commit')
   const commandInput = page.getByLabel('git command input')
-  const commitGraph = page.getByRole('img', { name: 'Commit graph' })
+  const commitGraph = page.getByRole('group', { name: 'Commit graph' })
 
   await expect(page.getByRole('heading', { name: 'Walkthrough' })).toBeVisible()
 

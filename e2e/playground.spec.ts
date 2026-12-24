@@ -26,7 +26,7 @@ test.describe('Playground', () => {
       '[main] First save',
     )
 
-    const commitGraph = page.getByRole('img', { name: 'Commit graph' })
+    const commitGraph = page.getByRole('group', { name: 'Commit graph' })
     await expect(commitGraph.getByText('First save')).toBeVisible()
   })
 
