@@ -72,6 +72,8 @@ export const gitPushLesson: ConceptLesson = {
   id: 'git-push',
   unitId: 'unit-3',
   title: 'git push',
+  summary:
+    'Send your local commits to the remote so others can get them.',
   commandName: 'push',
   explainer: {
     explainerText:

@@ -42,6 +42,8 @@ export const gitLogLesson: ConceptLesson = {
   id: 'git-log',
   unitId: 'unit-1b',
   title: 'git log',
+  summary:
+    'Read back through your save points, newest first, to see what was saved.',
   commandName: 'log',
   explainer: {
     explainerText:

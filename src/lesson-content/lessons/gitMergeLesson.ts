@@ -100,6 +100,8 @@ export const gitMergeLesson: ConceptLesson = {
   id: 'git-merge',
   unitId: 'unit-2',
   title: 'git merge',
+  summary:
+    "Bring another branch's work into yours, and settle the conflict when both sides changed the same thing.",
   commandName: 'merge',
   explainer: {
     explainerText:

@@ -42,6 +42,8 @@ export const gitCommitAmendLesson: ConceptLesson = {
   id: 'git-commit-amend',
   unitId: 'unit-1b',
   title: 'git commit --amend',
+  summary:
+    'Fix your latest commit, whether that is a typo in the message or a forgotten file, without adding a second one.',
   commandName: 'commit',
   explainer: {
     explainerText:

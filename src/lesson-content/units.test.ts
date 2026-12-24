@@ -57,6 +57,12 @@ describe('LESSONS', () => {
   })
 })
 
+describe('lesson summaries', () => {
+  it.each(Object.values(LESSONS))('$id has a summary for its tooltip', (lesson) => {
+    expect(lesson.summary?.trim()).toBeTruthy()
+  })
+})
+
 describe('deriveLessons', () => {
   it("throws when a lesson is listed under a unit that doesn't match its unitId", () => {
     const units = [

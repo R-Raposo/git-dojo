@@ -26,6 +26,8 @@ export const gitDiffLesson: ConceptLesson = {
   id: 'git-diff',
   unitId: 'unit-1b',
   title: 'git diff',
+  summary:
+    'See what changed inside your files before you stage them.',
   commandName: 'diff',
   explainer: {
     explainerText:

@@ -111,6 +111,8 @@ export const gitCherryPickLesson: ConceptLesson = {
   id: 'git-cherry-pick',
   unitId: 'unit-4',
   title: 'git cherry-pick',
+  summary:
+    'Copy a single commit from another branch without bringing the rest along.',
   commandName: 'cherry-pick',
   explainer: {
     explainerText:

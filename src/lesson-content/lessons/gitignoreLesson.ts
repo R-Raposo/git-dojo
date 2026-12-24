@@ -48,6 +48,8 @@ export const gitignoreLesson: ConceptLesson = {
   id: 'gitignore',
   unitId: 'unit-1a',
   title: '.gitignore',
+  summary:
+    'Tell Git which files to leave alone, so logs and scratch notes stay out of your save points.',
   commandName: 'add',
   allowsFileEditing: true,
   explainer: {

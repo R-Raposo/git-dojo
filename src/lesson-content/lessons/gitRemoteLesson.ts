@@ -10,6 +10,8 @@ export const gitRemoteLesson: ConceptLesson = {
   id: 'git-remote',
   unitId: 'unit-3',
   title: 'git remote',
+  summary:
+    'Connect your repository to a shared copy that lives somewhere else.',
   commandName: 'remote',
   explainer: {
     explainerText:

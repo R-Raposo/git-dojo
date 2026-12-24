@@ -91,6 +91,8 @@ export const gitPullLesson: ConceptLesson = {
   id: 'git-pull',
   unitId: 'unit-3',
   title: 'git pull',
+  summary:
+    'Download new commits from the remote and merge them into your branch in one step.',
   commandName: 'pull',
   explainer: {
     explainerText:

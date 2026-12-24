@@ -51,6 +51,8 @@ export const gitDetachedHeadLesson: ConceptLesson = {
   id: 'git-detached-head',
   unitId: 'unit-2',
   title: 'Detached HEAD',
+  summary:
+    'Visit an old commit directly, and learn how to keep any work you do while you are there.',
   commandName: 'checkout',
   allowsFileEditing: true,
   explainer: {

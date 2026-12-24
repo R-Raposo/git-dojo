@@ -74,6 +74,8 @@ export const gitCloneLesson: ConceptLesson = {
   id: 'git-clone',
   unitId: 'unit-3',
   title: 'git clone',
+  summary:
+    'Download a complete copy of a remote repository, history included.',
   commandName: 'clone',
   explainer: {
     explainerText:
