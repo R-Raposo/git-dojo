@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import AppBackground from '../components/AppBackground/AppBackground'
+import GitHubLink from '../components/GitHubLink/GitHubLink'
 import ThemeToggle from '../components/ThemeToggle/ThemeToggle'
 import './RootLayout.css'
 
@@ -46,6 +47,7 @@ function RootLayout() {
               </Link>
             </nav>
           </div>
+          <GitHubLink />
           <ThemeToggle />
           <button
             type="button"

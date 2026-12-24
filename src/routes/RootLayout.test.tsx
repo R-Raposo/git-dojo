@@ -84,4 +84,14 @@ describe('RootLayout', () => {
     expect(navPanel).not.toBeNull()
     expect(navPanel!.contains(themeToggle)).toBe(false)
   })
+
+  it('keeps the GitHub link outside the collapsible mobile nav panel', () => {
+    renderRootLayout()
+
+    const gitHubLink = screen.getByRole('link', { name: /github/i })
+    const navPanel = document.getElementById('root-layout-mobile-nav')
+
+    expect(navPanel).not.toBeNull()
+    expect(navPanel!.contains(gitHubLink)).toBe(false)
+  })
 })
