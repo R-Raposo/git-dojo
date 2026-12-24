@@ -26,6 +26,11 @@ export { amend } from './operations/amend'
 export { status } from './operations/status'
 export { log } from './operations/log'
 export { diff } from './operations/diff'
+export { diffCommit } from './operations/diffCommit'
+export type {
+  CommitFileChange,
+  CommitFileChangeStatus,
+} from './operations/diffCommit'
 export { branch } from './operations/branch'
 export { deleteBranch } from './operations/deleteBranch'
 export { renameBranch } from './operations/renameBranch'
