@@ -25,6 +25,7 @@ describe('amend', () => {
     const repoWithConflict: RepoState = {
       ...repo,
       mergeConflict: {
+        operation: 'merge',
         theirBranchName: 'other',
         theirCommitId: 'fake-id',
         conflictedPaths: ['a.txt'],

@@ -26,9 +26,18 @@ export type Head =
   | { type: 'branch'; branchName: BranchName }
   | { type: 'detached'; commitId: CommitId }
 
-/** Present only while a conflicted merge is in progress. */
+/** The operation that stopped on a conflict. `pull` counts as a merge. */
+export type ConflictOperation = 'merge' | 'cherry-pick' | 'revert'
+
+/** Present only while a conflicted merge, cherry-pick or revert is in progress. */
 export interface MergeConflict {
+  /** Decides the concluding commit's parents: only a merge joins two histories. */
+  operation: ConflictOperation
   theirBranchName: BranchName
+  /**
+   * The commit whose tree is the "theirs" side. Not always the commit the
+   * player named: a revert points at the reverted commit's parent.
+   */
   theirCommitId: CommitId
   conflictedPaths: FilePath[]
 }
@@ -54,7 +63,7 @@ export interface RepoState {
   remotes: Record<string, Remote>
   /** Remote-tracking refs, keyed like `"origin/main"`, updated by fetch/pull/clone/push without touching local branches. */
   remoteTrackingBranches: Record<string, CommitId>
-  /** Set by a conflicted merge; cleared by the concluding commit or merge --abort. */
+  /** Set by a conflicted merge, cherry-pick or revert; cleared by the concluding commit or merge --abort. */
   mergeConflict?: MergeConflict
   /** Set to false only for a repo that hasn't run `git init` yet. Absent or true means a real repo. */
   initialized?: boolean

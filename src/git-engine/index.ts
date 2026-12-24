@@ -15,6 +15,7 @@ export type {
   Remote,
   RepoState,
   MergeConflict,
+  ConflictOperation,
 } from './types'
 
 export { createEmptyRepo } from './createEmptyRepo'

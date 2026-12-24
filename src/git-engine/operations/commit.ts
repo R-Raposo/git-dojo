@@ -14,21 +14,35 @@ function containsConflictMarkers(tree: FileTree): boolean {
   )
 }
 
+/** Adds the commit and moves HEAD to it: the current branch, or HEAD itself when detached. */
+function advanceHead(repoState: RepoState, newCommit: Commit): RepoState {
+  const commits = { ...repoState.commits, [newCommit.id]: newCommit }
+  if (repoState.head.type === 'detached') {
+    return { ...repoState, commits, head: { type: 'detached', commitId: newCommit.id } }
+  }
+  return {
+    ...repoState,
+    commits,
+    branches: { ...repoState.branches, [repoState.head.branchName]: newCommit.id },
+  }
+}
+
 export function commit(repoState: RepoState, message: string): RepoState {
   const parentId = resolveHeadCommitId(repoState)
   const conflict = repoState.mergeConflict
 
   if (conflict !== undefined) {
-    if (repoState.head.type !== 'branch' || parentId === undefined) return repoState
+    if (parentId === undefined) return repoState
     const allResolved = conflict.conflictedPaths.every(
       (path) => repoState.stagingArea[path] !== undefined,
     )
     if (!allResolved || containsConflictMarkers(repoState.stagingArea)) {
       return repoState
     }
-    const mergeCommit: Commit = {
+    const concludingCommit: Commit = {
       id: crypto.randomUUID(),
-      parents: [parentId, conflict.theirCommitId],
+      parents:
+        conflict.operation === 'merge' ? [parentId, conflict.theirCommitId] : [parentId],
       message,
       timestamp: Date.now(),
       tree: { ...repoState.stagingArea },
@@ -37,15 +51,7 @@ export function commit(repoState: RepoState, message: string): RepoState {
     for (const path of conflict.conflictedPaths) {
       workingDirectory[path] = repoState.stagingArea[path]
     }
-    const next: RepoState = {
-      ...repoState,
-      commits: { ...repoState.commits, [mergeCommit.id]: mergeCommit },
-      branches: {
-        ...repoState.branches,
-        [repoState.head.branchName]: mergeCommit.id,
-      },
-      workingDirectory,
-    }
+    const next: RepoState = { ...advanceHead(repoState, concludingCommit), workingDirectory }
     delete next.mergeConflict
     return next
   }
@@ -64,19 +70,5 @@ export function commit(repoState: RepoState, message: string): RepoState {
     tree: { ...repoState.stagingArea },
   }
 
-  const commits = { ...repoState.commits, [newCommit.id]: newCommit }
-
-  if (repoState.head.type === 'detached') {
-    return {
-      ...repoState,
-      commits,
-      head: { type: 'detached', commitId: newCommit.id },
-    }
-  }
-
-  const branches = {
-    ...repoState.branches,
-    [repoState.head.branchName]: newCommit.id,
-  }
-  return { ...repoState, commits, branches }
+  return advanceHead(repoState, newCommit)
 }

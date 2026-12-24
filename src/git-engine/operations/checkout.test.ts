@@ -74,7 +74,7 @@ describe('checkout', () => {
   it('is a no-op during a merge conflict', () => {
     const repo: RepoState = {
       ...repoWithTwoBranches(),
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c2', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c2', conflictedPaths: [] },
     }
     expect(checkout(repo, 'feature')).toBe(repo)
   })

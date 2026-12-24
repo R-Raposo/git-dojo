@@ -103,6 +103,7 @@ describe('merge: conflict', () => {
     expect(Object.keys(result.commits)).toHaveLength(3)
     expect(result.branches['main']).toBe('c2')
     expect(result.mergeConflict).toEqual({
+      operation: 'merge',
       theirBranchName: 'other',
       theirCommitId: 'c3',
       conflictedPaths: ['a.txt'],

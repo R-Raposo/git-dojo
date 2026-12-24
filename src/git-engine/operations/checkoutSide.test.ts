@@ -17,6 +17,7 @@ function conflictedRepo(): RepoState {
     stagingArea: {},
     workingDirectory: { 'a.txt': MARKERS },
     mergeConflict: {
+      operation: 'merge',
       theirBranchName: 'other',
       theirCommitId: 'theirs',
       conflictedPaths: ['a.txt'],

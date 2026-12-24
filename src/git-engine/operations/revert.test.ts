@@ -117,6 +117,7 @@ describe('revert: conflict', () => {
     expect(Object.keys(result.commits)).toHaveLength(before)
     expect(result.branches['main']).toBe('c3')
     expect(result.mergeConflict).toEqual({
+      operation: 'revert',
       theirBranchName: 'Revert "set to X"',
       theirCommitId: 'c1',
       conflictedPaths: ['a.txt'],
@@ -166,7 +167,7 @@ describe('revert: no-ops', () => {
     const repo = tipRevertRepo()
     const withConflict: RepoState = {
       ...repo,
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: ['a.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: ['a.txt'] },
     }
     expect(revert(withConflict, 'HEAD')).toBe(withConflict)
   })

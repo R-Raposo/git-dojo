@@ -81,6 +81,7 @@ describe('cherryPick: conflict', () => {
     expect(Object.keys(result.commits)).toHaveLength(before)
     expect(result.branches['main']).toBe('c2')
     expect(result.mergeConflict).toEqual({
+      operation: 'cherry-pick',
       theirBranchName: 'set to Y',
       theirCommitId: 's1',
       conflictedPaths: ['a.txt'],
@@ -108,7 +109,7 @@ describe('cherryPick: no-ops', () => {
     const repo = divergedRepo()
     const withConflict: RepoState = {
       ...repo,
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: ['a.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: ['a.txt'] },
     }
     expect(cherryPick(withConflict, 'w1')).toBe(withConflict)
   })

@@ -41,7 +41,7 @@ describe('branch', () => {
   it('is a no-op during a merge conflict', () => {
     const repo: RepoState = {
       ...repoWithOneCommit(),
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
     }
     expect(branch(repo, 'feature')).toBe(repo)
   })
