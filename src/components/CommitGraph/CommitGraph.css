@@ -72,3 +72,25 @@
   font-size: 0.8125rem;
   min-width: 2.25rem;
 }
+
+.commit-graph-node-button {
+  cursor: pointer;
+  outline: none;
+}
+
+.commit-graph-viewport-dragging .commit-graph-node-button {
+  cursor: grabbing;
+}
+
+.commit-graph-node-button .commit-graph-node-pill {
+  transition: fill-opacity 0.12s ease;
+}
+
+.commit-graph-node-button:hover .commit-graph-node-pill {
+  fill-opacity: 0.55;
+}
+
+.commit-graph-node-button:focus-visible .commit-graph-node-pill {
+  stroke: var(--color-text-on-dark-strong);
+  stroke-width: 2;
+}

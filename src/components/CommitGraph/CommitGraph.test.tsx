@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import CommitGraph from './CommitGraph'
 import type { RepoState } from '../../git-engine'
 import { MAX_SCALE, MIN_SCALE, clampPan, zoomIn } from './zoomPan'
@@ -866,22 +866,93 @@ describe('CommitGraph', () => {
     expect(outerTy + scale * minY + ty).toBeCloseTo(minY, 5)
   })
 
-  it('toggles the dragging class between pointerdown and pointerup', async () => {
-    const user = userEvent.setup()
+  it('starts dragging only once the pointer has moved more than 4px', () => {
     const { container } = render(
       <CommitGraph repoState={repoWithOneCommit()} interactive />,
     )
-    const zoomIn = screen.getByRole('button', { name: 'Zoom in' })
-    await user.click(zoomIn)
-
     const viewport = container.querySelector('.commit-graph-viewport')!
-    expect(viewport.className).not.toContain('commit-graph-viewport-dragging')
 
-    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
-    expect(viewport.className).toContain('commit-graph-viewport-dragging')
+    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 97, clientY: 98 })
+    expect(viewport).not.toHaveClass('commit-graph-viewport-dragging')
+    expect(readTransform(container)).toMatchObject({ tx: 0, ty: 0 })
 
-    fireEvent.pointerUp(viewport, { pointerId: 1, clientX: 0, clientY: 0 })
-    expect(viewport.className).not.toContain('commit-graph-viewport-dragging')
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 90, clientY: 100 })
+    expect(viewport).toHaveClass('commit-graph-viewport-dragging')
+
+    fireEvent.pointerUp(viewport, { pointerId: 1, clientX: 90, clientY: 100 })
+    expect(viewport).not.toHaveClass('commit-graph-viewport-dragging')
+  })
+
+  it('forgets a press that leaves the viewport before dragging starts', () => {
+    const { container } = render(
+      <CommitGraph repoState={repoWithOneCommit()} interactive />,
+    )
+    const viewport = container.querySelector('.commit-graph-viewport')!
+
+    fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 100, clientY: 100 })
+    fireEvent.pointerLeave(viewport, { pointerId: 1 })
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 50, clientY: 50 })
+
+    expect(viewport).not.toHaveClass('commit-graph-viewport-dragging')
+  })
+
+  describe('commit selection', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'first', timestamp: 1, tree: {} },
+        b: { id: 'b', parents: ['a'], message: 'second', timestamp: 2, tree: {} },
+      },
+      branches: { main: 'b' },
+    })
+
+    it('reports the clicked commit and the pointer position', () => {
+      const onCommitSelect = vi.fn()
+      render(
+        <CommitGraph repoState={repo} interactive onCommitSelect={onCommitSelect} />,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show commit: first' }), {
+        detail: 1,
+        clientX: 30,
+        clientY: 40,
+      })
+
+      expect(onCommitSelect).toHaveBeenCalledExactlyOnceWith('a', { x: 30, y: 40 })
+    })
+
+    it.each(['{Enter}', ' '])('selects the focused commit with "%s"', async (key) => {
+      const user = userEvent.setup()
+      const onCommitSelect = vi.fn()
+      render(
+        <CommitGraph repoState={repo} interactive onCommitSelect={onCommitSelect} />,
+      )
+      const node = screen.getByRole('button', { name: 'Show commit: second' })
+      vi.spyOn(node.querySelector('circle')!, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(10, 20, 12, 12),
+      )
+
+      node.focus()
+      await user.keyboard(key)
+
+      expect(onCommitSelect).toHaveBeenCalledExactlyOnceWith('b', { x: 16, y: 26 })
+    })
+
+    it('exposes the graph as a group so its commit buttons are reachable', () => {
+      render(<CommitGraph repoState={repo} interactive onCommitSelect={() => {}} />)
+      expect(screen.getByRole('group', { name: 'Commit graph' })).toBeInTheDocument()
+    })
+
+    it.each([
+      ['no callback', { interactive: true }],
+      ['a non-interactive graph', { onCommitSelect: () => {} }],
+    ])('stays a plain image with %s', (_label, props) => {
+      render(<CommitGraph repoState={repo} {...props} />)
+      expect(screen.getByRole('img', { name: 'Commit graph' })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^Show commit/ }),
+      ).not.toBeInTheDocument()
+    })
   })
 
   describe('auto-fit zoom', () => {
