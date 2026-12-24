@@ -1,10 +1,10 @@
-# Home page sections: "What is git?", playground, map and snapping
+# Home page sections: "What is git?", learning, playground, map and snapping
 
 ## Goal
 
 Make the site feel more dynamic: instead of a separate page, "What is git?"
-is a section of the home page that the hero button slides down to. A third
-section explains the playground. The page moves section by section, and a map
+is a section of the home page that the hero button slides down to. Two more
+sections explain the lessons and the playground. The page moves section by section, and a map
 shows visitors that there is more below.
 
 ## Design
@@ -26,17 +26,23 @@ shows visitors that there is more below.
 - The first frame is "life before git": a folder of `menu_final_REALLY.txt`-style
   copies, shown with `FileExplorer` (`readOnly`, plus a new `showControls={false}`
   that hides its toolbar and breadcrumb). The other four are commit graphs.
-- Both home sections use `.fluid-scale` (`src/index.css`): type, spacing and
+- All home sections below the hero use `.fluid-scale` (`src/index.css`): type, spacing and
   buttons grow with the viewport (limited by width and height) from the normal
   size on laptops and phones up to 2.5x. The demo graph is cropped to its
   labels through `CommitGraph`'s `horizontalWindow`, so they stay readable.
 - The copy covers what git is, why it matters, and git vs GitHub.
-- "What is git?" closes with a link to the lessons. The third section,
-  `src/components/PlaygroundSection/`, pitches the playground as a safe place to
+- "What is git?" is only about git; it doesn't mention or link to the lessons.
+- `src/components/LearningSection/` (`#learning`) explains that lessons are
+  grouped into units, that each guides you through a concept and most then
+  challenge you to apply it, and which tools you use (terminal, file explorer,
+  git graph). Its panel lists the units with taglines and lesson counts, read
+  from `UNITS` so it stays current. It closes with the link to `/learn`.
+- The last section, `src/components/PlaygroundSection/`, pitches the playground as a safe place to
   experiment and links to it. Its terminal is a picture, not a real `Terminal`,
   because that focuses itself on mount; a test runs the pictured commands to
   prove they produce the pictured graph.
-- Both share `src/components/HomeSection/` (full-height frame, heading, reveal).
+- All three share `src/components/HomeSection/` (full-height frame, heading,
+  reveal). Their panels alternate sides: right, left, right.
 - `src/components/SectionMap/` is pinned to the right edge: one linked dot per
   section, joined like a commit graph, the current one filled. Labels are
   hidden visually below 75rem wide, where there is no room beside the content.

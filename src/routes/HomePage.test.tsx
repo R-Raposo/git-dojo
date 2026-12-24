@@ -47,7 +47,7 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', { name: /gitdojo/i }),
     ).toBeInTheDocument()
-    // One in the hero, one closing the section.
+    // One in the hero, one closing the learning section.
     const startLinks = screen.getAllByRole('link', { name: /start learning/i })
     expect(startLinks).toHaveLength(2)
     expect(startLinks[0]).toHaveAttribute('href', '/learn')
@@ -77,6 +77,34 @@ describe('HomePage', () => {
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
     expect(screen.getByRole('heading', { name: /gitdojo/i })).toHaveFocus()
+  })
+
+  it('puts learning between "What is git?" and the playground', () => {
+    renderHomePage()
+
+    const headings = screen.getAllByRole('heading', { level: 2 })
+    expect(headings.map((heading) => heading.textContent)).toEqual([
+      'What is git?',
+      'Learn by doing',
+      'A safe place to experiment',
+    ])
+    expect(
+      map()
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Welcome', 'What is git?', 'Learning', 'Playground'])
+  })
+
+  it('slides to the learning section from the map', async () => {
+    const user = userEvent.setup()
+    renderHomePage()
+
+    await user.click(map().getByRole('link', { name: 'Learning' }))
+
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth' })
+    expect(
+      screen.getByRole('heading', { name: /learn by doing/i }),
+    ).toHaveFocus()
   })
 
   it('slides to the playground section from the map', async () => {

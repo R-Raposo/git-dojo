@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigationType } from 'react-router-dom'
+import LearningSection from '../components/LearningSection/LearningSection'
 import PlaygroundSection from '../components/PlaygroundSection/PlaygroundSection'
 import SectionMap from '../components/SectionMap/SectionMap'
 import type { MapSection } from '../components/SectionMap/SectionMap'
@@ -8,11 +9,13 @@ import { useSectionWheel } from '../hooks/useSectionWheel'
 import './HomePage.css'
 
 const WHAT_IS_GIT_ID = 'what-is-git'
+const LEARNING_ID = 'learning'
 const PLAYGROUND_ID = 'playground'
 
 const SECTIONS: readonly MapSection[] = [
   { id: 'welcome', label: 'Welcome', to: '/' },
   { id: WHAT_IS_GIT_ID, label: 'What is git?', to: `#${WHAT_IS_GIT_ID}` },
+  { id: LEARNING_ID, label: 'Learning', to: `#${LEARNING_ID}` },
   { id: PLAYGROUND_ID, label: 'Playground', to: `#${PLAYGROUND_ID}` },
 ]
 
@@ -78,6 +81,7 @@ function HomePage() {
         </div>
       </section>
       <WhatIsGitSection id={WHAT_IS_GIT_ID} />
+      <LearningSection id={LEARNING_ID} />
       <PlaygroundSection id={PLAYGROUND_ID} />
       <SectionMap sections={SECTIONS} />
     </>

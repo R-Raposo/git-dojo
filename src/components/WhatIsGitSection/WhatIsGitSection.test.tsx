@@ -1,6 +1,5 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import WhatIsGitSection from './WhatIsGitSection'
 
@@ -30,7 +29,7 @@ afterEach(() => {
 })
 
 function renderSection() {
-  render(<WhatIsGitSection id="what-is-git" />, { wrapper: MemoryRouter })
+  render(<WhatIsGitSection id="what-is-git" />)
   return screen.getByRole('region', { name: /what is git\?/i })
 }
 
@@ -89,11 +88,10 @@ describe('WhatIsGitSection', () => {
     expect(backButton()).toHaveFocus()
   })
 
-  it('ends with a link into the lessons', () => {
+  it('is only about git, leaving the lessons to their own section', () => {
     renderSection()
 
-    expect(
-      screen.getByRole('link', { name: /start learning/i }),
-    ).toHaveAttribute('href', '/learn')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByText(/lesson/i)).not.toBeInTheDocument()
   })
 })

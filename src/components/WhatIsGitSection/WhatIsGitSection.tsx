@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Link } from 'react-router-dom'
 import CommitGraph from '../CommitGraph/CommitGraph'
 import FileExplorer from '../FileExplorer/FileExplorer'
 import HomeSection from '../HomeSection/HomeSection'
@@ -104,15 +103,6 @@ function WhatIsGitSection({ id }: WhatIsGitSectionProps) {
             )}
           </div>
         </div>
-      </div>
-      <div className="home-section-next home-reveal home-reveal-4">
-        <p>
-          The lessons teach it one command at a time, from your first commit to
-          working with others.
-        </p>
-        <Link to="/learn" className="btn btn-primary">
-          Start Learning
-        </Link>
       </div>
     </HomeSection>
   )
