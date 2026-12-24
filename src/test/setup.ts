@@ -22,6 +22,11 @@ if (!HTMLDialogElement.prototype.close) {
   }
 }
 
+// jsdom has no layout, so it implements neither of these. HomePage calls both;
+// tests that care about scrolling spy on them.
+Element.prototype.scrollIntoView ??= () => {}
+window.scrollTo = () => {}
+
 // jsdom does not implement window.matchMedia at all. Default every query to
 // "not matching" so components that call useIsMobile() render their desktop
 // branch during tests unless a test explicitly stubs matchMedia to simulate

@@ -1,0 +1,107 @@
+.home-section {
+  /* Tall enough to fill the viewport, so sliding here can always bring the
+     section's top edge to the top of the screen. */
+  min-height: 100vh;
+  max-width: 60em;
+  margin: 0 auto;
+  padding: var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.home-section > h2 {
+  font-family: var(--font-ui);
+  font-size: 2em;
+  margin: 0;
+}
+
+/* Focused by script after sliding here, never by tabbing. */
+.home-section > h2:focus {
+  outline: none;
+}
+
+.home-section-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  margin-top: var(--space-6);
+}
+
+.home-section-copy section {
+  margin-bottom: var(--space-6);
+}
+
+.home-section-copy h3 {
+  font-family: var(--font-ui);
+  font-size: 1.125em;
+  margin-bottom: var(--space-2);
+}
+
+.home-section-panel {
+  background: var(--color-surface-dark);
+  border-radius: 0.5em;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+}
+
+.home-section-next {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.home-section-next p {
+  max-width: 36em;
+  margin: 0 auto var(--space-4);
+  text-wrap: balance;
+}
+
+/* An animation rather than a transition, so it doesn't compete with .btn's
+   own hover transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-reveal {
+    opacity: 0;
+  }
+
+  .home-section-revealed .home-reveal {
+    animation: home-section-rise 0.6s ease-out backwards;
+    opacity: 1;
+  }
+
+  .home-section-revealed .home-reveal-1 {
+    animation-delay: 0.15s;
+  }
+
+  .home-section-revealed .home-reveal-2 {
+    animation-delay: 0.3s;
+  }
+
+  .home-section-revealed .home-reveal-3 {
+    animation-delay: 0.45s;
+  }
+
+  .home-section-revealed .home-reveal-4 {
+    animation-delay: 0.6s;
+  }
+}
+
+@keyframes home-section-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2em);
+  }
+}
+
+@media (min-width: 48.0625rem) {
+  /* Panel on the left; the copy still comes first in the document. */
+  .home-section-columns-flipped .home-section-panel {
+    order: -1;
+  }
+}
+
+@media (max-width: 48rem) {
+  .home-section-columns {
+    grid-template-columns: 1fr;
+  }
+}

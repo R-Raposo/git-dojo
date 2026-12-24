@@ -38,9 +38,6 @@ function RootLayout() {
             }
           >
             <nav className="root-layout-nav">
-              <Link to="/what-is-git" onClick={closeMobileNav}>
-                What is git?
-              </Link>
               <Link to="/learn" onClick={closeMobileNav}>
                 Learning
               </Link>

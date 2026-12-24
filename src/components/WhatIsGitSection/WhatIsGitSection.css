@@ -1,0 +1,40 @@
+.what-is-git-demo-caption {
+  /* Always two lines tall, so a longer caption doesn't move the graph. */
+  min-height: 3em;
+  margin: 0 0 var(--space-3);
+  line-height: 1.5;
+  color: var(--color-text-on-dark-strong);
+}
+
+.what-is-git-demo-stage {
+  flex: 1;
+  /* Room for the tallest frame (WHAT_IS_GIT_GRAPH_WINDOW's width by a
+     four-commit graph's height), so stepping through never moves the buttons
+     or shifts the page. */
+  aspect-ratio: 272 / 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.what-is-git-demo-controls {
+  display: flex;
+  margin-top: var(--space-3);
+}
+
+.what-is-git-demo-controls .btn {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+}
+
+/* Stays on the right even when it's the only button. */
+.what-is-git-demo-next {
+  margin-left: auto;
+}
+
+@media (max-width: 48rem) {
+  /* The longest caption wraps to a third line on phones. */
+  .what-is-git-demo-caption {
+    min-height: 4.5em;
+  }
+}

@@ -16,6 +16,8 @@ interface FileExplorerProps {
   workingDirectory: FileTree
   onWorkingDirectoryChange: (next: FileTree) => void
   readOnly?: boolean
+  /** False leaves just the file list, without the toolbar and breadcrumb. */
+  showControls?: boolean
 }
 
 interface Selection {
@@ -27,6 +29,7 @@ function FileExplorer({
   workingDirectory,
   onWorkingDirectoryChange,
   readOnly = false,
+  showControls = true,
 }: FileExplorerProps) {
   const [currentPath, setCurrentPath] = useState('')
   const [emptyFolderPaths, setEmptyFolderPaths] = useState<string[]>([])
@@ -183,61 +186,65 @@ function FileExplorer({
 
   return (
     <div className="file-explorer">
-      <div className="file-explorer-toolbar" role="toolbar" aria-label="File actions">
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => startCreate('file')}
-          disabled={readOnly}
-        >
-          + File
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => startCreate('folder')}
-          disabled={readOnly}
-        >
-          + Folder
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={handleDelete}
-          disabled={readOnly || !selection}
-        >
-          Delete
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => selection && startRename(selection.path, selection.isFolder, selection.path.split('/').pop() ?? '')}
-          disabled={readOnly || !selection}
-        >
-          Rename
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => selection && !selection.isFolder && openEditor(selection.path)}
-          disabled={readOnly || !selection || selection.isFolder}
-        >
-          Edit
-        </button>
-      </div>
-      <nav className="file-explorer-breadcrumb" aria-label="Current folder">
-        <button type="button" onClick={() => navigateTo('')}>
-          …
-        </button>
-        {breadcrumbSegments.map((segment, index) => {
-          const path = breadcrumbSegments.slice(0, index + 1).join('/')
-          return (
-            <button key={path} type="button" onClick={() => navigateTo(path)}>
-              {segment}
+      {showControls && (
+        <>
+          <div className="file-explorer-toolbar" role="toolbar" aria-label="File actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => startCreate('file')}
+              disabled={readOnly}
+            >
+              + File
             </button>
-          )
-        })}
-      </nav>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => startCreate('folder')}
+              disabled={readOnly}
+            >
+              + Folder
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleDelete}
+              disabled={readOnly || !selection}
+            >
+              Delete
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => selection && startRename(selection.path, selection.isFolder, selection.path.split('/').pop() ?? '')}
+              disabled={readOnly || !selection}
+            >
+              Rename
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => selection && !selection.isFolder && openEditor(selection.path)}
+              disabled={readOnly || !selection || selection.isFolder}
+            >
+              Edit
+            </button>
+          </div>
+          <nav className="file-explorer-breadcrumb" aria-label="Current folder">
+            <button type="button" onClick={() => navigateTo('')}>
+              …
+            </button>
+            {breadcrumbSegments.map((segment, index) => {
+              const path = breadcrumbSegments.slice(0, index + 1).join('/')
+              return (
+                <button key={path} type="button" onClick={() => navigateTo(path)}>
+                  {segment}
+                </button>
+              )
+            })}
+          </nav>
+        </>
+      )}
       <Modal
         isOpen={editingFilePath !== null}
         onClose={handleCancelEditor}
