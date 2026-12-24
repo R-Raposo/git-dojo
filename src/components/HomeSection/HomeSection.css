@@ -51,12 +51,6 @@
   text-align: center;
 }
 
-.home-section-next p {
-  max-width: 36em;
-  margin: 0 auto var(--space-4);
-  text-wrap: balance;
-}
-
 /* An animation rather than a transition, so it doesn't compete with .btn's
    own hover transition. */
 @media (prefers-reduced-motion: no-preference) {

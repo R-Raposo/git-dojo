@@ -15,7 +15,7 @@ interface PlaygroundSectionProps {
 function PlaygroundSection({ id }: PlaygroundSectionProps) {
   return (
     <HomeSection id={id} title="A safe place to experiment">
-      <div className="home-section-columns home-section-columns-flipped">
+      <div className="home-section-columns">
         <div className="home-section-copy">
           <section className="home-reveal home-reveal-1">
             <h3>Try anything</h3>

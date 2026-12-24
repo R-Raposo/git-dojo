@@ -4,6 +4,8 @@ import type { Page } from '@playwright/test'
 const hero = (page: Page) => page.getByRole('heading', { name: 'GitDojo' })
 const whatIsGit = (page: Page) =>
   page.getByRole('heading', { name: 'What is git?' })
+const learning = (page: Page) =>
+  page.getByRole('heading', { name: 'Learn by doing' })
 const playground = (page: Page) =>
   page.getByRole('heading', { name: 'A safe place to experiment' })
 const map = (page: Page) =>
@@ -45,12 +47,17 @@ test('one wheel notch moves one section, and the map follows', async ({
   await page.waitForTimeout(800) // let the slide finish: a new gesture
 
   await page.mouse.wheel(0, 100)
+  await expect(current).toHaveText('Learning')
+  await expect(learning(page)).toBeInViewport()
+  await page.waitForTimeout(800)
+
+  await page.mouse.wheel(0, 100)
   await expect(current).toHaveText('Playground')
   await expect(playground(page)).toBeInViewport()
   await page.waitForTimeout(800)
 
   await page.mouse.wheel(0, -100)
-  await expect(current).toHaveText('What is git?')
+  await expect(current).toHaveText('Learning')
 })
 
 test('a section taller than the screen can still be scrolled through', async ({
