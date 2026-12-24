@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react'
 import { computeGraphLayout } from './computeGraphLayout'
-import type { GraphLabel } from './computeGraphLayout'
-import type { RepoState } from '../../git-engine'
+import type { GraphLabel, GraphNode } from './computeGraphLayout'
+import type { CommitId, RepoState } from '../../git-engine'
 import {
   MAX_SCALE,
   MIN_SCALE,
@@ -23,6 +27,14 @@ interface CommitGraphProps {
    * at the same size and position from one state to the next.
    */
   horizontalWindow?: { minX: number; width: number }
+  /**
+   * Makes each commit selectable by click, tap or keyboard. `anchor` is the
+   * viewport point to show details beside. Needs `interactive`.
+   */
+  onCommitSelect?: (
+    commitId: CommitId,
+    anchor: { x: number; y: number },
+  ) => void
 }
 
 const LANE_COLORS = [
@@ -47,6 +59,9 @@ const MARGIN = 28
 // content-fitting margins alone aren't enough once zoom/pan enters the
 // picture.
 const PAN_MARGIN = 60
+// How far, in screen pixels, the pointer must move before a press becomes a
+// pan. Anything shorter stays an ordinary click on whatever is underneath.
+const DRAG_THRESHOLD = 4
 const LABEL_GAP = 12
 const LABEL_WIDTH_BUDGET = 180
 const LABEL_LINE_HEIGHT = 12
@@ -242,10 +257,16 @@ interface ViewState {
 // auto-fit-zoom design doc.
 const DEFAULT_VIEW: ViewState = { scale: MIN_SCALE, tx: 0, ty: 0 }
 
+function circleCenter(node: SVGGElement): { x: number; y: number } {
+  const box = node.querySelector('circle')!.getBoundingClientRect()
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+}
+
 function CommitGraph({
   repoState,
   interactive = false,
   horizontalWindow,
+  onCommitSelect,
 }: CommitGraphProps) {
   const layout = computeGraphLayout(repoState)
 
@@ -310,12 +331,14 @@ function CommitGraph({
   const graphShapeKey = `${contentWidth}-${contentHeight}`
 
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW)
-  const [dragPointerId, setDragPointerId] = useState<number | null>(null)
+  const [isPanning, setIsPanning] = useState(false)
   const dragOriginRef = useRef<{
+    pointerId: number
     startX: number
     startY: number
     startTx: number
     startTy: number
+    panning: boolean
   } | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -386,27 +409,38 @@ function CommitGraph({
       return
     }
     dragOriginRef.current = {
+      pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       startTx: view.tx,
       startTy: view.ty,
-    }
-    setDragPointerId(event.pointerId)
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId)
-    } catch {
-      // jsdom doesn't implement pointer capture — harmless in tests.
+      panning: false,
     }
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const origin = dragOriginRef.current
-    if (
-      dragPointerId === null ||
-      event.pointerId !== dragPointerId ||
-      !origin
-    ) {
+    if (!origin || event.pointerId !== origin.pointerId) {
       return
+    }
+    if (!origin.panning) {
+      const distance = Math.hypot(
+        event.clientX - origin.startX,
+        event.clientY - origin.startY,
+      )
+      if (distance <= DRAG_THRESHOLD) {
+        return
+      }
+      origin.panning = true
+      setIsPanning(true)
+      // Capture only now, not on press: once captured, the browser sends the
+      // eventual click to this viewport instead of the commit underneath.
+      // That is right for a drag and wrong for a plain click.
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        // jsdom doesn't implement pointer capture — harmless in tests.
+      }
     }
     const ctm = svgRef.current?.getScreenCTM?.()
     const ratio = ctm ? 1 / ctm.a : 1
@@ -425,9 +459,43 @@ function CommitGraph({
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerId !== dragPointerId) return
-    setDragPointerId(null)
+    if (event.pointerId !== dragOriginRef.current?.pointerId) return
     dragOriginRef.current = null
+    setIsPanning(false)
+  }
+
+  // Before capture, a release outside the viewport is never seen here, so a
+  // forgotten press would start panning on the next hover.
+  function handlePointerLeave(event: ReactPointerEvent<HTMLDivElement>) {
+    const origin = dragOriginRef.current
+    if (origin && !origin.panning && event.pointerId === origin.pointerId) {
+      dragOriginRef.current = null
+    }
+  }
+
+  const selectable = interactive && onCommitSelect !== undefined
+
+  function selectionProps(node: GraphNode) {
+    if (!interactive || !onCommitSelect) return {}
+    return {
+      className: 'commit-graph-node-button',
+      role: 'button',
+      tabIndex: 0,
+      'aria-label': `Show commit: ${node.message}`,
+      onClick: (event: ReactMouseEvent<SVGGElement>) => {
+        // Assistive technology can trigger a click with no pointer position.
+        const anchor =
+          event.detail === 0
+            ? circleCenter(event.currentTarget)
+            : { x: event.clientX, y: event.clientY }
+        onCommitSelect(node.commitId, anchor)
+      },
+      onKeyDown: (event: ReactKeyboardEvent<SVGGElement>) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        onCommitSelect(node.commitId, circleCenter(event.currentTarget))
+      },
+    }
   }
 
   const graphContent = (
@@ -455,7 +523,7 @@ function CommitGraph({
         const hasBranchPill = bottomLabel?.kind === 'branch'
         const headIndex = labels.findIndex((label) => label.kind === 'head')
         return (
-          <g key={node.commitId}>
+          <g key={node.commitId} {...selectionProps(node)}>
             {hasBranchPill && (
               <rect
                 className="commit-graph-branch-pill"
@@ -556,8 +624,13 @@ function CommitGraph({
             const y = nodeY(node.row, topOffset)
             const labelBaselineY = y + 4 - index * LABEL_LINE_HEIGHT
             const width = labelPillWidth(label.text)
+            // The HEAD pill is painted above every node, so it must not
+            // swallow clicks meant for a commit underneath it.
             return (
-              <g key={`head-${node.commitId}`}>
+              <g
+                key={`head-${node.commitId}`}
+                pointerEvents={selectable ? 'none' : undefined}
+              >
                 <rect
                   className="commit-graph-head-pill"
                   x={headPillX(x, label.text)}
@@ -589,7 +662,7 @@ function CommitGraph({
     <svg
       ref={svgRef}
       className="commit-graph"
-      role="img"
+      role={selectable ? 'group' : 'img'}
       aria-label="Commit graph"
       viewBox={`${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`}
       preserveAspectRatio="xMinYMax meet"
@@ -633,7 +706,7 @@ function CommitGraph({
   return (
     <div
       className={
-        dragPointerId !== null
+        isPanning
           ? 'commit-graph-viewport commit-graph-viewport-dragging'
           : 'commit-graph-viewport'
       }
@@ -641,6 +714,7 @@ function CommitGraph({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onPointerLeave={handlePointerLeave}
     >
       {svg}
       <div className="commit-graph-controls">
