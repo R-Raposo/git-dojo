@@ -28,7 +28,7 @@ describe('DevCommitGraphPage', () => {
     const expectedSvgCount = DEV_COMMIT_GRAPH_FIXTURES.filter(
       (fixture) => Object.keys(fixture.repoState.commits).length > 0,
     ).length
-    expect(screen.getAllByRole('img', { name: 'Commit graph' })).toHaveLength(
+    expect(screen.getAllByRole('group', { name: 'Commit graph' })).toHaveLength(
       expectedSvgCount,
     )
   })

@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 import CommandReferenceList from '../components/CommandReference/CommandReferenceList'
 import CommandReferenceToggle from '../components/CommandReference/CommandReferenceToggle'
-import CommitGraph from '../components/CommitGraph/CommitGraph'
 import FileExplorer from '../components/FileExplorer/FileExplorer'
+import InspectableCommitGraph from '../components/InspectableCommitGraph/InspectableCommitGraph'
 import MobileTabs from '../components/MobileTabs/MobileTabs'
 import ResizablePanels from '../components/ResizablePanels/ResizablePanels'
 import Terminal from '../components/Terminal/Terminal'
@@ -74,7 +74,7 @@ function PlaygroundPage() {
 
   const graphElement = (
     <div className="playground-graph">
-      <CommitGraph repoState={repoState} interactive />
+      <InspectableCommitGraph repoState={repoState} />
     </div>
   )
 
