@@ -45,3 +45,38 @@ if (!window.matchMedia) {
     } as MediaQueryList
   }
 }
+
+// jsdom has no Popover API. This stand-in covers opening, closing and the
+// `toggle` event. It does not close on outside clicks or Escape, which the
+// browser does natively: e2e/commit-details.spec.ts covers those. jsdom does
+// hide every `[popover]` element, so opening needs an explicit `display`.
+if (!HTMLElement.prototype.togglePopover) {
+  HTMLElement.prototype.togglePopover = function (
+    this: HTMLElement,
+    options?: boolean | TogglePopoverOptions,
+  ): boolean {
+    const wasOpen = this.dataset.testPopoverOpen === 'true'
+    const force = typeof options === 'object' ? options.force : options
+    const isOpen = force ?? !wasOpen
+    this.dataset.testPopoverOpen = String(isOpen)
+    this.style.display = isOpen ? 'block' : 'none'
+    if (isOpen !== wasOpen) {
+      this.dispatchEvent(
+        Object.assign(new Event('toggle'), {
+          oldState: wasOpen ? 'open' : 'closed',
+          newState: isOpen ? 'open' : 'closed',
+        }),
+      )
+    }
+    return isOpen
+  }
+}
+
+// jsdom computes no layout, so there is never a size change to report.
+if (!window.ResizeObserver) {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
