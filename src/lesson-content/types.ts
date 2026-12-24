@@ -12,7 +12,7 @@ export interface ConceptLesson {
   id: string
   unitId: string
   title: string
-  /** One or two sentences on the lesson's goal, shown as a tooltip on the Learn page. */
+  /** One or two sentences on the lesson's goal, shown under its title on the Learn page. */
   summary?: string
   commandName: SupportedCommandName
   explainer: LessonExplainer
