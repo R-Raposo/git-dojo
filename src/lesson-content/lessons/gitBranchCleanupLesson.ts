@@ -50,6 +50,8 @@ export const gitBranchCleanupLesson: ConceptLesson = {
   id: 'git-branch-cleanup',
   unitId: 'unit-2',
   title: 'git branch -d / -m',
+  summary:
+    'Delete branches you have finished with, and rename ones whose name no longer fits.',
   commandName: 'branch',
   explainer: {
     explainerText:

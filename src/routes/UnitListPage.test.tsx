@@ -123,6 +123,18 @@ describe('UnitListPage', () => {
     ).toHaveAttribute('href', '/learn/test-branch-lesson')
   })
 
+  it('describes a lesson link with its summary, only when it has one', () => {
+    injectUnit2Lesson()
+    renderUnitList()
+
+    expect(
+      screen.getByRole('link', { name: /git init/i }),
+    ).toHaveAccessibleDescription(gitInitLesson.summary)
+    expect(
+      screen.getByRole('link', { name: /test branch lesson/i }),
+    ).not.toHaveAttribute('aria-describedby')
+  })
+
   it('renders a dev-labeled link to the commit-graph gallery', () => {
     renderUnitList()
 

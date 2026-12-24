@@ -77,6 +77,8 @@ export const gitPushDeleteLesson: ConceptLesson = {
   id: 'git-push-delete',
   unitId: 'unit-3',
   title: 'Deleting a remote branch',
+  summary:
+    'Remove a finished branch from the shared remote without losing any merged work.',
   commandName: 'push',
   explainer: {
     explainerText:

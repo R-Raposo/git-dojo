@@ -63,6 +63,8 @@ export const gitTagLesson: ConceptLesson = {
   id: 'git-tag',
   unitId: 'unit-1b',
   title: 'git tag',
+  summary:
+    'Pin a fixed name like v1.0 to a commit, so you can always find that version again.',
   commandName: 'tag',
   explainer: {
     explainerText:

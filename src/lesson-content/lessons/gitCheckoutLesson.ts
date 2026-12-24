@@ -50,6 +50,8 @@ export const gitCheckoutLesson: ConceptLesson = {
   id: 'git-checkout',
   unitId: 'unit-2',
   title: 'git checkout / git switch',
+  summary:
+    'Move between branches, and create a new one and step onto it in a single command.',
   commandName: 'checkout',
   explainer: {
     explainerText:

@@ -51,6 +51,8 @@ export const gitResetLesson: ConceptLesson = {
   id: 'git-reset',
   unitId: 'unit-4',
   title: 'git reset',
+  summary:
+    'Move your branch back to an earlier commit, and choose what happens to the changes you had made since.',
   commandName: 'reset',
   allowsFileEditing: true,
   explainer: {

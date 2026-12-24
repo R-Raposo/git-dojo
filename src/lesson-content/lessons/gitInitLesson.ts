@@ -5,6 +5,8 @@ export const gitInitLesson: ConceptLesson = {
   id: 'git-init',
   unitId: 'unit-1a',
   title: 'git init',
+  summary:
+    'Turn an ordinary folder into a Git repository, ready to record your first save point.',
   commandName: 'init',
   explainer: {
     explainerText:

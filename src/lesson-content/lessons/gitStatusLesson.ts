@@ -61,6 +61,8 @@ export const gitStatusLesson: ConceptLesson = {
   id: 'git-status',
   unitId: 'unit-1a',
   title: 'git status',
+  summary:
+    'Check which files are untracked, modified or staged, so you always know what still needs saving.',
   commandName: 'status',
   explainer: {
     explainerText:

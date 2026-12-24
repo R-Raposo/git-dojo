@@ -92,6 +92,8 @@ export const gitRevertLesson: ConceptLesson = {
   id: 'git-revert',
   unitId: 'unit-4',
   title: 'git revert',
+  summary:
+    'Safely undo an old commit by adding a new one that reverses it, leaving history intact.',
   commandName: 'revert',
   explainer: {
     explainerText:

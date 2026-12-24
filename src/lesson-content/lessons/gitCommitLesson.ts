@@ -21,6 +21,8 @@ export const gitCommitLesson: ConceptLesson = {
   id: 'git-commit',
   unitId: 'unit-1a',
   title: 'git commit',
+  summary:
+    'Take a permanent snapshot of your staged files, with a message saying what changed.',
   commandName: 'commit',
   explainer: {
     explainerText:

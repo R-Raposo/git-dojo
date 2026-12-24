@@ -72,6 +72,8 @@ export const gitFetchLesson: ConceptLesson = {
   id: 'git-fetch',
   unitId: 'unit-3',
   title: 'git fetch',
+  summary:
+    'See what is new on the remote before deciding whether to merge it into your branch.',
   commandName: 'fetch',
   explainer: {
     explainerText:

@@ -3,6 +3,17 @@ import { UNITS } from '../lesson-content'
 import { getProgress } from '../progress'
 import './UnitListPage.css'
 
+/** Right-aligns a lesson's tooltip when it would run past the end of its row. */
+function alignTooltip(item: HTMLLIElement) {
+  const tooltip = item.querySelector<HTMLElement>('.unit-lesson-tooltip')
+  const row = item.parentElement
+  if (!tooltip || !row) return
+  const overflows =
+    item.getBoundingClientRect().left + tooltip.offsetWidth >
+    row.getBoundingClientRect().right
+  tooltip.classList.toggle('unit-lesson-tooltip-end', overflows)
+}
+
 function UnitListPage() {
   const completedLessonIds = getProgress().completedLessonIds
 
@@ -19,9 +30,12 @@ function UnitListPage() {
             <ul className="unit-card-lessons">
               {unit.lessons.map((lesson, index) => {
                 const completed = completedLessonIds.includes(lesson.id)
+                const tooltipId = `lesson-tooltip-${lesson.id}`
                 return (
                   <li
                     key={lesson.id}
+                    onMouseEnter={(event) => alignTooltip(event.currentTarget)}
+                    onFocus={(event) => alignTooltip(event.currentTarget)}
                     className={
                       completed
                         ? 'unit-lesson unit-lesson-completed'
@@ -31,6 +45,7 @@ function UnitListPage() {
                     <Link
                       to={`/learn/${lesson.id}`}
                       className="unit-lesson-link"
+                      aria-describedby={lesson.summary && tooltipId}
                     >
                       <span className="unit-lesson-badge" aria-hidden="true">
                         {completed ? '✓' : index + 1}
@@ -41,6 +56,15 @@ function UnitListPage() {
                     </Link>
                     {completed && (
                       <span className="sr-only">completed</span>
+                    )}
+                    {lesson.summary && (
+                      <span
+                        role="tooltip"
+                        id={tooltipId}
+                        className="unit-lesson-tooltip"
+                      >
+                        {lesson.summary}
+                      </span>
                     )}
                   </li>
                 )

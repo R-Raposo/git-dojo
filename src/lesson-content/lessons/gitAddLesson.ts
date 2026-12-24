@@ -40,6 +40,8 @@ export const gitAddLesson: ConceptLesson = {
   id: 'git-add',
   unitId: 'unit-1a',
   title: 'git add',
+  summary:
+    'Choose exactly which files go into your next save point, and take one back out if you change your mind.',
   commandName: 'add',
   explainer: {
     explainerText:

@@ -33,6 +33,8 @@ export const gitBranchLesson: ConceptLesson = {
   id: 'git-branch',
   unitId: 'unit-2',
   title: 'git branch',
+  summary:
+    'Start a separate line of work without touching main.',
   commandName: 'branch',
   explainer: {
     explainerText:
