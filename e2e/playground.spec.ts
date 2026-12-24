@@ -59,6 +59,30 @@ test.describe('Playground', () => {
     )
   })
 
+  test('shows the file editor close button at the top right', async ({
+    page,
+  }) => {
+    await page.goto('/playground')
+    await page.getByRole('button', { name: '+ File' }).click()
+    await page.getByLabel('New file name').fill('menu.txt')
+    await page.getByLabel('New file name').press('Enter')
+    await page.getByRole('button', { name: 'menu.txt' }).dblclick()
+
+    const dialog = page.getByRole('dialog')
+    const close = dialog.getByRole('button', { name: 'Close' })
+    await expect
+      .poll(async () => {
+        const outer = (await dialog.boundingBox())!
+        const button = (await close.boundingBox())!
+        return outer.x + outer.width - (button.x + button.width)
+      })
+      .toBeLessThan(32)
+
+    const title = (await dialog.getByRole('heading').boundingBox())!
+    const button = (await close.boundingBox())!
+    expect(button.y).toBeLessThan(title.y + title.height)
+  })
+
   test('reset clears history and returns to an uninitialized repo', async ({
     page,
   }) => {
