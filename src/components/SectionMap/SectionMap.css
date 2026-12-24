@@ -1,0 +1,96 @@
+.section-map {
+  position: fixed;
+  top: 50%;
+  right: var(--space-4);
+  transform: translateY(-50%);
+}
+
+.section-map ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.section-map a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  height: 3em;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.section-map-label {
+  font-size: 0.875em;
+}
+
+.section-map a:hover,
+.section-map a[aria-current] {
+  color: var(--color-text);
+}
+
+.section-map a[aria-current] {
+  font-weight: 600;
+}
+
+.section-map-dot {
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--color-accent-rail);
+  border-radius: 50%;
+  background: var(--color-bg);
+  transition: background 0.2s ease;
+}
+
+.section-map a[aria-current] .section-map-dot {
+  background: var(--color-accent-rail);
+}
+
+/* The line up to the previous section's dot, like a commit's parent edge. */
+.section-map li + li a::before {
+  content: '';
+  position: absolute;
+  right: calc(0.5em - 1px);
+  /* Runs between the two dots' edges, not into them. */
+  bottom: calc(50% + 0.5em);
+  width: 2px;
+  height: 2em;
+  background: var(--color-accent-rail);
+}
+
+/* No room for labels beside the content: just the dots, in the page's edge
+   padding. The labels stay available to screen readers. */
+@media (max-width: 75rem) {
+  .section-map {
+    right: 0;
+  }
+
+  .section-map a {
+    height: 1.75em;
+    width: 1.5em;
+    padding-right: 1px;
+  }
+
+  .section-map-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .section-map-dot {
+    width: 0.625em;
+    height: 0.625em;
+  }
+
+  .section-map li + li a::before {
+    right: 5px;
+    bottom: calc(50% + 0.3125em);
+    height: 1.125em;
+  }
+}

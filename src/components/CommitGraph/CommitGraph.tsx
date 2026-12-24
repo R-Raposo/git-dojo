@@ -16,6 +16,13 @@ import './CommitGraph.css'
 interface CommitGraphProps {
   repoState: RepoState
   interactive?: boolean
+  /**
+   * For a non-interactive graph: show exactly this horizontal slice of the
+   * drawing, with no pan margin, instead of a width derived from the content.
+   * Sharing one slice across a sequence of related states keeps the commits
+   * at the same size and position from one state to the next.
+   */
+  horizontalWindow?: { minX: number; width: number }
 }
 
 const LANE_COLORS = [
@@ -235,7 +242,11 @@ interface ViewState {
 // auto-fit-zoom design doc.
 const DEFAULT_VIEW: ViewState = { scale: MIN_SCALE, tx: 0, ty: 0 }
 
-function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
+function CommitGraph({
+  repoState,
+  interactive = false,
+  horizontalWindow,
+}: CommitGraphProps) {
   const layout = computeGraphLayout(repoState)
 
   // Widens the viewBox leftward (via a negative min-x) instead of clipping
@@ -280,6 +291,11 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
   const width = contentWidth + PAN_MARGIN * 2
   const minY = -PAN_MARGIN
   const height = contentHeight + PAN_MARGIN * 2
+
+  const viewBox =
+    horizontalWindow && !interactive
+      ? { ...horizontalWindow, minY: 0, height: contentHeight }
+      : { minX, minY, width, height }
 
   // Derived from the fit's actual geometric inputs (already computed above)
   // rather than raw node/lane/row counts — this strictly dominates a
@@ -575,9 +591,9 @@ function CommitGraph({ repoState, interactive = false }: CommitGraphProps) {
       className="commit-graph"
       role="img"
       aria-label="Commit graph"
-      viewBox={`${minX} ${minY} ${width} ${height}`}
+      viewBox={`${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`}
       preserveAspectRatio="xMinYMax meet"
-      style={{ aspectRatio: `${width} / ${height}` }}
+      style={{ aspectRatio: `${viewBox.width} / ${viewBox.height}` }}
     >
       {interactive ? (
         // `scale(...)` below scales around this <g>'s own coordinate origin

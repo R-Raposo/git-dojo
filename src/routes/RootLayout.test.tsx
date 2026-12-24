@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
@@ -25,6 +25,16 @@ describe('RootLayout', () => {
   it('renders a theme toggle button in the header nav', () => {
     renderRootLayout()
     expect(screen.getByRole('button', { name: /switch to (dark|light) theme/i })).toBeInTheDocument()
+  })
+
+  it('links only to Learning and Playground in the nav', () => {
+    renderRootLayout()
+    const nav = screen.getByRole('navigation')
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Learning', 'Playground'])
   })
 
   it('renders a hamburger menu button that is closed by default', () => {

@@ -18,6 +18,21 @@ describe('FileExplorer navigation and listing', () => {
     expect(items[1]).toHaveTextContent('readme.md')
   })
 
+  it('shows only the file list when showControls is false', () => {
+    render(
+      <FileExplorer
+        workingDirectory={{ 'readme.md': 'hi' }}
+        onWorkingDirectoryChange={() => {}}
+        readOnly
+        showControls={false}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'readme.md' })).toBeInTheDocument()
+    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
   it('shows an empty-folder message when the current folder has no children', () => {
     render(<FileExplorer workingDirectory={{}} onWorkingDirectoryChange={() => {}} />)
     expect(screen.getByText(/this folder is empty/i)).toBeInTheDocument()

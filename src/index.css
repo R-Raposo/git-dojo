@@ -70,6 +70,25 @@ samp {
   font-family: var(--font-code);
 }
 
+/* Grows a whole page section with the screen: text, spacing and buttons keep
+   their proportions but take up the room a large display has. Laptops and
+   phones stay at the normal 1rem base. Size things inside it in em or with
+   the spacing tokens, not rem. */
+.fluid-scale {
+  --fluid-unit: clamp(1rem, min(1.25vw, 2vh), 2.5rem);
+  --space-1: calc(var(--fluid-unit) * 0.25);
+  --space-2: calc(var(--fluid-unit) * 0.5);
+  --space-3: calc(var(--fluid-unit) * 0.75);
+  --space-4: var(--fluid-unit);
+  --space-6: calc(var(--fluid-unit) * 1.5);
+  --space-8: calc(var(--fluid-unit) * 2);
+  font-size: var(--fluid-unit);
+}
+
+.fluid-scale .btn {
+  font-size: var(--fluid-unit);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

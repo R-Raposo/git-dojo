@@ -550,6 +550,33 @@ describe('CommitGraph', () => {
     ).toHaveLength(2)
   })
 
+  it('shows exactly the given horizontal window, with no pan margin', () => {
+    const repo = repoWith({
+      commits: {
+        a: { id: 'a', parents: [], message: 'root', timestamp: 1, tree: {} },
+      },
+      branches: { main: 'a' },
+    })
+    const horizontalWindow = { minX: 8, width: 272 }
+    const viewBoxOf = (container: HTMLElement) =>
+      container.querySelector('svg')!.getAttribute('viewBox')!.split(' ')
+
+    const { container } = render(
+      <CommitGraph repoState={repo} horizontalWindow={horizontalWindow} />,
+    )
+    expect(viewBoxOf(container).slice(0, 3)).toEqual(['8', '0', '272'])
+
+    // Interactive graphs need their margin to pan into, so they ignore it.
+    const interactive = render(
+      <CommitGraph
+        repoState={repo}
+        horizontalWindow={horizontalWindow}
+        interactive
+      />,
+    )
+    expect(viewBoxOf(interactive.container)[1]).toBe('-60')
+  })
+
   it('widens the viewBox leftward so a long branch name is not clipped off the left edge', () => {
     const shortRepo = repoWith({
       commits: {

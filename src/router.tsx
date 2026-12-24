@@ -1,10 +1,9 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import RootLayout from './routes/RootLayout'
 import HomePage from './routes/HomePage'
 import UnitListPage from './routes/UnitListPage'
 import LessonPage from './routes/LessonPage'
 import PlaygroundPage from './routes/PlaygroundPage'
-import WhatIsGitPage from './routes/WhatIsGitPage'
 import DevCommitGraphPage from './routes/DevCommitGraphPage'
 
 // Vite derives BASE_URL from the configured `base` (see vite.config.ts), so this
@@ -26,7 +25,11 @@ export const router = createBrowserRouter(
           element: <LessonPage startInChallenge />,
         },
         { path: 'playground', element: <PlaygroundPage /> },
-        { path: 'what-is-git', element: <WhatIsGitPage /> },
+        // Formerly its own page; keeps old links and bookmarks working.
+        {
+          path: 'what-is-git',
+          element: <Navigate to="/#what-is-git" replace />,
+        },
         ...(import.meta.env.DEV
           ? [{ path: 'dev/commit-graph', element: <DevCommitGraphPage /> }]
           : []),

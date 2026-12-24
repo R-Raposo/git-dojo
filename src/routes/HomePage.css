@@ -1,6 +1,30 @@
+/* On screens where a section fits, scrolling always settles on one of them
+   instead of stopping in between. Small screens scroll freely: sections are
+   taller than the screen there. */
+@media (min-width: 64rem) and (min-height: 45rem) {
+  html:has(.home-page) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .home-page,
+  .home-section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* The hero sits below the site header; settle at the very top instead. */
+  .home-page {
+    scroll-margin-top: calc(
+      var(--layout-header-height) + var(--layout-page-padding)
+    );
+  }
+}
+
 .home-page {
   position: relative;
-  min-height: calc(100vh - var(--layout-header-height) - var(--layout-page-padding) * 2);
+  min-height: calc(
+    100vh - var(--layout-header-height) - var(--layout-page-padding) * 2
+  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,26 +34,31 @@
 .home-hero {
   position: relative;
   text-align: center;
-  max-width: 32rem;
+  max-width: 32em;
   padding: var(--space-8);
 }
 
 .home-logo {
-  width: 10rem;
-  height: 10rem;
-  border-radius: 2rem;
+  width: 10em;
+  height: 10em;
+  border-radius: 2em;
   margin-bottom: var(--space-4);
 }
 
 .home-hero h1 {
   font-family: var(--font-ui);
-  font-size: 2rem;
+  font-size: 2em;
   margin-bottom: var(--space-3);
+}
+
+/* Focused by script after sliding back up, never by tabbing. */
+.home-hero h1:focus {
+  outline: none;
 }
 
 .home-tagline {
   color: var(--color-text-muted);
-  font-size: 1.125rem;
+  font-size: 1.125em;
   margin-bottom: var(--space-6);
 }
 
@@ -45,12 +74,12 @@
   }
 
   .home-logo {
-    width: 6rem;
-    height: 6rem;
+    width: 6em;
+    height: 6em;
   }
 
   .home-hero h1 {
-    font-size: 1.5rem;
+    font-size: 1.5em;
   }
 
   .home-cta-group {

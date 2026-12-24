@@ -1,0 +1,17 @@
+/* Looks like the real Terminal, but is only a picture of one: the real thing
+   grabs focus when it appears, which would scroll the home page to it. */
+.playground-preview-commands {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0 0 var(--space-4);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-text-on-dark) 25%, transparent);
+  font-family: var(--font-code);
+  line-height: 1.6;
+  color: var(--color-text-on-dark-strong);
+}
+
+.playground-preview-commands li::before {
+  content: '$ ' / '';
+  color: var(--color-accent-rail);
+}
