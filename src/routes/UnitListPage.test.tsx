@@ -65,7 +65,7 @@ describe('UnitListPage', () => {
       expect(screen.getByText(unit.tagline)).toBeInTheDocument()
     }
     expect(
-      screen.getByRole('link', { name: /git init/i }),
+      screen.getByRole('link', { name: 'git init' }),
     ).toBeInTheDocument()
   })
 
@@ -86,7 +86,7 @@ describe('UnitListPage', () => {
     renderUnitList()
 
     const completedItem = screen.getByRole('link', {
-      name: /git init/i,
+      name: 'git init',
     }).parentElement
     expect(completedItem).toHaveTextContent('✓')
     expect(completedItem).toHaveTextContent('completed')
@@ -128,11 +128,53 @@ describe('UnitListPage', () => {
     renderUnitList()
 
     expect(
-      screen.getByRole('link', { name: /git init/i }),
+      screen.getByRole('link', { name: 'git init' }),
     ).toHaveAccessibleDescription(gitInitLesson.summary)
     expect(
       screen.getByRole('link', { name: /test branch lesson/i }),
     ).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('offers to start with the first lesson when nothing is completed', () => {
+    renderUnitList()
+
+    expect(
+      screen.getByRole('link', { name: 'Start: git init' }),
+    ).toHaveAttribute('href', '/learn/git-init')
+    expect(screen.getByText(/^0 of \d+ lessons complete$/)).toBeInTheDocument()
+  })
+
+  it('continues at the first unfinished lesson and counts progress', () => {
+    window.localStorage.setItem(
+      'git-dojo:progress',
+      JSON.stringify({
+        completedLessonIds: ['git-init', 'git-commit', 'no-longer-exists'],
+      }),
+    )
+    renderUnitList()
+
+    expect(
+      screen.getByRole('link', { name: 'Continue: git add' }),
+    ).toHaveAttribute('href', '/learn/git-add')
+    expect(screen.getByRole('link', { name: 'git add' })).toHaveAttribute(
+      'aria-current',
+      'step',
+    )
+    expect(screen.getByText(/^2 of \d+ lessons complete$/)).toBeInTheDocument()
+    expect(screen.getByText('2 of 5 lessons done')).toBeInTheDocument()
+  })
+
+  it('drops the continue button once every lesson is completed', () => {
+    window.localStorage.setItem(
+      'git-dojo:progress',
+      JSON.stringify({ completedLessonIds: Object.keys(LESSONS) }),
+    )
+    renderUnitList()
+
+    expect(screen.getByText(/^All \d+ lessons complete/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /^(start|continue):/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('renders a dev-labeled link to the commit-graph gallery', () => {

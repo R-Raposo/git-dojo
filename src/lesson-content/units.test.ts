@@ -58,7 +58,7 @@ describe('LESSONS', () => {
 })
 
 describe('lesson summaries', () => {
-  it.each(Object.values(LESSONS))('$id has a summary for its tooltip', (lesson) => {
+  it.each(Object.values(LESSONS))('$id has a summary for the Learn page', (lesson) => {
     expect(lesson.summary?.trim()).toBeTruthy()
   })
 })
