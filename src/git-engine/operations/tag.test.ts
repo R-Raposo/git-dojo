@@ -71,7 +71,7 @@ describe('tag', () => {
   it('is a no-op during a merge conflict', () => {
     const repo: RepoState = {
       ...repoWithTwoCommits(),
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
     }
     expect(tag(repo, 'v1')).toBe(repo)
   })

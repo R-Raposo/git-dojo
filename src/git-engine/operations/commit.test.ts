@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { commit } from './commit'
 import { add } from './add'
+import { checkoutSide } from './checkoutSide'
+import { cherryPick } from './cherryPick'
+import { merge } from './merge'
+import { pull } from './pull'
+import { revert } from './revert'
 import { createEmptyRepo } from '../createEmptyRepo'
-import type { RepoState } from '../types'
+import type { Head, RepoState } from '../types'
 
 describe('commit', () => {
   it('does nothing when there is nothing staged', () => {
@@ -104,5 +109,88 @@ describe('commit', () => {
     const before = structuredClone(repo)
     commit(repo, 'first commit')
     expect(repo).toEqual(before)
+  })
+})
+
+describe('commit: concluding a conflict', () => {
+  // main: c1 -> c2 -> c3. side: c1 -> x. Every commit edits a.txt.
+  function conflictProneRepo(head: Head = { type: 'branch', branchName: 'main' }): RepoState {
+    return {
+      ...createEmptyRepo(),
+      commits: {
+        c1: { id: 'c1', parents: [], message: 'first', timestamp: 1, tree: { 'a.txt': 'one\n' } },
+        c2: { id: 'c2', parents: ['c1'], message: 'second', timestamp: 2, tree: { 'a.txt': 'two\n' } },
+        c3: { id: 'c3', parents: ['c2'], message: 'third', timestamp: 3, tree: { 'a.txt': 'three\n' } },
+        x: { id: 'x', parents: ['c1'], message: 'side', timestamp: 4, tree: { 'a.txt': 'side\n' } },
+      },
+      branches: { main: 'c3', side: 'x' },
+      head,
+      stagingArea: { 'a.txt': 'three\n' },
+      workingDirectory: { 'a.txt': 'three\n' },
+    }
+  }
+
+  function resolveWithTheirs(conflicted: RepoState): RepoState {
+    expect(conflicted.mergeConflict).toBeDefined()
+    return add(checkoutSide(conflicted, 'theirs', ['a.txt']), ['a.txt'])
+  }
+
+  const singleParentOperations = [
+    { name: 'cherry-pick', start: (repo: RepoState) => cherryPick(repo, 'x'), theirs: 'side\n' },
+    { name: 'revert', start: (repo: RepoState) => revert(repo, 'c2'), theirs: 'one\n' },
+  ]
+
+  it.each(singleParentOperations)(
+    'concludes a $name on a branch as a one-parent commit',
+    ({ start, theirs }) => {
+      const result = commit(resolveWithTheirs(start(conflictProneRepo())), 'done')
+
+      const tip = result.commits[result.branches['main']]
+      expect(tip.parents).toEqual(['c3'])
+      expect(tip.message).toBe('done')
+      expect(tip.tree).toEqual({ 'a.txt': theirs })
+      expect(result.branches['side']).toBe('x')
+      expect(result.mergeConflict).toBeUndefined()
+    },
+  )
+
+  it.each(singleParentOperations)(
+    'concludes a $name on a detached HEAD by moving HEAD and no branch',
+    ({ start, theirs }) => {
+      const repo = conflictProneRepo({ type: 'detached', commitId: 'c3' })
+      const result = commit(resolveWithTheirs(start(repo)), 'done')
+
+      if (result.head.type !== 'detached') throw new Error('expected HEAD to stay detached')
+      const tip = result.commits[result.head.commitId]
+      expect(tip.parents).toEqual(['c3'])
+      expect(tip.tree).toEqual({ 'a.txt': theirs })
+      expect(result.workingDirectory).toEqual({ 'a.txt': theirs })
+      expect(result.branches).toEqual({ main: 'c3', side: 'x' })
+      expect(result.mergeConflict).toBeUndefined()
+    },
+  )
+
+  it.each(singleParentOperations)(
+    'refuses to conclude an unresolved $name on a detached HEAD',
+    ({ start }) => {
+      const conflicted = start(conflictProneRepo({ type: 'detached', commitId: 'c3' }))
+      expect(commit(conflicted, 'too early')).toBe(conflicted)
+    },
+  )
+
+  it('concludes a merge as a two-parent commit', () => {
+    const result = commit(resolveWithTheirs(merge(conflictProneRepo(), 'side')), 'done')
+    expect(result.commits[result.branches['main']].parents).toEqual(['c3', 'x'])
+  })
+
+  it('concludes a pull as a two-parent commit', () => {
+    const repo = conflictProneRepo()
+    const { c1, x } = repo.commits
+    const withRemote: RepoState = {
+      ...repo,
+      remotes: { origin: { commits: { c1, x }, branches: { main: 'x' } } },
+    }
+    const result = commit(resolveWithTheirs(pull(withRemote)), 'done')
+    expect(result.commits[result.branches['main']].parents).toEqual(['c3', 'x'])
   })
 })

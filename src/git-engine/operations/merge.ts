@@ -122,6 +122,7 @@ export function mergeHeadWithCommit(
     workingDirectory,
     stagingArea,
     mergeConflict: {
+      operation: 'merge',
       theirBranchName: label,
       theirCommitId: theirsId,
       conflictedPaths,

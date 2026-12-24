@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { RepoState } from '../types'
 import { createEmptyRepo } from '../createEmptyRepo'
 import { commit } from './commit'
 import { add } from './add'
@@ -43,7 +44,7 @@ describe('deleteBranch', () => {
   })
 
   it('is a no-op during an unresolved merge conflict', () => {
-    const repo = { ...repoWithTwoBranches(), mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] } }
+    const repo: RepoState = { ...repoWithTwoBranches(), mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] } }
     const next = deleteBranch(repo, 'feature')
     expect(next).toBe(repo)
   })

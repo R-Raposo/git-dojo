@@ -89,6 +89,7 @@ export function revert(repoState: RepoState, target: string): RepoState {
     workingDirectory,
     stagingArea,
     mergeConflict: {
+      operation: 'revert',
       theirBranchName: label,
       // Points at target's *parent* (not target itself): checkoutSide's
       // "--theirs" resolves via this commit's tree, and the ">>>>>>>"

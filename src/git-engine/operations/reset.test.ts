@@ -60,7 +60,7 @@ describe('reset', () => {
   it('is a no-op mid-conflict', () => {
     const state: RepoState = {
       ...baseState(),
-      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'c2', conflictedPaths: ['menu.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'c2', conflictedPaths: ['menu.txt'] },
     }
     expect(reset(state, 'HEAD~1', 'hard')).toBe(state)
   })

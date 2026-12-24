@@ -396,6 +396,7 @@ export const DEV_COMMIT_GRAPH_FIXTURES: DevCommitGraphFixture[] = [
       workingDirectory: { 'recipes.txt': conflictMarkerText },
       stagingArea: {},
       mergeConflict: {
+        operation: 'merge',
         theirBranchName: 'price-hike',
         theirCommitId: conflictTheirs.id,
         conflictedPaths: ['recipes.txt'],

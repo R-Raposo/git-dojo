@@ -92,6 +92,7 @@ export function cherryPick(repoState: RepoState, target: string): RepoState {
     workingDirectory,
     stagingArea,
     mergeConflict: {
+      operation: 'cherry-pick',
       theirBranchName: label,
       theirCommitId: targetId,
       conflictedPaths,

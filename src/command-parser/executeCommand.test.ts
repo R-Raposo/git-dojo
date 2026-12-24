@@ -202,7 +202,7 @@ describe('executeCommand — commit-amend', () => {
       },
       branches: { main: 'c1' },
       head: { type: 'branch', branchName: 'main' },
-      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'c2', conflictedPaths: ['a.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'c2', conflictedPaths: ['a.txt'] },
     }
     const result = executeCommand(repo, { type: 'commit-amend', message: 'x' })
     expect(result.repoState).toBe(repo)
@@ -436,7 +436,7 @@ describe('executeCommand — branch delete', () => {
     let repo = createEmptyRepo()
     repo = {
       ...repo,
-      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
     }
     const result = executeCommand(repo, { type: 'branch-delete', branchName: 'feature' })
     expect(result.output).toEqual([
@@ -449,7 +449,7 @@ describe('executeCommand — branch delete', () => {
     let repo = createEmptyRepo()
     repo = {
       ...repo,
-      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
     }
     const result = executeCommand(repo, { type: 'branch-delete', branchName: 'nonexistent' })
     expect(result.output).toEqual([
@@ -508,7 +508,7 @@ describe('executeCommand — branch rename', () => {
     let repo = createEmptyRepo()
     repo = {
       ...repo,
-      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'x', conflictedPaths: ['a.txt'] },
     }
     const result = executeCommand(repo, {
       type: 'branch-rename',
@@ -714,7 +714,7 @@ describe('executeCommand: tag', () => {
   it('reports needing to finish the merge first when tagging mid-conflict', () => {
     const repo: RepoState = {
       ...taggedRepo(),
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
     }
     const result = executeCommand(repo, { type: 'tag', tagName: 'v1' })
     expect(result.output).toEqual([
@@ -727,7 +727,7 @@ describe('executeCommand: tag', () => {
     const repo: RepoState = {
       ...taggedRepo(),
       tags: { v1: 'c1' },
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
     }
     expect(executeCommand(repo, { type: 'tag' }).output).toEqual(['v1'])
   })
@@ -772,7 +772,7 @@ describe('executeCommand: reset', () => {
   it('errors mid-conflict', () => {
     const state: RepoState = {
       ...threeCommitState(),
-      mergeConflict: { theirBranchName: 'feature', theirCommitId: 'c1', conflictedPaths: ['menu.txt'] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'feature', theirCommitId: 'c1', conflictedPaths: ['menu.txt'] },
     }
     const result = executeCommand(state, { type: 'reset', target: 'HEAD~1', mode: 'hard' })
     expect(result.repoState).toBe(state)
@@ -835,6 +835,27 @@ describe('executeCommand: revert', () => {
     })
   })
 
+  it('concludes a conflicted revert as a one-parent commit', () => {
+    let state = executeCommand(conflictRevertRepo(), { type: 'revert', target: 'c2' }).repoState
+    state = executeCommand(state, { type: 'checkout-side', side: 'theirs', filePaths: ['a.txt'] }).repoState
+    state = executeCommand(state, { type: 'add', filePaths: ['a.txt'] }).repoState
+    const done = executeCommand(state, { type: 'commit', message: 'done' })
+    expect(done.output).toEqual(['[main] done'])
+    expect(done.repoState.commits[done.repoState.branches['main']].parents).toEqual(['c3'])
+  })
+
+  it('concludes a conflicted revert on a detached HEAD', () => {
+    const repo: RepoState = { ...conflictRevertRepo(), head: { type: 'detached', commitId: 'c3' } }
+    let state = executeCommand(repo, { type: 'revert', target: 'c2' }).repoState
+    state = executeCommand(state, { type: 'checkout-side', side: 'theirs', filePaths: ['a.txt'] }).repoState
+    state = executeCommand(state, { type: 'add', filePaths: ['a.txt'] }).repoState
+    const done = executeCommand(state, { type: 'commit', message: 'done' })
+    expect(done.output[0]).not.toContain('error')
+    if (done.repoState.head.type !== 'detached') throw new Error('expected HEAD to stay detached')
+    expect(done.repoState.commits[done.repoState.head.commitId].parents).toEqual(['c3'])
+    expect(done.repoState.branches).toEqual(repo.branches)
+  })
+
   it('reports an unknown revision', () => {
     const repo = tipRevertRepo()
     const result = executeCommand(repo, { type: 'revert', target: 'nope' })
@@ -874,7 +895,7 @@ describe('executeCommand: revert', () => {
   it('blocks reverting mid-conflict', () => {
     const repo: RepoState = {
       ...tipRevertRepo(),
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
     }
     const result = executeCommand(repo, { type: 'revert', target: 'HEAD' })
     expect(result.output).toEqual([
@@ -945,6 +966,27 @@ describe('cherry-pick', () => {
     expect(result.repoState.mergeConflict).toBeDefined()
   })
 
+  it('concludes a conflicted cherry-pick as a one-parent commit', () => {
+    let state = executeCommand(conflictingRepo(), { type: 'cherry-pick', target: 's1' }).repoState
+    state = executeCommand(state, { type: 'checkout-side', side: 'theirs', filePaths: ['a.txt'] }).repoState
+    state = executeCommand(state, { type: 'add', filePaths: ['a.txt'] }).repoState
+    const done = executeCommand(state, { type: 'commit', message: 'done' })
+    expect(done.output).toEqual(['[main] done'])
+    expect(done.repoState.commits[done.repoState.branches['main']].parents).toEqual(['c2'])
+  })
+
+  it('concludes a conflicted cherry-pick on a detached HEAD', () => {
+    const repo: RepoState = { ...conflictingRepo(), head: { type: 'detached', commitId: 'c2' } }
+    let state = executeCommand(repo, { type: 'cherry-pick', target: 's1' }).repoState
+    state = executeCommand(state, { type: 'checkout-side', side: 'theirs', filePaths: ['a.txt'] }).repoState
+    state = executeCommand(state, { type: 'add', filePaths: ['a.txt'] }).repoState
+    const done = executeCommand(state, { type: 'commit', message: 'done' })
+    expect(done.output[0]).not.toContain('error')
+    if (done.repoState.head.type !== 'detached') throw new Error('expected HEAD to stay detached')
+    expect(done.repoState.commits[done.repoState.head.commitId].parents).toEqual(['c2'])
+    expect(done.repoState.branches).toEqual(repo.branches)
+  })
+
   it('reports an error for an unresolvable target', () => {
     const repo = divergedRepo()
     const result = executeCommand(repo, { type: 'cherry-pick', target: 'nope' })
@@ -991,7 +1033,7 @@ describe('cherry-pick', () => {
   it('reports an error when a conflict is already in progress', () => {
     const repo: RepoState = {
       ...divergedRepo(),
-      mergeConflict: { theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
+      mergeConflict: { operation: 'merge', theirBranchName: 'x', theirCommitId: 'c1', conflictedPaths: [] },
     }
     const result = executeCommand(repo, { type: 'cherry-pick', target: 'w1' })
     expect(result.output).toEqual([
